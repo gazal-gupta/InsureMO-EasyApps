@@ -1,0 +1,1382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NxSure Policy Changes</title>
+<meta name="description" content="Mid-term motor policy change (endorsement) for NxSure partners, linked to InsureMO Easy PA underwriting. Demo prototype with simulated data.">
+<meta name="theme-color" content="#0E7A55">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+
+/* Layout: demo control bar on top; below it either the partner PWA (stepper | work card | quote rail,
+   driven by container queries so the Phone and Tablet frames reflow like a real device)
+   or the simulated Easy PA back office (navy bar, grey field grid). Palette from the NxSure
+   Motor Underwriting screens: deep green actions, amber current step, cool grey ground. */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --surface-2:#F6F8F7; --line:#DCE4E0; --ink:#15211C; --muted:#5A6962;
+  --brand:#0E7A55; --brand-strong:#0A6145; --brand-ink:#0B5A43; --brand-soft:#E3F2EB; --on-brand:#FFFFFF;
+  --amber:#D99A00; --amber-ink:#8A5A00; --amber-soft:#FFF3D6;
+  --info-ink:#1F4A85; --info-soft:#E8EFFA;
+  --danger:#B42318; --danger-soft:#FDECEA; --ok:#12805C; --ok-soft:#E3F4EC;
+  --plate:#FFFFFF; --plate-ink:#121212; --plate-blue:#1D4FA3;
+  --pa-bar:#1E3A5F; --pa-bar-ink:#FFFFFF; --pa-bg:#F3F5F8; --pa-surface:#FFFFFF; --pa-field:#F1F2F4; --pa-line:#D6DBE2; --pa-accent:#1F5C99; --pa-head:#22303F; --pa-muted:#5E6B79;
+  --demo:#10221B; --demo-ink:#D6E8E0; --demo-line:#23392F;
+  --shadow:0 1px 2px rgba(16,34,27,.06),0 8px 24px rgba(16,34,27,.06);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --r:14px; --r-sm:9px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1412; --surface:#141E1A; --surface-2:#18241F; --line:#28372F; --ink:#E5EEEA; --muted:#98AAA2;
+  --brand:#25A876; --brand-strong:#2FC08A; --brand-ink:#72D7AC; --brand-soft:#163A2C; --on-brand:#04130D;
+  --amber:#F0B429; --amber-ink:#F4C65C; --amber-soft:#3A2E12;
+  --info-ink:#A3C4F2; --info-soft:#172638;
+  --danger:#F28C82; --danger-soft:#3B1A17; --ok:#4CC596; --ok-soft:#153427;
+  --plate:#F4F4EF; --plate-ink:#121212; --plate-blue:#2C5FB8;
+  --pa-bar:#122336; --pa-bar-ink:#E8EEF5; --pa-bg:#0E141B; --pa-surface:#151D26; --pa-field:#1D2631; --pa-line:#2A3543; --pa-accent:#7AB0E6; --pa-head:#DCE4EE; --pa-muted:#97A5B4;
+  --demo:#050A08; --demo-ink:#CDE2D8; --demo-line:#1A2B24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1412; --surface:#141E1A; --surface-2:#18241F; --line:#28372F; --ink:#E5EEEA; --muted:#98AAA2;
+  --brand:#25A876; --brand-strong:#2FC08A; --brand-ink:#72D7AC; --brand-soft:#163A2C; --on-brand:#04130D;
+  --amber:#F0B429; --amber-ink:#F4C65C; --amber-soft:#3A2E12;
+  --info-ink:#A3C4F2; --info-soft:#172638;
+  --danger:#F28C82; --danger-soft:#3B1A17; --ok:#4CC596; --ok-soft:#153427;
+  --plate:#F4F4EF; --plate-ink:#121212; --plate-blue:#2C5FB8;
+  --pa-bar:#122336; --pa-bar-ink:#E8EEF5; --pa-bg:#0E141B; --pa-surface:#151D26; --pa-field:#1D2631; --pa-line:#2A3543; --pa-accent:#7AB0E6; --pa-head:#DCE4EE; --pa-muted:#97A5B4;
+  --demo:#050A08; --demo-ink:#CDE2D8; --demo-line:#1A2B24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance;margin:0}
+.tab{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- demo control bar ---------- */
+.demobar{background:var(--demo);color:var(--demo-ink);position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px)}
+.demobar-in{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));overflow-x:auto;white-space:nowrap}
+.demobar .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.seg{display:inline-flex;border:1px solid var(--demo-line);border-radius:999px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--demo-ink);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);font-weight:600}
+.dbtn{border:1px solid var(--demo-line);background:transparent;color:var(--demo-ink);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.dbtn:hover{border-color:var(--brand)}
+.dbtn[aria-pressed="true"]{background:var(--amber);color:#1b1300;border-color:var(--amber)}
+.spacer{flex:1}
+
+/* ---------- partner PWA shell ---------- */
+.stage{padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pshell{container:pshell/inline-size;max-width:1380px;margin:0 auto;background:var(--bg);position:relative}
+.device-tablet .pshell{max-width:834px;border:10px solid var(--demo);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+.device-phone .pshell{max-width:400px;border:10px solid var(--demo);border-radius:34px;overflow:hidden;box-shadow:var(--shadow)}
+.device-tablet .pshell,.device-phone .pshell{min-height:780px}
+.phead{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.device-desktop .phead{border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink);background:none;border:0;cursor:pointer;padding:0}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.pnav{display:flex;gap:4px;margin-left:8px}
+.pnav button{border:0;background:transparent;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.pnav button[aria-current="page"]{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber);color:#1b1300;font-size:11px;font-weight:700}
+.phead .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.netchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+.netchip.off{background:var(--amber-soft);color:var(--amber-ink)}
+.netchip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.iconbtn{position:relative;border:1px solid var(--line);background:var(--surface);width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.iconbtn .badge{position:absolute;top:-6px;right:-6px}
+.avatar{display:flex;align-items:center;gap:8px}
+.avatar b{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:13px}
+.avatar span{font-size:12px;color:var(--muted);line-height:1.2}
+.avatar span strong{display:block;color:var(--ink);font-size:13px}
+.bellwrap{position:relative}
+.bellmenu{position:absolute;right:0;top:44px;width:320px;max-width:80vw;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:30;padding:6px}
+.bellmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:8px;cursor:pointer;white-space:normal}
+.bellmenu button:hover{background:var(--surface-2)}
+.bellmenu small{color:var(--muted);display:block}
+.offbar{background:var(--amber-soft);color:var(--amber-ink);padding:10px 16px;border-radius:10px;margin-bottom:14px;font-weight:500}
+.pmain{padding:0}
+.device-tablet .pmain,.device-phone .pmain{padding:16px}
+.bottomnav{display:none}
+
+/* ---------- generic UI ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 20px;font-weight:600;cursor:pointer;border:1px solid transparent;font-size:15px;line-height:1.2}
+.btn.primary{background:var(--brand);color:var(--on-brand);box-shadow:0 2px 0 var(--brand-strong)}
+.btn.primary:hover{background:var(--brand-strong)}
+.btn.ghost{background:var(--surface);color:var(--brand-ink);border-color:var(--brand)}
+.btn.quiet{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.danger{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:0;padding:0;color:var(--brand-ink);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--amber-soft);color:var(--amber-ink);border-color:transparent}
+.chip.info{background:var(--info-soft);color:var(--info-ink);border-color:transparent}
+.chip.bad{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.chip.brand{background:var(--brand-soft);color:var(--brand-ink);border-color:transparent}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--brand-ink);border:1px solid var(--brand);border-radius:999px;padding:4px 14px;background:var(--surface)}
+.box{border-radius:12px;padding:14px 16px;line-height:1.55}
+.box.info{background:var(--info-soft);color:var(--ink)}
+.box.warn{background:var(--amber-soft);color:var(--ink)}
+.box.ok{background:var(--ok-soft);color:var(--ink)}
+.box.bad{background:var(--danger-soft);color:var(--ink)}
+.box b{font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:14px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+/* ---------- wizard ---------- */
+.titlebar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.titlebar h1{font-size:26px;letter-spacing:-.01em}
+.wiz{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.stepper{padding:18px 14px;position:sticky;top:64px}
+.stepper ol{list-style:none;margin:0;padding:0}
+.stepper li{position:relative}
+.stepper li:not(:last-child)::after{content:"";position:absolute;left:22px;top:42px;bottom:-6px;width:2px;background:var(--line)}
+.stepper li.done:not(:last-child)::after{background:var(--brand)}
+.stepper button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:8px;border-radius:10px;cursor:pointer;text-align:left;color:var(--muted);font-weight:500}
+.stepper button:hover:not([disabled]){background:var(--surface-2)}
+.stepper button[disabled]{cursor:default}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--muted)}
+.done .dot{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.cur .dot{background:var(--amber);border-color:var(--amber);color:#1b1300;box-shadow:0 0 0 5px var(--amber-soft)}
+.cur button{color:var(--ink);font-weight:600}
+.done button{color:var(--ink)}
+.skipped .dot{border-style:dashed}
+.stepper .sub{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.mprog{display:none;padding:12px 14px;margin-bottom:12px}
+.mprog .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.mprog .bar i{display:block;height:100%;background:var(--brand)}
+.work{padding:22px 24px;min-width:0}
+.work>h2{font-size:18px;color:var(--brand-ink);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.lead{margin:0 0 16px;color:var(--muted);max-width:68ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.actions .grow{flex:1}
+.errsum{margin-bottom:14px}
+
+/* fields */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 18px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld>label,.fld>.lab{font-size:12.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.req{color:var(--danger)}
+.src{font-size:10px;letter-spacing:.06em;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--info-soft);color:var(--info-ink)}
+.src.ckyc{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.inp{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:42px}
+.inp:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.inp[readonly],.inp:disabled{background:var(--surface-2);color:var(--muted)}
+textarea.inp{min-height:76px;resize:vertical}
+.fld.chg .inp{border-color:var(--amber);background:var(--amber-soft)}
+.fld.bad .inp{border-color:var(--danger)}
+.ferr{font-size:12px;color:var(--danger);font-weight:500}
+.diff{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+.diff:empty{display:none}
+.diff b{color:var(--ink)}
+.tier{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:5px;text-transform:uppercase}
+.tier.t1{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.tier.t2{background:var(--amber-soft);color:var(--amber-ink)}
+.tier.t3{background:var(--danger-soft);color:var(--danger)}
+.lock{display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);color:var(--muted);min-height:42px}
+.check{display:inline-flex;gap:9px;align-items:center;cursor:pointer;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--brand)}
+.radios{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
+fieldset.ro{border:0;margin:0;padding:0;min-width:0}
+.robar{margin-bottom:16px}
+.subh{margin:6px 0 0;font-size:13px;color:var(--brand-ink)}
+.terms{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.pck{font-weight:500}
+.addrhead{padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
+.addrhead .lab b{color:var(--brand-ink);font-size:14px}
+.addrhead .lab .muted{font-weight:500;width:100%}
+.fld.chg select.inp:disabled{border-color:var(--amber)}
+
+/* accordion sections */
+.acc{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--surface)}
+.acc>button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;padding:14px 16px;cursor:pointer;text-align:left}
+.acc>button svg{transition:transform .2s;flex:none;color:var(--muted)}
+.acc.open>button svg{transform:rotate(90deg)}
+.acc h3{font-size:15px;color:var(--brand-ink)}
+.acc .accsub{font-size:12.5px;color:var(--muted)}
+.acc .accbody{padding:4px 16px 18px;border-top:1px solid var(--line);padding-top:16px}
+.acc .cnt{margin-left:auto}
+
+/* registration boxes */
+.regwrap{display:flex;flex-direction:column;gap:10px}
+.regbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.regbox input{width:76px;text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:18px;padding:10px 6px}
+.regbox input.w4{width:96px}
+.regbox .sep{color:var(--muted);font-weight:700}
+.reghint{font-size:12.5px;color:var(--muted)}
+.plate{display:inline-flex;align-items:stretch;border:2px solid var(--plate-ink);border-radius:7px;background:var(--plate);color:var(--plate-ink);font-weight:800;letter-spacing:.08em;font-size:17px;overflow:hidden;line-height:1}
+.plate i{background:var(--plate-blue);color:#fff;font-style:normal;font-size:9px;letter-spacing:.04em;display:grid;place-items:center;padding:0 5px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.plate span{padding:7px 10px;white-space:nowrap}
+.checks{display:grid;gap:8px;margin-top:16px}
+.checks div{display:flex;gap:10px;align-items:center}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tick{width:16px;height:16px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:10px;flex:none}
+
+/* compare */
+.cmp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cmprow{display:grid;grid-template-columns:1.1fr .9fr .9fr 1.4fr 1.3fr;gap:12px;padding:12px 14px;align-items:center;border-top:1px solid var(--line)}
+.cmprow.head{background:var(--surface-2);border-top:0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cmprow .why{font-size:12px;color:var(--muted);margin-top:4px}
+.cmprow .k{display:none;font-size:11px;color:var(--muted);font-weight:600}
+.segd{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.segd button{border:0;background:var(--surface);padding:7px 10px;font-size:12.5px;cursor:pointer;font-weight:600;color:var(--muted)}
+.segd button+button{border-left:1px solid var(--line)}
+.segd button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--surface-2)}
+.docs{display:grid;gap:8px;margin-top:10px}
+.doc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.doc .th{width:46px;height:34px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;flex:none;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.doc .th img{width:100%;height:100%;object-fit:cover}
+.doc .nm{min-width:0;flex:1}
+.doc .nm b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc .nm small{color:var(--muted)}
+
+/* coverage */
+.cov{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.cov>.ch{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);flex-wrap:wrap}
+.cov>.ch .chip{margin-left:auto}
+.cov>.cb{padding:14px;display:grid;gap:12px}
+.covttl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.covttl h3{font-size:15px;color:var(--brand-ink)}
+.basis{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.basis button{border:0;background:var(--surface);padding:8px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:13px}
+.basis button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand-ink)}
+.tot{border:1px solid var(--line);border-radius:12px;padding:6px 16px;background:var(--surface)}
+.tot div{display:flex;justify-content:space-between;padding:7px 0;color:var(--muted);gap:12px}
+.tot div b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tot .t{border-top:1px solid var(--line);margin-top:4px;padding-top:12px;color:var(--ink);font-weight:700;font-size:16px}
+.covgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quote{border:2px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;background:var(--surface);text-align:left;display:grid;gap:6px;position:relative}
+.quote[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.quote .amt{font-size:28px;font-weight:700;color:var(--brand-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.quote .use{position:absolute;top:14px;right:14px}
+details.sum{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface)}
+details.sum>summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--brand-ink);list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.sum>summary::-webkit-details-marker{display:none}
+details.sum>summary::after{content:"+";color:var(--muted);font-weight:700}
+details.sum[open]>summary::after{content:"–"}
+details.sum .sb{padding:0 16px 14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px}
+.kv div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kv small{color:var(--muted);font-size:12px}
+.kv b{font-weight:600;overflow-wrap:anywhere}
+.kv b.flag{color:var(--amber-ink)}
+table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr.total td{font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+
+/* tracker */
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.track div{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.track div::before{content:"";height:5px;border-radius:99px;background:var(--line)}
+.track div.d::before{background:var(--brand)}
+.track div.c::before{background:var(--amber)}
+.track div.d,.track div.c{color:var(--ink)}
+.timeline{display:grid;gap:0;margin-top:6px}
+.timeline div{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.timeline time{color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline small{display:block;color:var(--muted)}
+
+/* rail */
+.rail{display:grid;gap:14px;position:sticky;top:64px}
+.rail .card{padding:16px}
+.rail h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bigamt{font-size:30px;font-weight:700;color:var(--brand-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mini{display:grid;gap:6px;margin-top:10px;font-size:13px}
+.mini div{display:flex;justify-content:space-between;gap:10px}
+.mini b{font-variant-numeric:tabular-nums}
+.guide{background:var(--brand-soft);border-color:transparent}
+.guide p{margin:0;color:var(--ink)}
+.vline{font-weight:600;margin-top:10px}
+
+/* home */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.hero{padding:24px;display:grid;gap:12px;background:linear-gradient(120deg,var(--brand-soft),var(--surface) 70%)}
+.hero h1{font-size:26px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{padding:14px 16px}
+.kpi b{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted)}
+.prod{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}
+.prod .pi{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.pend{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+.pend .grow{flex:1;min-width:180px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(6,14,11,.55);z-index:60;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.modal h3{font-size:18px;margin-bottom:8px}
+.phone{border:8px solid var(--demo);border-radius:26px;padding:16px 14px;background:var(--surface-2);max-width:300px;margin:14px auto}
+.sms{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px}
+.sms small{color:var(--muted);display:block;margin-bottom:4px}
+.otp{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.otp input{width:120px;text-align:center;font-size:22px;letter-spacing:.4em;font-weight:700}
+.viewer img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:80;max-width:min(560px,calc(100vw - 32px));font-weight:500;box-shadow:var(--shadow)}
+
+/* presenter drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--surface);border-left:1px solid var(--line);z-index:55;overflow:auto;padding:20px max(20px,env(safe-area-inset-right,0px)) 30px 20px;box-shadow:var(--shadow)}
+.drawer h3{font-size:17px;margin-bottom:4px}
+.drawer ol{padding-left:20px;display:grid;gap:10px}
+.drawer li small{display:block;color:var(--muted)}
+.drawer code{background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+/* ---------- Easy PA back office ---------- */
+.pa{background:var(--pa-bg);color:var(--pa-head);min-height:calc(100vh - 46px)}
+.pabar{background:var(--pa-bar);color:var(--pa-bar-ink);display:flex;align-items:center;gap:20px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap}
+.pabar .logo{font-weight:700;font-size:16px;letter-spacing:.01em}
+.pabar .logo span{opacity:.65;font-weight:500;margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3)}
+.pabar nav{display:flex;gap:4px;flex-wrap:wrap}
+.pabar nav button{background:transparent;border:0;color:var(--pa-bar-ink);opacity:.75;padding:6px 10px;border-radius:6px;cursor:pointer}
+.pabar nav button[aria-current="page"]{opacity:1;background:rgba(255,255,255,.14);font-weight:600}
+.pabar .who{margin-left:auto;font-size:12.5px;opacity:.85}
+.pawrap{max-width:1380px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.crumb{font-size:12.5px;color:var(--pa-muted);margin-bottom:10px}
+.crumb button{background:none;border:0;color:var(--pa-accent);cursor:pointer;padding:0;font:inherit}
+.pahead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pahead h1{font-size:20px;color:var(--pa-head)}
+.psec{background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:6px;margin-bottom:12px}
+.psec>button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:14px 16px;cursor:pointer;text-align:left;color:var(--pa-head)}
+.psec>button h2{font-size:16px;font-weight:600;border-left:4px solid var(--pa-bar);padding-left:10px}
+.psec.hot>button h2{border-left-color:var(--amber)}
+.psec>button svg{margin-left:auto;color:var(--pa-muted);transition:transform .2s}
+.psec.closed>button svg{transform:rotate(180deg)}
+.psec .pb{padding:0 16px 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 18px}
+.paf{display:flex;flex-direction:column;gap:5px;min-width:0}
+.paf label{font-size:13px;color:var(--pa-muted)}
+.pain{background:var(--pa-field);border:1px solid var(--pa-line);border-radius:4px;padding:8px 10px;min-height:38px;color:var(--pa-head);overflow-wrap:anywhere}
+.pain.flag{border-color:var(--amber);background:var(--amber-soft)}
+.paf small{font-size:12px;color:var(--amber-ink);font-weight:600}
+.ptbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptbl th{background:var(--pa-field);text-align:left;font-weight:600;padding:10px;border-bottom:1px solid var(--pa-line);font-size:13px;color:var(--pa-head)}
+.ptbl td{padding:10px;border-bottom:1px solid var(--pa-line);vertical-align:top}
+.ptbl td:first-child{white-space:nowrap}
+.ptbl tr.mine td{background:var(--amber-soft)}
+.ptbl tr.click{cursor:pointer}
+.ptbl tr.click:hover td{background:var(--pa-field)}
+.pbtn{background:var(--pa-accent);color:#fff;border:0;border-radius:4px;padding:9px 16px;font-weight:600;cursor:pointer}
+.pbtn.sec{background:transparent;color:var(--pa-accent);border:1px solid var(--pa-accent)}
+.pbtn[disabled]{opacity:.45;cursor:not-allowed}
+.pa .inp{border-radius:4px;border-color:var(--pa-line);background:var(--pa-surface)}
+.pa .inp:focus{border-color:var(--pa-accent);box-shadow:none}
+.decide{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--pa-line);border-radius:6px;padding:12px;cursor:pointer;background:var(--pa-surface)}
+.opt input{margin-top:3px;width:17px;height:17px;accent-color:var(--pa-accent)}
+.opt.sel{border-color:var(--pa-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--pa-accent) 25%,transparent)}
+.opt small{display:block;color:var(--pa-muted)}
+.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.tree{font-size:13.5px;line-height:1.9}
+.tree div{padding-left:18px}
+.evid{display:flex;gap:10px;flex-wrap:wrap}
+.evid button{border:1px solid var(--pa-line);background:var(--pa-surface);border-radius:6px;padding:6px;cursor:pointer;width:150px;text-align:left;color:var(--pa-head)}
+.evid img{width:100%;height:84px;object-fit:cover;border-radius:4px;display:block;background:#fff}
+.evid small{display:block;font-size:11.5px;color:var(--pa-muted);margin-top:4px}
+.prop{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--info-soft);color:var(--info-ink);margin-left:6px}
+
+/* ---------- container queries: partner shell ---------- */
+@container pshell (max-width: 1120px){
+  .wiz{grid-template-columns:220px minmax(0,1fr)}
+  .rail{grid-column:2;position:static;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .covgrid{grid-template-columns:minmax(0,1fr)}
+}
+@container pshell (max-width: 860px){
+  .wiz{grid-template-columns:minmax(0,1fr)}
+  .stepper{display:none}
+  .mprog{display:block}
+  .rail{grid-column:1}
+  .pnav{display:none}
+  .avatar span{display:none}
+  .bottomnav{display:flex;position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottomnav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px;cursor:pointer;position:relative}
+  .bottomnav button[aria-current="page"]{color:var(--brand-ink);font-weight:700}
+  .bottomnav .badge{position:absolute;top:0;right:calc(50% - 22px)}
+  .hgrid{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container pshell (max-width: 620px){
+  .work{padding:18px 16px}
+  .titlebar h1{font-size:21px}
+  .quotes{grid-template-columns:minmax(0,1fr)}
+  .cmprow{grid-template-columns:1fr 1fr}
+  .cmprow.head{display:none}
+  .cmprow .k{display:block}
+  .cmprow>.f{grid-column:1/-1;font-weight:700}
+  .cmprow>.i,.cmprow>.d{grid-column:1/-1}
+  .track{grid-template-columns:minmax(0,1fr);gap:8px}
+  .track div{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:10px}
+  .netchip span{display:none}
+  .phead{padding:10px 12px;gap:8px}
+  .brand small{display:none}
+}
+@media (max-width: 860px){ .cols2{grid-template-columns:minmax(0,1fr)} .device-seg{display:none} }
+
+.h3{font-size:15px;color:var(--brand-ink);margin:22px 0 10px}
+.pnav a.navlink{padding:7px 12px;border-radius:8px;color:var(--muted);font-weight:500;text-decoration:none}
+.pnav a.navlink:hover{background:var(--surface-2)}
+a.btn{text-decoration:none}
+
+/* ---------- endorsement additions ---------- */
+.ptile{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:14px 0}
+.ptile div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2);display:flex;gap:10px;align-items:flex-start}
+.ptile svg{flex:none;color:var(--brand-ink);margin-top:2px}
+.ptile b{display:block;font-size:13px}
+.ptile small{color:var(--muted);font-size:12px;line-height:1.35}
+.ptile div.warn{background:var(--amber-soft);border-color:transparent}
+.ptile div.warn svg{color:var(--amber-ink)}
+.ptile div.bad{background:var(--danger-soft);border-color:transparent}
+.ptile div.bad svg{color:var(--danger)}
+.claimcard{border:1px solid var(--line);border-left:5px solid var(--danger);border-radius:12px;padding:16px 18px;background:var(--surface);display:grid;gap:12px}
+.claimcard .lines{display:grid;gap:10px}
+.claimcard .ln{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.claimcard small{color:var(--muted);display:block;font-size:12px}
+.claimcard b{font-weight:600}
+.polcard{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--surface);display:grid;gap:12px}
+.cvn{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;align-items:end;margin-bottom:12px}
+.cvn .arrow{text-align:center;color:var(--muted);padding-bottom:10px;font-weight:700}
+.cvn .cur .inp{background:var(--surface-2);color:var(--muted)}
+.cvn.chg .new .inp{border-color:var(--amber);background:var(--amber-soft)}
+.colhead{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+.ladder{display:grid;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ladder div{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;padding:10px 14px;align-items:center;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.ladder div:first-child{border-top:0}
+.ladder i{font-style:normal;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;font-size:12px;font-weight:700}
+.ladder span small{display:block;color:var(--muted);font-size:12px}
+.ladder div.res{background:var(--brand-soft);font-weight:700}
+.ladder div.res.refund{background:var(--info-soft)}
+.content{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0;font-size:13.5px}
+.content li{padding:3px 0}
+.rules{display:grid;gap:8px}
+.rule{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.rule .chip{flex:none}
+.rule small{display:block;color:var(--muted)}
+.na{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--surface);display:grid;gap:12px}
+.vers{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vers th,.vers td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.vers th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
+.patabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--pa-line);margin-bottom:12px;background:var(--pa-surface);border-radius:6px 6px 0 0}
+.patabs button{border:0;background:transparent;padding:12px 14px;cursor:pointer;color:var(--pa-head);white-space:nowrap;font-weight:500;border-bottom:3px solid transparent}
+.patabs button[aria-current="page"]{color:var(--pa-accent);border-bottom-color:var(--pa-accent);font-weight:600}
+.pabottom{position:sticky;bottom:0;background:var(--pa-surface);border-top:1px solid var(--pa-line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5;box-shadow:0 -4px 14px rgba(0,0,0,.06);margin-top:12px;border-radius:6px}
+.pabottom .amt{font-size:22px;font-weight:700;margin-right:auto;font-variant-numeric:tabular-nums}
+.pbtn.ghost{background:transparent;color:var(--pa-head);border:1px solid var(--pa-line)}
+.pbtn.red{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+.pbtn.on{outline:3px solid color-mix(in srgb,var(--pa-accent) 35%,transparent)}
+.pacontent{white-space:pre-wrap;background:var(--pa-field);border:1px solid var(--pa-line);border-radius:4px;padding:10px;min-height:60px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="filepick" accept="image/*,application/pdf" hidden>
+<script>
+'use strict';
+/* =====================================================================
+   NxSure Partner Portal · Policy changes (mid-term endorsement) — demo prototype
+   Product 1005 (private car, liability only). Open claim: TP property + PA.
+   Simulated: Easy PA endorsement and underwriting, Easy Claim, BCP, SMS.
+   Premium: Product Memo V1.5 endorsement steps (pro rata on remaining days, 18% GST).
+   ===================================================================== */
+const KEY = 'nxsure-endorsement-demo-v1';
+const pad = n => String(n).padStart(2, '0');
+const isoD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtD = s => { if (!s) return '—'; const [y, m, d] = String(s).split('-'); return d ? `${d}/${m}/${y}` : s; };
+const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtT = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + hhmm(t); };
+const inr = (n, dp = 0) => (n < 0 ? '−' : '') + '₹' + Math.abs(Number(n || 0)).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const setP = (o, p, v) => { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; };
+const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+const clone = o => JSON.parse(JSON.stringify(o));
+const round2 = n => Math.round(n * 100) / 100;
+const T0 = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const TODAY = isoD(T0);
+const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
+
+/* ---------------- masters ---------------- */
+const MAKES = {
+  'Hyundai': { 'Creta': [['1.5 E Petrol', 1497, 'Petrol', 5], ['1.5 SX Petrol', 1497, 'Petrol', 5], ['1.5 SX(O) Diesel', 1493, 'Diesel', 5], ['1.4 Turbo SX(O) Petrol', 1353, 'Petrol', 5], ['1.6 SX Petrol', 1591, 'Petrol', 5]] },
+  'Maruti Suzuki': { 'Swift': [['LXI Petrol', 1197, 'Petrol', 5], ['VXI Petrol', 1197, 'Petrol', 5], ['ZXI Petrol', 1197, 'Petrol', 5], ['VXI CNG', 1197, 'CNG', 5]], 'Dzire': [['VXI Petrol', 1197, 'Petrol', 5]] },
+  'Tata': { 'Nexon': [['XZ+ Petrol', 1199, 'Petrol', 5], ['XZ+ Diesel', 1497, 'Diesel', 5]] }
+};
+const PINS = {
+  '411006': { areas: ['Kalyani Nagar', 'Yerawada'], city: 'Pune', district: 'Pune', state: 'Maharashtra' },
+  '411045': { areas: ['Baner', 'Balewadi'], city: 'Pune', district: 'Pune', state: 'Maharashtra' },
+  '411035': { areas: ['Akurdi', 'Nigdi Pradhikaran'], city: 'Pimpri-Chinchwad', district: 'Pune', state: 'Maharashtra' },
+  '400053': { areas: ['Andheri West', 'Lokhandwala'], city: 'Mumbai', district: 'Mumbai Suburban', state: 'Maharashtra' },
+  '502102': { areas: ['Bhumpally', 'Nizampet'], city: 'Nizampet', district: 'Siddipet', state: 'Telangana' },
+  '560038': { areas: ['Indiranagar', 'HAL 2nd Stage'], city: 'Bengaluru', district: 'Bengaluru Urban', state: 'Karnataka' }
+};
+const PREFERRED_STATES = ['Maharashtra']; // BR-MTR-Endt-051: pincodes outside the preferred list are referred (illustrative)
+const RTOS = ['MH12 – Pune', 'MH14 – Pimpri-Chinchwad', 'MH01 – Mumbai Central', 'MH02 – Mumbai West', 'KA01 – Bengaluru Central'];
+const OFFICE_STATE = 'Maharashtra';
+const PARTNER = { name: 'Priya Nair', code: 'POSP000412' };
+const UW1 = { name: 'Sanjay Rao', role: 'Branch Underwriter (Level 1), Pune' };
+const UW2 = { name: 'Kavita Menon', role: 'Zonal Underwriter (Level 2), West Zone' };
+const REASON_CATS = ['Customer Request', 'Doc Check', 'Other', 'Risk Review', 'Sum Insured'];
+
+function basePolicies() {
+  const s1 = addDays(T0, -168), s2 = addDays(T0, -40);
+  const acc = addDays(T0, -10); acc.setHours(14, 11, 0, 0); const a = acc.getTime();
+  return {
+    'PP-1005-26-00000130-00': {
+      no: 'PP-1005-26-00000130-00', proposal: 'PQ-1005-26-00000170', custNo: 'PI-26-00000211', start: isoD(s1), end: isoD(addDays(s1, 364)), version: '00', payMode: 'Credit Card (online)',
+      owner: { name: 'Vikram Desai', dob: '1984-06-21', gender: 'Male', mobile: '98901 22334', email: 'vikram.desai@example.com', pan: 'ABCPD4821K', gstin: '', addr1: 'B-504, Kumar Paradise', addr2: 'Kalyani Nagar', addr3: '', landmark: 'Near Kalyani Nagar bridge', pin: '411006', area: 'Kalyani Nagar', city: 'Pune', district: 'Pune', state: 'Maharashtra' },
+      reg: { bh: false, b1: 'MH', b2: '12', b3: 'KT', b4: '3307' },
+      veh: { make: 'Hyundai', model: 'Creta', variant: '1.5 SX Petrol', fuel: 'Petrol', cc: 1497, seats: 5, colour: 'Titan Grey', chassis: 'MALC381CLNM104477', engine: 'G4FLNM208813', rto: 'MH12 – Pune', firstReg: '2022-08-09', mfgYear: '2022', cngKit: 'No', kitType: '', kitValue: 0, kitRto: '' },
+      fin: { financed: 'Yes', financier: 'HDFC Bank Ltd', agreement: 'Hypothecation', branch: 'Kalyani Nagar, Pune' },
+      cov: { tppd: '750000', occ: { on: true, si: 100000, n: 5 }, aod: { on: true, si: 1000000 }, named: { on: true, si: 200000, n: 2 } },
+      nom: { name: 'Meera Desai', rel: 'Spouse', age: 38, appName: '', appRel: '' },
+      claim: {
+        no: 'PC-1005-26-00000001', status: 'Open', stage: 'Under assessment · to be paid', acc: a, rep: a + 4 * 60000, regd: a + 60 * 60000, upd: a + 3 * 86400000,
+        type: 'Collision with a parked two-wheeler, Kalyani Nagar, Pune', handler: 'Pune claims hub',
+        lines: [
+          { sub: 'Third party: property', dmg: 'Property', cov: 'Third Party Property Damage', reserve: 5000, si: 750000 },
+          { sub: 'First party: bodily injury', dmg: 'Bodily injury', cov: 'PA cover for occupants, named passengers, additional owner-driver', reserve: 0, si: 2000000 }
+        ]
+      }
+    },
+    'PP-1005-26-00000135-00': {
+      no: 'PP-1005-26-00000135-00', proposal: 'PQ-1005-26-00000176', custNo: 'PI-26-00000219', start: isoD(s2), end: isoD(addDays(s2, 364)), version: '00', payMode: 'Float (FL-POSP-000412)',
+      owner: { name: 'Anita Kulkarni', dob: '1991-09-02', gender: 'Female', mobile: '91234 56780', email: 'anita.k@example.com', pan: 'BKLPK7730M', gstin: '', addr1: '14 Shivneri Society', addr2: 'Sector 26', addr3: '', landmark: '', pin: '411035', area: 'Akurdi', city: 'Pimpri-Chinchwad', district: 'Pune', state: 'Maharashtra' },
+      reg: { bh: false, b1: 'MH', b2: '14', b3: 'LM', b4: '9421' },
+      veh: { make: 'Maruti Suzuki', model: 'Swift', variant: 'VXI Petrol', fuel: 'Petrol', cc: 1197, seats: 5, colour: 'Solid Fire Red', chassis: 'MA3EWDE1S00872215', engine: 'K12MN4471902', rto: 'MH14 – Pimpri-Chinchwad', firstReg: '2022-03-18', mfgYear: '2022', cngKit: 'No', kitType: '', kitValue: 0, kitRto: '' },
+      fin: { financed: 'No', financier: '', agreement: '', branch: '' },
+      cov: { tppd: '750000', occ: { on: false, si: 100000, n: 1 }, aod: { on: false, si: 100000 }, named: { on: false, si: 100000, n: 1 } },
+      nom: { name: 'Rahul Kulkarni', rel: 'Brother', age: 31, appName: '', appRel: '' },
+      claim: null
+    }
+  };
+}
+
+/* ---------------- endorsement types (Easy PA: Endorsement Type › Sub Type) ---------------- */
+const TYPES = { basic: 'Basic Information Endorsement', vehicle: 'Vehicle and Cover Endorsement' };
+const SUBS = [
+  { id: 'contact', type: 'basic', label: 'Contact details update (mobile / email)', block: 'generic', fields: [['owner.mobile', 'Mobile number', 'tel'], ['owner.email', 'Email ID', 'email']], proof: '', claimSens: false, corr: false, reason: 'Customer Request', endt: 'Non-financial' },
+  { id: 'address', type: 'basic', label: 'Address correction', block: 'address', proof: 'Address proof (optional)', proofOpt: true, claimSens: false, corr: false, reason: 'Customer Request', endt: 'FR-ENDT-002' },
+  { id: 'name', type: 'basic', label: 'Insured name correction (spelling / minor change)', block: 'generic', fields: [['owner.name', 'Insured name', 'text']], proof: 'PAN or Aadhaar copy', claimSens: true, corr: true, reason: 'Doc Check', endt: 'FR-ENDT-001' },
+  { id: 'regno', type: 'basic', label: 'Registration number update', block: 'reg', proof: 'RC copy', claimSens: true, corr: true, reason: 'Doc Check', endt: 'FR-ENDT-005' },
+  { id: 'engine', type: 'basic', label: 'Engine number correction', block: 'generic', fields: [['veh.engine', 'Engine number', 'text']], proof: 'RC copy and photo of engine number', claimSens: true, corr: true, reason: 'Doc Check', endt: 'FR-ENDT-003' },
+  { id: 'chassis', type: 'basic', label: 'Chassis number correction', block: 'generic', fields: [['veh.chassis', 'Chassis number (VIN)', 'text']], proof: 'RC copy and photo of chassis plate', claimSens: true, corr: true, reason: 'Doc Check', endt: 'FR-ENDT-004' },
+  { id: 'rto', type: 'basic', label: 'RTO / registration location correction', block: 'generic', fields: [['veh.rto', 'Registration authority (RTO)', 'select', RTOS]], proof: 'RC copy', claimSens: true, corr: true, reason: 'Doc Check', endt: 'FR-ENDT-005' },
+  { id: 'pan', type: 'basic', label: 'GSTIN / PAN update', block: 'generic', fields: [['owner.pan', 'PAN', 'text'], ['owner.gstin', 'GSTIN (optional)', 'text']], proof: 'PAN card copy', claimSens: false, corr: false, reason: 'Customer Request', endt: 'Non-financial' },
+  { id: 'dob', type: 'basic', label: 'Owner-driver DOB / gender correction', block: 'generic', fields: [['owner.dob', 'Date of birth', 'date'], ['owner.gender', 'Gender', 'select', ['Male', 'Female', 'Transgender']]], proof: 'Driving licence copy', claimSens: true, corr: true, reason: 'Doc Check', endt: 'Non-financial' },
+  { id: 'nominee', type: 'basic', label: 'Nominee details change (CPA)', block: 'nominee', proof: '', claimSens: false, corr: false, reason: 'Customer Request', endt: 'FR-ENDT-010' },
+  { id: 'hypadd', type: 'basic', label: 'Hypothecation addition', block: 'finance', proof: 'Loan agreement or RC showing hypothecation', claimSens: false, corr: false, reason: 'Doc Check', endt: 'FR-ENDT-007' },
+  { id: 'hypdel', type: 'basic', label: 'Hypothecation deletion', block: 'findel', proof: 'Financier NOC and Form 35 (loan closure)', claimSens: true, corr: false, reason: 'Doc Check', endt: 'FR-ENDT-007' },
+  { id: 'fincng', type: 'basic', label: 'Change of financier', block: 'finance', proof: 'New loan agreement and old financier NOC', claimSens: true, corr: false, reason: 'Doc Check', endt: 'FR-ENDT-007' },
+  { id: 'transfer', type: 'basic', label: 'Transfer of ownership (vehicle sold)', block: 'transfer', proof: 'RC in buyer’s name, Form 29/30 and sale letter', claimSens: true, corr: false, reason: 'Doc Check', endt: 'FR-ENDT-008' },
+  { id: 'variant', type: 'vehicle', label: 'Make / model / variant change', block: 'vehicle', proof: 'RC copy', claimSens: true, corr: false, reason: 'Risk Review', endt: 'FR-ENDT-006 / FR-ENDT-013' },
+  { id: 'fuel', type: 'vehicle', label: 'Fuel type change', block: 'generic', fields: [['veh.fuel', 'Fuel type', 'select', ['Petrol', 'Diesel', 'CNG', 'Electric']]], proof: 'RC endorsed by the RTO for the fuel change', claimSens: true, corr: false, reason: 'Risk Review', endt: 'FR-ENDT-013' },
+  { id: 'cngadd', type: 'vehicle', label: 'CNG / LPG kit addition', block: 'cng', proof: 'RC endorsed by the RTO for the kit, kit invoice', claimSens: true, corr: false, reason: 'Risk Review', endt: 'FR-ENDT-018' },
+  { id: 'cngdel', type: 'vehicle', label: 'CNG / LPG kit removal', block: 'cngdel', proof: 'RC endorsed by the RTO for the removal', claimSens: true, corr: false, reason: 'Risk Review', endt: 'FR-ENDT-018' },
+  { id: 'pa', type: 'vehicle', label: 'PA cover change (occupants / named passengers)', block: 'pa', proof: '', claimSens: true, corr: false, reason: 'Sum Insured', endt: 'FR-ENDT-014' },
+  { id: 'idvinc', type: 'vehicle', label: 'IDV increase', block: 'na', na: 'idv' },
+  { id: 'idvdec', type: 'vehicle', label: 'IDV decrease', block: 'na', na: 'idv' },
+  { id: 'acc', type: 'vehicle', label: 'Accessory addition', block: 'na', na: 'acc' }
+];
+const subOf = id => SUBS.find(s => s.id === id);
+
+/* ---------------- state ---------------- */
+function fresh() {
+  return {
+    view: 'agent', device: 'desktop', notes: false, step: 1, maxStep: 1,
+    q: '', qErr: '', searching: false, polNo: null, pol: null, nv: null,
+    etype: '', sub: '', eff: TODAY, errs: {}, docs: [], remarks: '', reasonCat: '',
+    endt: null, consent: { status: 'none', amount: null, at: null },
+    uw: { status: 'none', level: 1, round: 0, history: [], comment: '', choice: '', requoteDate: '', requoteNote: '', decline: 'Documents do not support the change' },
+    pay: { mode: 'Float', chqNo: '', chqBank: '', cardStatus: 'none', txn: '' }, busy: null,
+    issued: null, reversed: null, revReason: '', audit: [], notif: [], bell: false, paScreen: 'list', paTab: 'new', modal: null
+  };
+}
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.step) S = Object.assign(fresh(), o, { modal: null, busy: null, searching: false, bell: false }); } } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function log(who, what, t) { S.audit.push({ t: t || Date.now(), who, what }); }
+function notify(text) { S.notif.unshift({ t: Date.now(), text, unread: true }); }
+
+/* ---------------- logic ---------------- */
+const sub = () => subOf(S.sub);
+const claimOpen = () => !!(S.pol && S.pol.claim && S.pol.claim.status === 'Open');
+const effDate = () => { const s = sub(); return s && s.corr ? S.pol.start : S.eff; };
+function prem(p) {
+  const v = p.veh, cov = p.cov; const cc = +v.cc || 0;
+  const basic = cc <= 1000 ? 2094 : cc <= 1500 ? 3416 : 7897;
+  const cng = v.fuel === 'CNG' || v.cngKit === 'Yes' ? 60 : 0;
+  const tppd = cov.tppd === '6000' ? -100 : 0;
+  const cpa = 443;
+  const occ = cov.occ.on ? Math.round(cov.occ.si / 1000 * 0.5 * (+cov.occ.n || 0)) : 0;
+  const aod = cov.aod.on ? Math.round((+cov.aod.si || 0) / 1000 * 0.5) : 0;
+  const named = cov.named.on ? Math.round((+cov.named.si || 0) / 1000 * 0.5 * (+cov.named.n || 0)) : 0;
+  const before = basic + cng + tppd + cpa + occ + aod + named;
+  return { basic, cng, tppd, cpa, occ, aod, named, before, total: Math.round(before * 1.18) };
+}
+const intra = () => (S.nv ? S.nv.owner.state : S.pol.owner.state) === OFFICE_STATE;
+function calc() {
+  const s = sub(); if (!s || !S.pol) return null;
+  const a = prem(S.pol), b = prem(S.nv); const eff = effDate();
+  const days = Math.max(0, dayDiff(eff, S.pol.end) + 1);
+  const full = b.before - a.before; const pr = round2(full * days / 365);
+  const fee = s.id === 'transfer' ? 50 : 0;
+  const gst = round2(pr * 0.18), feeGst = round2(fee * 0.18);
+  const total = round2(pr + gst + fee + feeGst);
+  const split = x => intra() ? { c: round2(x / 2), s: round2(x / 2), i: 0 } : { c: 0, s: 0, i: x };
+  return { a, b, eff, days, full, pr, fee, gst, feeGst, g: split(gst), fg: split(feeGst), total, kind: total > 0.004 ? 'collect' : total < -0.004 ? 'refund' : 'nil' };
+}
+/* tracked paths per sub type → endorsement content */
+function pathsOf(s) {
+  if (!s) return [];
+  if (s.block === 'generic') return s.fields.map(f => f[0]);
+  return ({
+    address: ['owner.addr1', 'owner.addr2', 'owner.addr3', 'owner.landmark', 'owner.pin', 'owner.area', 'owner.city', 'owner.district', 'owner.state'],
+    reg: ['reg.b1', 'reg.b2', 'reg.b3', 'reg.b4'], nominee: ['nom.name', 'nom.rel', 'nom.age', 'nom.appName', 'nom.appRel'],
+    finance: ['fin.financed', 'fin.financier', 'fin.agreement', 'fin.branch'], findel: ['fin.financed', 'fin.financier', 'fin.agreement', 'fin.branch'],
+    transfer: ['owner.name', 'owner.mobile', 'owner.email', 'owner.pin', 'owner.state'], vehicle: ['veh.make', 'veh.model', 'veh.variant', 'veh.fuel', 'veh.cc', 'veh.seats'],
+    cng: ['veh.cngKit', 'veh.kitType', 'veh.kitValue', 'veh.kitRto'], cngdel: ['veh.cngKit', 'veh.kitType', 'veh.kitValue'],
+    pa: ['cov.occ.on', 'cov.occ.si', 'cov.occ.n', 'cov.named.on', 'cov.named.si', 'cov.named.n']
+  })[s.block] || [];
+}
+const LABELS = {
+  'owner.mobile': 'Mobile Number', 'owner.email': 'Email', 'owner.name': 'Insured Name', 'owner.pan': 'PAN', 'owner.gstin': 'GSTIN', 'owner.dob': 'Date of Birth', 'owner.gender': 'Gender',
+  'owner.addr1': 'Address Line 1', 'owner.addr2': 'Address Line 2', 'owner.addr3': 'Address Line 3', 'owner.landmark': 'Landmark', 'owner.pin': 'Pincode', 'owner.area': 'Area', 'owner.city': 'City', 'owner.district': 'District', 'owner.state': 'State',
+  'reg.b1': 'Registration Number (1)', 'reg.b2': 'Registration Number (2)', 'reg.b3': 'Registration Number (3)', 'reg.b4': 'Registration Number (4)',
+  'veh.engine': 'Engine Number/Motor No', 'veh.chassis': 'Chassis Number', 'veh.rto': 'Registration Authority (RTO)', 'veh.make': 'Make', 'veh.model': 'Model', 'veh.variant': 'Variant', 'veh.fuel': 'Fuel Type', 'veh.cc': 'Cubic Capacity (CC)/ KW', 'veh.seats': 'Seating Capacity',
+  'veh.cngKit': 'CNG/LPG Kit Applicable', 'veh.kitType': 'Kit Type', 'veh.kitValue': 'Kit Value', 'veh.kitRto': 'RTO Endorsement Date',
+  'nom.name': 'Nominee Name', 'nom.rel': 'Nominee Relationship', 'nom.age': 'Age Of Nominee', 'nom.appName': 'Appointee Name', 'nom.appRel': 'Appointee Relationship',
+  'fin.financed': 'Is Financed', 'fin.financier': 'Financier Name', 'fin.agreement': 'Agreement Type', 'fin.branch': 'Financier Branch Location',
+  'cov.occ.on': 'PA Cover for Occupants', 'cov.occ.si': 'Capital Sum Insured (occupants)', 'cov.occ.n': 'Number of Persons (occupants)', 'cov.named.on': 'PA Cover for Named Passengers', 'cov.named.si': 'Sum Insured (named passengers)', 'cov.named.n': 'Number of Persons (named passengers)'
+};
+const show = v => v === true ? 'Yes' : v === false ? 'No' : (v === '' || v == null ? '(blank)' : /^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? fmtD(v) : String(v));
+function changes() {
+  const s = sub(); if (!s || !S.nv) return [];
+  return pathsOf(s).map(p => ({ p, label: LABELS[p] || p, from: getP(S.pol, p), to: getP(S.nv, p) })).filter(c => norm(c.from) !== norm(c.to));
+}
+const regStr = r => [r.b1, r.b2, r.b3, r.b4].filter(Boolean).join(' ');
+
+/* rules (Product Memo V1.5 Endo Rules + one proposed rule) */
+function rules() {
+  const s = sub(); if (!s || !S.nv) return [];
+  const out = []; const n = S.nv, o = S.pol; const R = (id, name, type, status, msg) => out.push({ id, name, type, status, msg });
+  if (claimOpen() && s.claimSens) R('BR-MTR-Endt-064', 'OpenClaimEndorsementReferral', 'Referral', 'refer', `Policy has open claim ${o.claim.no}. Changes that affect risk, identity or the payee go to an underwriter. (Proposed rule)`);
+  if (claimOpen() && !s.claimSens) R('BR-MTR-Endt-064', 'OpenClaimEndorsementReferral', 'Referral', 'pass', 'Open claim found, but this change has no effect on the claim, so no referral. (Proposed rule)');
+  if (s.id === 'name') {
+    const ow = norm(o.owner.name).split(' '), nw = norm(n.owner.name).split(' ');
+    R('BR-MTR-Endt-005', 'NameCorrectionAlphabeticOnly', 'Validation', /^[A-Za-z .]+$/.test(n.owner.name) ? 'pass' : 'fail', 'Alphabetic characters only.');
+    R('BR-MTR-Endt-004', 'NameCorrectionMustDiffer', 'Validation', ow.some(w => nw.includes(w)) ? 'pass' : 'fail', 'A complete name change is not allowed. Use Transfer of ownership instead.');
+  }
+  if (s.id === 'regno') {
+    R('BR-MTR-Endt-014', 'RegNoRTOUnchanged', 'Validation', n.reg.b1 === o.reg.b1 && n.reg.b2 === o.reg.b2 ? 'pass' : 'fail', 'RTO location must not change as part of a registration number correction.');
+    R('BR-MTR-Endt-062', 'RegNoUpdateUWReferral', 'Referral', 'refer', 'Registration number change is referred to an underwriter for confirmation.');
+  }
+  if (s.id === 'engine') { R('BR-MTR-Endt-010', 'EngineNumberNoDuplicate', 'Validation', 'pass', 'No other active policy has this engine number.'); R('BR-MTR-Endt-009', 'EngineNumberInstantUpdate', 'Validation', 'pass', 'Policy copy is updated as soon as the correction is issued.'); }
+  if (s.id === 'chassis') { R('BR-MTR-Endt-012', 'ChassisNumberOEMLength', 'Validation', /^[A-Z0-9]{17}$/.test(n.veh.chassis) ? 'pass' : 'fail', 'VIN must be 17 characters (letters and digits).'); R('BR-MTR-Endt-013', 'ChassisNumberNoDuplicate', 'Validation', 'pass', 'No other active policy has this VIN.'); }
+  if (s.id === 'variant') {
+    const slab = c => +c <= 1000 ? 1 : +c <= 1500 ? 2 : 3;
+    R('BR-MTR-Endt-018', 'MakeModelMasterExists', 'Validation', 'pass', 'Model exists in the make/model master.');
+    R('BR-MTR-Endt-017', 'MakeModelCCChangeReroute', 'Validation', slab(n.veh.cc) !== slab(o.veh.cc) ? 'info' : 'pass', slab(n.veh.cc) !== slab(o.veh.cc) ? 'Cubic capacity moves to another tariff slab, so this is handled as a premium-bearing (TP impact) endorsement.' : 'Same tariff slab: no premium change.');
+  }
+  if (s.id === 'fuel' && n.veh.fuel === 'Electric') R('BR-MTR-Endt-053', 'FuelTypeEVConversionUW', 'Referral', 'refer', 'EV conversion premium impact is decided by the underwriter.');
+  if (s.id === 'cngadd') { R('CNGKitMinSIValidation', 'CNGKitMinSI', 'Validation', +n.veh.kitValue >= 1000 ? 'pass' : 'fail', 'Kit value cannot be less than ₹1,000 for an externally fitted kit (IMT.25).'); R('BR-MTR-Endt-055', 'CNGLPGKitTPRetentionUW', 'Referral', 'refer', 'TP retention on CNG/LPG kit addition is confirmed by the underwriter.'); }
+  if (s.id === 'cngdel') { R('KitOnPolicy', 'KitRecordedOnPolicy', 'Validation', o.veh.cngKit === 'Yes' ? 'pass' : 'fail', 'No CNG/LPG kit is recorded on this policy, so there is nothing to remove.'); }
+  if (s.id === 'nominee') { R('BR-MTR-Endt-023', 'NomineeMinorAppointee', 'Validation', +n.nom.age >= 18 || (n.nom.appName && n.nom.appRel) ? 'pass' : 'fail', 'A minor nominee needs an appointee.'); R('BR-MTR-Endt-030', 'CPAOwnerDriverNomineeTotal100', 'Validation', 'pass', 'Nominee share totals 100%.'); }
+  if (s.id === 'hypdel') R('BR-MTR-Endt-019', 'HypothecationRemovalLoanClosure', 'Referral', 'refer', 'Removal only after Operations checks the loan-closure confirmation.');
+  if (s.id === 'transfer') { R('BR-MTR-Endt-020', 'OwnershipTransferNoRatingChange', 'Validation', 'pass', 'No rating change from the transfer itself.'); R('BR-MTR-Endt-052', 'OwnershipTransferFeeUW', 'Referral', 'refer', 'Underwriter confirms whether the transfer fee is collected.'); }
+  if (s.id === 'address') {
+    R('BR-MTR-Endt-008', 'AddressUpdateMandatoryFields', 'Validation', n.owner.addr1 && n.owner.pin && n.owner.state ? 'pass' : 'fail', 'Address line, pincode, district and state cannot be blank.');
+    R('BR-MTR-Endt-051', 'AddressUpdatePincodeReferral', 'Referral', PREFERRED_STATES.includes(n.owner.state) ? 'pass' : 'refer', PREFERRED_STATES.includes(n.owner.state) ? 'Pincode is in the preferred risk list.' : 'New pincode is outside the preferred risk list, so the change is referred.');
+    R('BR-MTR-Endt-007', 'AddressUpdateReprintDocs', 'Validation', 'pass', 'Schedule and certificate are reprinted with the new address.');
+  }
+  if (s.id === 'pa') {
+    const seats = +n.veh.seats; const ok = (!n.cov.occ.on || +n.cov.occ.n <= seats) && (!n.cov.named.on || +n.cov.named.n <= seats - 1);
+    R('BR-MTR-Endt-032', 'PACoverHeadcountLimit', 'Validation', ok ? 'pass' : 'fail', `Headcount cannot exceed the seating limit (${seats}).`);
+    R('PAUnnamedPsgrSI100KPvtCar', 'PAUnnamedPassengerSI', 'Validation', !n.cov.occ.on || +n.cov.occ.si <= 100000 ? 'pass' : 'fail', 'PA sum insured for unnamed passengers cannot exceed ₹1,00,000 (IMT.16).');
+  }
+  return out;
+}
+const needsUW = () => rules().some(r => r.type === 'Referral' && r.status === 'refer');
+const blocked = () => rules().some(r => r.status === 'fail');
+function endtNo() { return S.pol.no + '-001'; }
+
+/* ---------------- icons ---------------- */
+const I = {
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>',
+  shield: '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--brand)"/><path d="M16 6l8 2.5v6.5c0 5-3.5 8.6-8 10.5-4.5-1.9-8-5.5-8-10.5V8.5z" fill="#fff"/><circle cx="16" cy="14.5" r="2.2" fill="#D99A00"/></svg>',
+  rupee: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4h12M6 9h12M14 4c3 0 4 2.5 4 5s-2 5-6 5H7l8 7"/></svg>',
+  doc: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  cal: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  alert: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+  car: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="19.5" r="1.5"/><circle cx="16.5" cy="19.5" r="1.5"/></svg>',
+  search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>'
+};
+
+/* ---------------- shared fragments ---------------- */
+function plate(r) { return r && r.b1 ? `<span class="plate" aria-label="Registration ${esc(regStr(r))}"><i>IND</i><span>${esc(regStr(r))}</span></span>` : ''; }
+function fld(path, label, o = {}) {
+  const id = path.replace(/\./g, '-'); const v = getP(S, path); const err = S.errs[path];
+  const common = `id="i-${id}" data-bind="${path}" ${o.rr ? 'data-rr="1"' : ''} ${o.num ? 'data-type="num"' : ''} ${o.ro ? 'readonly' : ''} ${o.dis ? 'disabled' : ''}`;
+  let ctl;
+  if (o.opts) ctl = `<select class="inp" ${common}>${o.opts.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+  else if (o.area) ctl = `<textarea class="inp" ${common} rows="2" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}>${esc(v)}</textarea>`;
+  else ctl = `<input class="inp tab" type="${o.type || 'text'}" ${o.inputmode ? `inputmode="${o.inputmode}"` : ''} ${o.max ? `max="${o.max}"` : ''} ${o.min != null ? `min="${o.min}"` : ''} value="${esc(v)}" ${common} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}>`;
+  return `<div class="fld ${err ? 'bad' : ''} ${o.wide ? 'wide' : ''}"><label for="i-${id}">${esc(label)}${o.req ? '<span class="req">*</span>' : ''}</label>${ctl}${o.hint ? `<span class="muted small">${o.hint}</span>` : ''}${err ? `<div class="ferr">${esc(err)}</div>` : ''}</div>`;
+}
+/* current → new pair for a policy path (new value bound to S.nv) */
+function cvn(p, label, o = {}) {
+  const cur = getP(S.pol, p), nv = getP(S.nv, p); const changed = norm(cur) !== norm(nv);
+  const id = p.replace(/\./g, '-'); const err = S.errs['nv.' + p];
+  const common = `id="n-${id}" data-bind="nv.${p}" ${o.rr ? 'data-rr="1"' : ''} ${o.num ? 'data-type="num"' : ''} ${o.dis ? 'disabled' : ''}`;
+  let ctl;
+  if (o.opts) ctl = `<select class="inp" ${common}>${o.opts.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}" ${String(val) === String(nv) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+  else ctl = `<input class="inp tab" type="${o.type || 'text'}" value="${esc(nv)}" ${common} ${o.max ? `max="${o.max}"` : ''} ${o.min != null ? `min="${o.min}"` : ''}>`;
+  const curTxt = o.type === 'date' ? fmtD(cur) : show(cur);
+  return `<div class="cvn ${changed ? 'chg' : ''}" id="c-${id}"><div class="fld cur"><span class="lab">${esc(label)} · current</span><input class="inp tab" readonly value="${esc(curTxt)}" aria-label="${esc(label)} current"></div><span class="arrow" aria-hidden="true">→</span><div class="fld new"><label for="n-${id}">${esc(label)} · new${o.req ? '<span class="req">*</span>' : ''}</label>${ctl}${err ? `<div class="ferr">${esc(err)}</div>` : ''}</div></div>`;
+}
+function docList(list, target) {
+  if (!list.length) return '';
+  return `<div class="docs">${list.map(d => `<div class="doc"><span class="th">${d.url && /^data:image/.test(d.url) ? `<img src="${d.url}" alt="">` : 'PDF'}</span><span class="nm"><b>${esc(d.name)}</b><small>${esc(d.type)} · ${hhmm(d.at)}${d.sample ? ' · specimen' : ''}</small></span>${d.url && /^data:image/.test(d.url) ? `<button class="btn sm quiet" data-act="viewdoc" data-id="${d.id}">View</button>` : ''}${target ? `<button class="btn sm quiet" data-act="rmdoc" data-id="${d.id}">Remove</button>` : ''}</div>`).join('')}</div>`;
+}
+function svgUrl(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+function sampleProof() {
+  const n = S.nv; const s = sub(); const rows = changes().slice(0, 6).map(c => [c.label, show(c.to)]);
+  const base = [['Registration No.', regStr(n.reg)], ['Owner', n.owner.name], ['Maker / Model', `${n.veh.make} ${n.veh.model} ${n.veh.variant}`]];
+  const all = [...base, ...rows]; const lines = all.map((r, i) => `<text x="24" y="${96 + i * 26}" font-size="13" fill="#555">${esc(r[0])}</text><text x="230" y="${96 + i * 26}" font-size="13" font-weight="700" fill="#111">${esc(r[1])}</text>`).join('');
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="360" viewBox="0 0 560 360"><rect width="560" height="360" rx="14" fill="#F7F3E8"/><rect x="10" y="10" width="540" height="340" rx="10" fill="none" stroke="#B9A97A" stroke-width="2"/><text x="24" y="44" font-family="Arial" font-size="17" font-weight="700" fill="#1D3B6E">${esc(s.proof ? s.proof.split(',')[0].toUpperCase() : 'SUPPORTING DOCUMENT')}</text><text x="24" y="64" font-family="Arial" font-size="12" fill="#666">Transport Department · supporting document for ${esc(s.label)}</text><g font-family="Arial">${lines}</g><text x="280" y="250" font-family="Arial" font-size="40" font-weight="700" fill="#C0392B" fill-opacity=".16" text-anchor="middle" transform="rotate(-16 280 250)">SPECIMEN · DEMO ONLY</text></svg>`);
+}
+function mkDoc(type, url, name, sample) { return { id: 'd' + Math.random().toString(36).slice(2, 8), type, url, name, sample: !!sample, at: Date.now() }; }
+
+/* ---------------- demo bar ---------------- */
+function demoBar() {
+  const seg = (k, key, v, l) => `<button type="button" data-act="${k}" data-v="${v}" aria-pressed="${S[key] === v}">${l}</button>`;
+  return `<div class="demobar"><div class="demobar-in">
+    <span class="lbl">Demo</span>
+    <span class="seg" role="group" aria-label="Screen">${seg('setview', 'view', 'agent', 'Partner portal (PWA)')}${seg('setview', 'view', 'pa', 'Easy PA back office')}</span>
+    ${S.view === 'agent' ? `<span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'device', 'desktop', 'Desktop')}${seg('setdevice', 'device', 'tablet', 'Tablet')}${seg('setdevice', 'device', 'phone', 'Phone')}</span>` : ''}
+    <span class="spacer"></span>
+    <a class="dbtn" href="index.html" style="text-decoration:none">New business demo</a>
+    <button class="dbtn" data-act="preset">Jump to CNG kit referral</button>
+    <button class="dbtn" data-act="notes" aria-pressed="${S.notes}">Presenter notes</button>
+    <button class="dbtn" data-act="reset">Reset demo</button>
+  </div></div>`;
+}
+
+/* ---------------- partner app ---------------- */
+function pHeader() {
+  const unread = S.notif.filter(n => n.unread).length;
+  return `<header class="phead">
+    <a class="brand" href="index.html" aria-label="NxSure Partner home" style="text-decoration:none">${I.shield}<span>NxSure<small>Partner · Motor</small></span></a>
+    <nav class="pnav" aria-label="Main"><a class="navlink" href="index.html">New business</a><button aria-current="page" data-act="restart">Policy changes</button></nav>
+    <div class="right">
+      <span class="netchip"><i></i><span>Online</span></span>
+      <div class="bellwrap"><button class="iconbtn" data-act="bell" aria-label="Notifications${unread ? `, ${unread} unread` : ''}">${I.bell}${unread ? `<span class="badge">${unread}</span>` : ''}</button>
+      ${S.bell ? `<div class="bellmenu" role="menu">${S.notif.length ? S.notif.slice(0, 6).map(n => `<button role="menuitem" data-act="opennotif"><b>${esc(n.text)}</b><small>${fmtT(n.t)}</small></button>`).join('') : '<p class="muted small" style="padding:10px;margin:0">No notifications yet.</p>'}</div>` : ''}</div>
+      <div class="avatar"><b>PN</b><span><strong>${PARTNER.name}</strong>${PARTNER.code}</span></div>
+    </div></header>`;
+}
+const STEPS = ['Policy and open claim', 'Request a change', 'Premium and referral', 'Customer consent', 'Underwriting decision', 'Endorsement outcome', 'Undo or reinstate (optional)'];
+function partnerApp() {
+  const title = S.endt ? `Endorsement ${esc(S.endt.no)} · ${esc(S.pol.owner.name)}` : S.pol ? `Policy ${esc(S.pol.no)} · Endorsement request` : 'Change an issued motor policy';
+  const stepper = `<nav class="card stepper" aria-label="Endorsement steps"><ol>${STEPS.map((t, i) => {
+    const n = i + 1; const done = n < S.step || (n === 6 && S.issued); const cls = n === S.step ? 'cur' : done ? 'done' : ''; const can = n <= S.maxStep && n !== S.step;
+    return `<li class="${cls}"><button data-act="gostep" data-n="${n}" ${can ? '' : 'disabled'} ${n === S.step ? 'aria-current="step"' : ''}><span class="dot">${done && n !== S.step ? '✓' : n}</span><span>${t}${n === 5 && S.uw.status !== 'none' ? `<span class="sub">${uwShort()}</span>` : ''}</span></button></li>`;
+  }).join('')}</ol></nav>`;
+  const pct = Math.round(((S.step - 1) / 7) * 100);
+  return `<div class="stage device-${S.device}"><div class="pshell">${pHeader()}<main class="pmain">
+    <div class="titlebar"><span><span class="eyebrow">Motor policy change</span></span><h1>${title}</h1><span class="muted">Endorsement on an issued private car liability-only policy (product 1005)</span></div>
+    <div class="card mprog"><b>Step ${S.step} of 7 · ${STEPS[S.step - 1]}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="wiz">${stepper}<section class="card work" id="work">${[e1, e2, e3, e4, e5, e6, e7][S.step - 1]()}${navBar()}</section><aside class="rail" id="rail">${rail()}</aside></div>
+  </main></div></div>`;
+}
+function uwShort() { return ({ pending: 'With underwriter', escalated: 'Escalated to zonal', requote: 'Requote received', approved: 'Approved', declined: 'Declined', stp: 'No referral' })[S.uw.status] || ''; }
+function rail() {
+  if (!S.pol) return `<div class="card guide"><h4>What to do</h4><p>${guide()}</p></div>`;
+  const p = S.pol; const c = S.sub && S.nv ? calc() : null;
+  return `<div class="card"><h4>Policy</h4>${plate(p.reg)}<div class="vline">${esc(p.owner.name)}</div>
+      <div class="muted small">${esc(p.veh.make)} ${esc(p.veh.model)} ${esc(p.veh.variant)} · ${esc(p.veh.cc)} cc</div>
+      <div class="mini"><div><span>Period</span><b>${fmtD(p.start)} – ${fmtD(p.end)}</b></div><div><span>Version</span><b>${S.issued ? (S.reversed ? '002' : '001') : '00'}</b></div><div><span>Annual premium</span><b>${inr(prem(S.issued && !S.reversed ? S.nv : p).total)}</b></div></div>
+      <div class="row" style="margin-top:10px">${claimOpen() ? `<span class="chip bad">Open claim ${esc(p.claim.no)}</span>` : '<span class="chip ok">No open claim</span>'}</div></div>
+    ${S.sub ? `<div class="card"><h4>This change</h4><b>${esc(sub().label)}</b>${sub().na ? '<div class="muted small">Not available on this product</div>' : `<div class="mini"><div><span>Effective from</span><b>${fmtD(effDate())}</b></div>${c ? `<div><span>${c.kind === 'refund' ? 'Refund' : 'Endorsement premium'}</span><b>${inr(Math.abs(c.total), 2)}</b></div>` : ''}<div><span>Underwriter</span><b>${needsUW() ? 'Needed' : 'Not needed'}</b></div>${S.endt ? `<div><span>Endorsement</span><b>${esc(S.endt.no)}</b></div>` : ''}</div>`}</div>` : ''}
+    <div class="card guide"><h4>Next step</h4><p>${guide()}</p></div>`;
+}
+function guide() {
+  const st = S.uw.status;
+  return [
+    'Search the policy by policy number or registration number. The claim check runs at the same time.',
+    'Pick the endorsement type and sub type the customer asked for. Only the fields for that change are shown.',
+    'Explain the premium effect and whether an underwriter must approve. The open claim is settled on the policy as it stood on the date of loss.',
+    'Send the change summary to the customer. They accept by OTP.',
+    st === 'stp' ? 'No underwriter needed. Continue to issue.' : st === 'requote' ? 'The underwriter changed the terms. Get the customer’s consent again and resubmit.' : st === 'declined' ? 'Tell the customer the change was declined. The policy stays as it was.' : st === 'approved' ? 'Approved. Continue to collect the premium and issue.' : 'You get a notification when the underwriter decides.',
+    S.issued ? 'Share the revised schedule and certificate with the customer.' : 'Collect the additional premium or start the refund, then issue the endorsement.',
+    'Use this only if the endorsement was issued in error. A reversal creates a new version.'
+  ][S.step - 1];
+}
+
+/* ---- step 1: policy and open claim ---- */
+function claimCard(c) {
+  return `<div class="claimcard"><div class="row" style="justify-content:space-between"><b style="font-size:16px;color:var(--brand-ink)">Claim ${esc(c.no)}</b><span class="row"><span class="chip bad">Open</span><span class="chip info">${esc(c.stage)}</span></span></div>
+    <div class="lines">${c.lines.map(l => `<div class="ln"><div><small>Sub type</small><b>${esc(l.sub)}</b></div><div><small>Damage type</small><b>${esc(l.dmg)}</b></div><div><small>Coverage</small><b>${esc(l.cov)}</b></div><div><small>Outstanding reserve</small><b>${inr(l.reserve, 2)}</b></div><div><small>Sum insured</small><b>${inr(l.si, 2)}</b></div></div>`).join('')}
+    <div class="ln"><div><small>Accident</small><b>${esc(c.type)}</b></div><div><small>Date of loss</small><b>${fmtT(c.acc)}</b></div><div><small>Reported on</small><b>${fmtT(c.rep)}</b></div><div><small>Registered on</small><b>${fmtT(c.regd)}</b></div><div><small>Last updated</small><b>${fmtT(c.upd)}</b></div></div></div></div>`;
+}
+function e1() {
+  const p = S.pol;
+  return `<h2>1. Policy and open claim</h2>
+  <p class="lead">Enter the policy number or the registration number and press Search. The portal loads the issued policy from Easy PA and checks Easy Claim for open claims.</p>
+  <div class="row" style="align-items:flex-end">
+    <div class="fld" style="flex:1;min-width:220px"><label for="i-q">Policy number or registration number</label><input class="inp" id="i-q" data-bind="q" value="${esc(S.q)}" placeholder="PP-1005-26-00000130-00 or MH12KT3307" autocomplete="off"></div>
+    <button class="btn primary" data-act="search" ${S.searching ? 'disabled' : ''}>${I.search} Search</button>
+  </div>
+  ${S.qErr ? `<div class="ferr" style="margin-top:6px">${esc(S.qErr)}</div>` : ''}
+  ${S.searching ? '<div class="checks"><div><span class="spin"></span><span>Loading the policy from Easy PA and checking Easy Claim</span></div></div>' : ''}
+  ${p ? `<div class="stack" style="margin-top:18px">
+    ${p.claim ? `<div class="box warn"><b>Underwriter approval is needed for most changes.</b> This policy has an open claim. Changes that affect risk, vehicle identity or who receives the claim payment go to an underwriter. Contact and nominee updates do not. The claim is always settled on the policy as it stood on the date of loss.</div>${claimCard(p.claim)}` : '<div class="box ok"><b>No claim found</b> on this policy. Changes follow the normal endorsement rules.</div>'}
+    <div class="polcard"><div class="row" style="justify-content:space-between"><b style="font-size:16px;color:var(--brand-ink)">Issued policy (Easy PA)</b><span class="chip ok">Issued · Effective</span></div>
+      <div class="kv"><div><small>Policy</small><b>${esc(p.no)}</b></div><div><small>Proposal</small><b>${esc(p.proposal)}</b></div><div><small>Product</small><b>1005 · Private car liability only</b></div>
+      <div><small>Insured</small><b>${esc(p.owner.name)}</b></div><div><small>Period</small><b>${fmtD(p.start)} to ${fmtD(p.end)}</b></div><div><small>Registration</small><b>${esc(regStr(p.reg))}</b></div>
+      <div><small>Vehicle</small><b>${esc(p.veh.make)} ${esc(p.veh.model)} ${esc(p.veh.variant)} · ${esc(p.veh.cc)} cc</b></div><div><small>Chassis number</small><b>${esc(p.veh.chassis)}</b></div><div><small>Premium (incl. tax)</small><b>${inr(prem(p).total, 2)}</b></div></div></div>
+  </div>` : ''}`;
+}
+function doSearch() {
+  const q = S.q.trim().toUpperCase().replace(/\s+/g, ''); const all = basePolicies();
+  const hit = Object.values(all).find(p => p.no === q || regStr(p.reg).replace(/ /g, '') === q);
+  if (!q) { S.qErr = 'Enter a policy number or registration number.'; render(); return; }
+  S.qErr = ''; S.searching = true; render();
+  setTimeout(() => {
+    S.searching = false;
+    if (!hit) { S.qErr = `No issued policy found for ${S.q}. Check the number. (Demo: see Presenter notes for the specimen policies.)`; render(); return; }
+    const keep = { view: S.view, device: S.device, notes: S.notes, audit: [], notif: S.notif };
+    S = Object.assign(fresh(), keep, { q: S.q, polNo: hit.no, pol: hit, nv: clone(hit), maxStep: 1 });
+    log('System · Easy PA', `Policy ${hit.no} loaded (version 00, issued)`); log('System · Easy Claim', hit.claim ? `Open claim ${hit.claim.no} found (${hit.claim.stage})` : 'No claim on this policy');
+    render();
+  }, 900);
+}
+
+/* ---- step 2: request a change ---- */
+function subInfo(s) {
+  if (s.na) return '';
+  const c = calc(); const fin = c && Math.abs(c.full) > 0.004;
+  const t = (cls, icon, title, text) => `<div class="${cls}">${icon}<span><b>${title}</b><small>${text}</small></span></div>`;
+  return `<div class="ptile">
+    ${t(fin ? 'warn' : '', I.rupee, fin ? 'Premium changes' : 'No premium change', fin ? 'Pro rata for the remaining days, plus GST' : s.type === 'vehicle' ? 'Premium changes only if a rating value changes' : 'Non-financial endorsement')}
+    ${t(s.proof && !s.proofOpt ? 'warn' : '', I.doc, s.proof ? (s.proofOpt ? 'Proof optional' : 'Proof needed') : 'No proof needed', s.proof || 'Customer request is enough')}
+    ${t(s.corr ? '' : '', I.cal, s.corr ? 'From policy start' : 'From a date you choose', s.corr ? 'Correction of a recording error' : 'Not earlier than today, not after policy end')}
+    ${t(claimOpen() && s.claimSens ? 'bad' : '', I.user, claimOpen() && s.claimSens ? 'Underwriter review' : 'Straight through', claimOpen() && s.claimSens ? 'Open claim on the policy' : 'Unless a rule refers it')}
+  </div>`;
+}
+function naBlock(s) {
+  const p = S.pol; const age = Math.floor(dayDiff(p.veh.firstReg, TODAY) / 365.25);
+  const dep = age < 1 ? 15 : age < 2 ? 20 : age < 3 ? 30 : age < 4 ? 40 : 50;
+  return `<div class="na">
+    <div class="row">${I.alert}<b style="font-size:16px">${s.na === 'idv' ? 'IDV cannot be changed on this policy' : 'Accessories cannot be added to this policy'}</b></div>
+    <p style="margin:0">Policy ${esc(p.no)} is a <b>liability-only (third-party) policy</b>. It has no own-damage cover, so it has no Insured Declared Value (IDV) and no accessory cover. ${s.na === 'idv' ? 'An IDV change has nothing to apply to.' : 'Accessories are insured under own-damage cover only.'}</p>
+    <div class="box info"><b>The right route for the customer:</b> buy a <b>standalone own-damage policy (product 1004)</b> next to this third-party policy. The IDV is set on that policy. It needs an active third-party policy, which this customer has, and a pre-inspection, because the car has no own-damage cover today.</div>
+    <div class="kv"><div><small>Vehicle age</small><b>${age} years</b></div><div><small>IRDAI depreciation for IDV</small><b>${dep}% (age ${age < 5 ? age + '–' + (age + 1) : '5+'} years)</b></div><div><small>IDV on the new OD policy</small><b>Ex-showroom price × ${100 - dep}%</b></div></div>
+    ${claimOpen() ? `<p class="muted small" style="margin:0">Note for the client: on a comprehensive policy, an IDV <b>decrease</b> is blocked while a claim is open (rule BR-MTR-Endt-039), and an IDV <b>increase</b> applies only from the effective date, never to an open claim.</p>` : ''}
+    <div class="row"><button class="btn ghost" data-act="odroute">Start standalone OD quote</button><button class="link" data-act="clearsub">Choose another change</button></div>
+  </div>`;
+}
+function changeBlock(s) {
+  const n = S.nv; const p = S.pol;
+  switch (s.block) {
+    case 'generic': return s.fields.map(f => cvn(f[0], f[1], { type: f[2] === 'select' ? undefined : f[2], opts: f[2] === 'select' ? f[3] : undefined, req: true })).join('');
+    case 'address': {
+      const pm = PINS[n.owner.pin]; const areas = pm ? pm.areas : [n.owner.area];
+      return `${cvn('owner.addr1', 'Address line 1', { req: 1 })}${cvn('owner.addr2', 'Address line 2')}${cvn('owner.addr3', 'Address line 3')}${cvn('owner.landmark', 'Landmark')}
+        ${cvn('owner.pin', 'Pincode', { opts: Object.keys(PINS), rr: 1, req: 1 })}${cvn('owner.area', 'Area', { opts: areas, rr: 1 })}${cvn('owner.city', 'City', { opts: [n.owner.city], dis: 1 })}${cvn('owner.district', 'District', { opts: [n.owner.district], dis: 1 })}${cvn('owner.state', 'State', { opts: [n.owner.state], dis: 1 })}
+        ${n.owner.state !== p.owner.state ? `<div class="box info small">The customer’s state changes to ${esc(n.owner.state)}. ${n.owner.state === OFFICE_STATE ? 'CGST + SGST apply' : 'IGST applies'} on future premiums. The RTO and rating zone stay as on the RC (rule BR-MTR-Endt-006).</div>` : ''}`;
+    }
+    case 'reg': return `${cvn('reg.b1', 'Registration number · box 1', { req: 1 })}${cvn('reg.b2', 'Registration number · box 2', { req: 1 })}${cvn('reg.b3', 'Registration number · box 3', { req: 1 })}${cvn('reg.b4', 'Registration number · box 4', { req: 1 })}<p class="muted small">Only typographical corrections are allowed. The state and RTO (boxes 1 and 2) must stay the same.</p>`;
+    case 'nominee': return `${cvn('nom.name', 'Nominee name', { req: 1 })}${cvn('nom.rel', 'Nominee relationship', { opts: ['Spouse', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister', 'Other'], req: 1 })}${cvn('nom.age', 'Age of nominee', { type: 'number', num: 1, rr: 1, min: 0, max: 120, req: 1 })}${+n.nom.age < 18 ? `${cvn('nom.appName', 'Appointee name', { req: 1 })}${cvn('nom.appRel', 'Appointee relationship', { opts: ['', 'Father', 'Mother', 'Guardian', 'Other'], req: 1 })}` : ''}
+      ${claimOpen() ? '<div class="box info small">The open claim has no owner-driver PA line, so the nominee change does not affect it. If an owner-driver PA claim were open, the nominee on record on the date of loss would apply.</div>' : ''}`;
+    case 'finance': return `${cvn('fin.financed', 'Is financed', { opts: ['Yes', 'No'], rr: 1 })}${cvn('fin.financier', 'Financier name', { req: 1 })}${cvn('fin.agreement', 'Agreement type', { opts: ['Hypothecation', 'Hire Purchase', 'Lease'], req: 1 })}${cvn('fin.branch', 'Financier branch location', { req: 1 })}`;
+    case 'findel': return `${cvn('fin.financed', 'Is financed', { opts: ['Yes', 'No'], rr: 1 })}<p class="muted small">Setting “Is financed” to No removes ${esc(p.fin.financier || 'the financier')} from the policy. ${claimOpen() ? 'With an open claim, the claim amount is still paid as per the payee on record on the date of loss, so the underwriter and claims team check this first.' : ''}</p>`;
+    case 'transfer': return `${cvn('owner.name', 'Insured name (buyer)', { req: 1 })}${cvn('owner.mobile', 'Mobile number', { req: 1 })}${cvn('owner.email', 'Email ID', { req: 1 })}
+      <div class="box info small">Third-party cover passes to the buyer under Section 157 of the Motor Vehicles Act. The owner-driver PA cover is personal to the seller and is not transferred; the buyer needs their own CPA cover. ${claimOpen() ? `<b>The open claim ${esc(p.claim.no)} stays with the seller</b>, because the loss happened before the transfer.` : ''}</div>`;
+    case 'vehicle': {
+      const makes = Object.keys(MAKES), models = Object.keys(MAKES[n.veh.make] || {}), variants = ((MAKES[n.veh.make] || {})[n.veh.model] || []).map(x => x[0]);
+      return `${cvn('veh.make', 'Make', { opts: makes, rr: 1, req: 1 })}${cvn('veh.model', 'Model', { opts: models, rr: 1, req: 1 })}${cvn('veh.variant', 'Variant', { opts: variants, rr: 1, req: 1 })}${cvn('veh.cc', 'Cubic capacity (cc)', { type: 'number', num: 1, dis: 1 })}${cvn('veh.fuel', 'Fuel type', { opts: ['Petrol', 'Diesel', 'CNG', 'Electric'], dis: 1 })}${cvn('veh.seats', 'Seating capacity', { type: 'number', num: 1, dis: 1 })}<p class="muted small">Cubic capacity, fuel and seating come from the variant master.</p>`;
+    }
+    case 'cng': return `${cvn('veh.cngKit', 'CNG/LPG kit applicable', { opts: ['No', 'Yes'], rr: 1 })}${n.veh.cngKit === 'Yes' ? `${cvn('veh.kitType', 'Kit type', { opts: ['', 'CNG · externally fitted', 'LPG · externally fitted'], req: 1 })}${cvn('veh.kitValue', 'Kit value (₹)', { type: 'number', num: 1, min: 0, req: 1 })}${cvn('veh.kitRto', 'RTO endorsement date on RC', { type: 'date', max: TODAY, req: 1 })}` : ''}
+      <p class="muted small">A retro-fitted kit must be endorsed on the RC by the RTO first. On a liability-only policy the kit adds the IMT.25 third-party charge (₹60 a year). Own-damage cover for the kit needs an OD policy.</p>`;
+    case 'cngdel': return `${cvn('veh.cngKit', 'CNG/LPG kit applicable', { opts: ['Yes', 'No'], rr: 1 })}`;
+    case 'pa': return `${cvn('cov.occ.on', 'PA cover for occupants (IMT.16)', { opts: [['true', 'Yes'], ['false', 'No']], rr: 1 })}${n.cov.occ.on ? `${cvn('cov.occ.si', 'Capital sum insured per person', { opts: [[10000, '₹10,000'], [25000, '₹25,000'], [50000, '₹50,000'], [100000, '₹1,00,000']], num: 1, rr: 1 })}${cvn('cov.occ.n', 'Number of persons', { type: 'number', num: 1, min: 1, max: n.veh.seats, rr: 1 })}` : ''}
+      ${cvn('cov.named.on', 'PA cover for named passengers', { opts: [['true', 'Yes'], ['false', 'No']], rr: 1 })}${n.cov.named.on ? `${cvn('cov.named.si', 'Sum insured per person', { type: 'number', num: 1, min: 0, rr: 1 })}${cvn('cov.named.n', 'Number of persons', { type: 'number', num: 1, min: 1, max: n.veh.seats - 1, rr: 1 })}` : ''}
+      ${claimOpen() ? '<div class="box info small">The open claim has a PA line. Any change to PA cover applies only from the effective date; the claim uses the PA cover in force on the date of loss.</div>' : ''}`;
+  }
+  return '';
+}
+function e2() {
+  const p = S.pol; const s = sub(); const ro = !!S.endt;
+  const subs = SUBS.filter(x => x.type === S.etype);
+  const effLocked = s && s.corr;
+  const body = `<div class="psec" style="border-radius:12px;padding:16px;background:var(--surface);border-color:var(--line)"><h3 style="font-size:15px;color:var(--brand-ink);margin-bottom:12px">Endorsement</h3>
+    <div class="grid">
+      <div class="fld"><span class="lab">Policy No <span class="req">*</span></span><input class="inp" readonly value="${esc(p.no)}" aria-label="Policy number"></div>
+      ${fld('etype', 'Endorsement Type', { opts: [['', 'Select'], ...Object.entries(TYPES)], rr: 1, req: 1 })}
+      ${fld('sub', 'Endorsement Sub Type', { opts: [['', S.etype ? 'Select' : 'Select a type first'], ...subs.map(x => [x.id, x.label])], rr: 1, req: 1, dis: !S.etype })}
+      ${effLocked ? `<div class="fld"><span class="lab">Endorsement Effective Date <span class="req">*</span></span><input class="inp" readonly value="${fmtD(p.start)} (policy start)" aria-label="Effective date"></div>` : fld('eff', 'Endorsement Effective Date', { type: 'date', min: TODAY, max: p.end, req: 1, rr: 1, dis: !s || !!s.na })}
+    </div>
+    ${s && !s.na ? `<p class="muted small" style="margin:10px 0 0">${effLocked ? 'Corrections of a recording error apply from the policy start date.' : `Earliest: today (${fmtD(TODAY)}). No backdating: extra premium must be received before added cover starts (Section 64VB). Latest: policy end (${fmtD(p.end)}).`}${claimOpen() ? ` Date of loss of the open claim: ${fmtT(p.claim.acc)}. ${effLocked ? 'The correction updates the claim file too; the claims team is notified.' : 'The change starts after it, so the claim is not affected.'}` : ''}</p>` : ''}
+  </div>
+  ${s ? (s.na ? naBlock(s) : `${subInfo(s)}
+    <h3 style="font-size:15px;color:var(--brand-ink);margin:6px 0 10px">What changes</h3>
+    <div class="colhead"><span>Current (policy version 00)</span><span></span><span>New value</span></div>
+    ${changeBlock(s)}
+    ${S.errs.change ? `<div class="ferr">${esc(S.errs.change)}</div>` : ''}
+    ${s.proof ? `<h3 style="font-size:15px;color:var(--brand-ink);margin:16px 0 8px">Proof ${s.proofOpt ? '(optional)' : '<span class="req">*</span>'}</h3>
+      <div class="drop"><span style="flex:1;min-width:200px"><b>${esc(s.proof)}</b><br><span class="muted small">Photo or PDF. It is attached to the endorsement in Easy PA.</span></span><button class="btn ghost" data-act="upload">Upload</button><button class="link small" data-act="sample">Add specimen (demo)</button></div>
+      ${docList(S.docs, true)}${S.errs.docs ? `<div class="ferr">${esc(S.errs.docs)}</div>` : ''}` : ''}
+    ${fld('remarks', 'Remarks (optional)', { area: 1, wide: 1, ph: 'For example: customer had the kit fitted at an authorised dealer; RC endorsed by RTO Pune.' })}`) : `<div class="box info" style="margin-top:14px">Choose the endorsement type and sub type. Only the fields for that change appear, with the current value next to the new one.</div>`}`;
+  return `<h2>2. Request a change</h2>${ro ? `<div class="box info robar">Endorsement ${esc(S.endt.no)} is created in Easy PA, so this step is view only.</div><fieldset class="ro" disabled>${body}</fieldset>` : body}`;
+}
+function validate2() {
+  const s = sub(); const e = {};
+  if (!S.etype) e.etype = 'Select the endorsement type.';
+  if (!s) e.sub = 'Select the endorsement sub type.';
+  if (s && !s.corr && (!S.eff || S.eff < TODAY || S.eff > S.pol.end)) e.eff = `Choose a date from ${fmtD(TODAY)} to ${fmtD(S.pol.end)}.`;
+  if (s && !s.na) {
+    if (!changes().length) e.change = 'Enter at least one new value that differs from the current policy.';
+    if (s.proof && !s.proofOpt && !S.docs.length) e.docs = 'Upload the proof for this change.';
+    pathsOf(s).forEach(p => { const v = getP(S.nv, p); if ((v === '' || v == null) && !/addr2|addr3|landmark|gstin|appName|appRel|kitType|kitValue|kitRto|financier|agreement|branch/.test(p)) e['nv.' + p] = 'Required.'; });
+    if (s.id === 'contact' && !/^[6-9]\d{9}$/.test(String(S.nv.owner.mobile).replace(/\D/g, '').slice(-10))) e['nv.owner.mobile'] = 'Enter a 10-digit Indian mobile number.';
+    if (s.id === 'cngadd' && S.nv.veh.cngKit === 'Yes') { if (!S.nv.veh.kitType) e['nv.veh.kitType'] = 'Select the kit type.'; if (!S.nv.veh.kitRto) e['nv.veh.kitRto'] = 'Enter the RTO endorsement date.'; }
+    if ((s.id === 'hypadd' || s.id === 'fincng') && S.nv.fin.financed === 'Yes') ['financier', 'agreement', 'branch'].forEach(k => { if (!S.nv.fin[k]) e['nv.fin.' + k] = 'Required.'; });
+    if (s.id === 'nominee' && +S.nv.nom.age < 18 && (!S.nv.nom.appName || !S.nv.nom.appRel)) e['nv.nom.appName'] = 'A minor nominee needs an appointee.';
+  }
+  S.errs = e; return !Object.keys(e).length;
+}
+function createEndt() {
+  S.endt = { no: endtNo(), id: '13899' + String(40000 + Math.floor(Math.random() * 9000)), status: 'Quote', at: Date.now() };
+  log(`Partner · ${PARTNER.name}`, `Requested ${sub().label}, effective ${fmtD(effDate())}`);
+  log('System · Easy PA', `Endorsement ${S.endt.no} created (status: Quote)`);
+}
+
+/* ---- step 3: premium and referral ---- */
+function ladder(c) {
+  const f = n => inr(n, 2); const s = sub();
+  return `<div class="ladder">
+    <div><i>1</i><span>Change identified<small>${esc(s.label)}</small></span><b>${esc(s.endt)}</b></div>
+    <div><i>2</i><span>Endorsement effective date<small>${sub().corr ? 'Correction: from policy start' : 'Chosen date'}</small></span><b>${fmtD(c.eff)}</b></div>
+    <div><i>3</i><span>Remaining policy days<small>Policy end ${fmtD(S.pol.end)} − effective date + 1</small></span><b>${c.days} days</b></div>
+    <div><i>4</i><span>Annual premium before tax · current<small>Basic TP ${f(c.a.basic)}${c.a.cng ? ` + IMT.25 ${f(c.a.cng)}` : ''} + CPA ${f(c.a.cpa)} + PA ${f(c.a.occ + c.a.aod + c.a.named)}</small></span><b>${f(c.a.before)}</b></div>
+    <div><i>5</i><span>Annual premium before tax · after change<small>Basic TP ${f(c.b.basic)}${c.b.cng ? ` + IMT.25 ${f(c.b.cng)}` : ''} + CPA ${f(c.b.cpa)} + PA ${f(c.b.occ + c.b.aod + c.b.named)}</small></span><b>${f(c.b.before)}</b></div>
+    <div><i>6</i><span>Full-term difference<small>Step 5 − step 4</small></span><b>${f(c.full)}</b></div>
+    <div><i>7</i><span>Pro rata for the remaining period<small>${f(c.full)} × ${c.days} / 365</small></span><b>${f(c.pr)}</b></div>
+    ${c.fee ? `<div><i>·</i><span>Transfer fee<small>Confirmed by the underwriter (BR-MTR-Endt-052)</small></span><b>${f(c.fee)}</b></div>` : ''}
+    <div><i>8</i><span>GST 18%<small>${intra() ? 'CGST 9% + SGST 9% (customer in Maharashtra)' : 'IGST 18% (customer outside Maharashtra)'}</small></span><b>${f(c.gst + c.feeGst)}</b></div>
+    <div class="res ${c.kind === 'refund' ? 'refund' : ''}"><i>9</i><span>${c.kind === 'collect' ? 'Additional premium to collect' : c.kind === 'refund' ? 'Refund to the customer' : 'No premium change'}<small>${c.kind === 'refund' ? `Refunded to the original payment source (${esc(S.pol.payMode)})` : c.kind === 'collect' ? 'Collected before the endorsement is issued' : 'Endorsement is issued without payment'}</small></span><b>${f(Math.abs(c.total))}</b></div>
+  </div>`;
+}
+function claimImpact() {
+  const p = S.pol; const s = sub(); if (!claimOpen()) return '';
+  const corr = s.corr;
+  return `<div class="box ${s.claimSens ? 'warn' : 'info'}"><b>Open claim ${esc(p.claim.no)}: how this change affects it</b><br>
+    ${corr ? `This is a correction from policy start, so the claim file is updated with the corrected value. The claims team (${esc(p.claim.handler)}) is notified, and the underwriter checks the proof before the claim payment continues.` :
+    `The claim is settled on policy version 00, the terms in force on the date of loss (${fmtD(isoD(new Date(p.claim.acc)))}). This change starts on ${fmtD(effDate())}, so it does not change the claim's cover, sum insured or reserve (${inr(p.claim.lines.reduce((a, l) => a + l.reserve, 0), 2)}).`}
+    ${s.claimSens ? ' An underwriter reviews the change because a claim is open.' : ' No referral: this change does not touch the claim.'}</div>`;
+}
+function e3() {
+  const s = sub(); const c = calc(); const rs = rules(); const ch = changes(); const uw = needsUW(); const bl = blocked();
+  return `<h2>3. Premium and referral</h2>
+  <div class="box ok"><b>Endorsement created in Easy PA.</b> Calculated premium and referral below.</div>
+  <div class="kv" style="margin:14px 0"><div><small>Endorsement number</small><b>${esc(S.endt.no)}</b></div><div><small>Endorsement id</small><b>${esc(S.endt.id)}</b></div><div><small>Endo status</small><b>${esc(S.endt.status)}</b></div><div><small>Sub type</small><b>${esc(s.label)}</b></div><div><small>Effective date</small><b>${fmtD(effDate())}</b></div></div>
+  <h3 class="h3">Endorsement content</h3>
+  <ol class="content">${ch.map(x => `<li>${esc(x.label)}: from ${esc(show(x.from))} to ${esc(show(x.to))}</li>`).join('')}</ol>
+  <h3 class="h3">Premium</h3>${ladder(c)}
+  ${claimOpen() ? `<h3 class="h3">Open claim</h3>${claimImpact()}` : ''}
+  <h3 class="h3">Rules checked</h3>
+  <div class="rules">${rs.length ? rs.map(r => `<div class="rule"><span class="chip ${r.status === 'pass' ? 'ok' : r.status === 'fail' ? 'bad' : r.status === 'refer' ? 'warn' : 'info'}">${r.status === 'pass' ? 'Passed' : r.status === 'fail' ? 'Failed' : r.status === 'refer' ? 'Referral' : 'Note'}</span><span><b>${esc(r.id)} · ${esc(r.name)}</b>${/Proposed/.test(r.msg) ? ' <span class="prop">proposed</span>' : ''}<small>${esc(r.msg.replace(' (Proposed rule)', ''))}</small></span></div>`).join('') : '<p class="muted" style="margin:0">No rules apply to this change.</p>'}</div>
+  <h3 class="h3">Referral</h3>
+  ${bl ? `<div class="box bad"><b>This change cannot go ahead.</b> Fix the failed rule above, or go back and choose another change.</div>`
+    : uw ? `<div class="box warn"><b>Underwriter approval is needed.</b> The endorsement goes to Easy PA underwriting after the customer accepts it.</div>
+      <div class="grid" style="margin-top:12px">${fld('reasonCat', 'Reason category', { opts: [['', 'Please select'], ...REASON_CATS], req: 1 })}</div>${S.errs.reasonCat ? '' : ''}`
+    : `<div class="box ok"><b>No underwriting referral.</b> The endorsement can be issued after the customer accepts it${c.kind === 'collect' ? ' and pays' : ''}.</div>`}`;
+}
+
+/* ---- step 4: customer consent ---- */
+function consentOk() { const c = calc(); return S.consent.status === 'done' && S.consent.amount === c.total && S.consent.eff === effDate(); }
+function e4() {
+  const c = calc(); const ok = consentOk(); const o = S.nv.owner;
+  return `<h2>4. Customer consent</h2>
+  <p class="lead">The customer confirms the change and its premium effect. This is the customer’s request on record for the endorsement.</p>
+  <div class="kv" style="margin-bottom:14px"><div><small>Change</small><b>${esc(sub().label)}</b></div><div><small>Effective from</small><b>${fmtD(effDate())}</b></div><div><small>${c.kind === 'refund' ? 'Refund' : 'Additional premium'}</small><b>${inr(Math.abs(c.total), 2)}</b></div><div><small>Sent to</small><b>${esc(S.pol.owner.mobile)}</b></div></div>
+  ${ok ? `<div class="box ok"><b>${esc(S.pol.owner.name)} accepted the change by OTP</b> at ${hhmm(S.consent.at)}.</div>` : `${S.consent.status === 'done' ? '<div class="box warn" style="margin-bottom:10px">The terms changed after the last consent. Send the updated summary again.</div>' : ''}<button class="btn ghost" data-act="consent">Send change summary to customer</button>`}
+  ${S.errs.consent ? `<div class="ferr" style="margin-top:8px">${esc(S.errs.consent)}</div>` : ''}`;
+}
+
+/* ---- step 5: underwriting ---- */
+function e5() {
+  const st = S.uw.status; const last = S.uw.history[S.uw.history.length - 1] || {};
+  const tr = (t, cls) => `<div class="${cls}">${t}</div>`;
+  const track = st === 'stp' ? '' : `<div class="track">${tr('Endorsement created', 'd')}${tr('Customer consent', 'd')}${tr('Sent to underwriter', st !== 'none' ? 'd' : 'c')}${tr(st === 'escalated' ? 'Escalated to zonal' : 'Underwriter decision', ['approved', 'declined'].includes(st) ? 'd' : ['pending', 'escalated', 'requote'].includes(st) ? 'c' : '')}${tr('Issue', st === 'approved' ? 'c' : '')}</div>`;
+  let body = '';
+  if (st === 'stp') body = '<div class="box ok"><b>No underwriting referral.</b> Continue to issue the endorsement.</div>';
+  else if (st === 'pending' || st === 'escalated') body = `<div class="box info"><b>${st === 'escalated' ? `Escalated to ${UW2.name}, ${UW2.role}` : `With ${UW1.name}, ${UW1.role}`}</b> since ${hhmm(S.uw.sentAt)}. Reason category: ${esc(S.reasonCat)}. You get a notification when they decide. The policy stays on version 00 until then.</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="openpa">Open the endorsement in Easy PA (demo)</button><button class="btn ghost" data-act="withdraw">Withdraw the request</button></div>`;
+  else if (st === 'requote') body = `<div class="box warn"><b>Requote from the underwriter.</b> ${esc(last.note || '')}<br>New effective date: <b>${fmtD(S.eff)}</b>. Endorsement premium: <b>${inr(calc().total, 2)}</b>.<br><span class="muted">“${esc(last.comment)}” · ${esc(last.by)}</span></div>
+    ${consentOk() ? `<div class="box ok" style="margin-top:10px">Customer accepted the requote at ${hhmm(S.consent.at)}.</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="resubmit">Resubmit to underwriter</button></div>` : '<div class="row" style="margin-top:10px"><button class="btn primary" data-act="consent">Send requote to customer</button></div>'}`;
+  else if (st === 'approved') body = `<div class="box ok"><b>Approved by ${esc(last.by)}.</b><br><span class="muted">“${esc(last.comment)}”</span></div>`;
+  else if (st === 'declined') body = `<div class="box bad"><b>Declined by ${esc(last.by)}.</b> Reason: ${esc(last.decline)}.<br><span class="muted">“${esc(last.comment)}”</span><br>The policy stays as it is (version 00). No premium was collected.</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="restart">Start another change</button></div>`;
+  else if (st === 'withdrawn') body = '<div class="box info"><b>Request withdrawn.</b> The endorsement is cancelled in Easy PA and the policy stays as it is.</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="restart">Start another change</button></div>';
+  return `<h2>5. Underwriting decision</h2>${track}${body}
+  <h3 class="h3">Loaded from Easy PA</h3><div class="kv"><div><small>Endorsement</small><b>${esc(S.endt.no)}</b></div><div><small>Endo status</small><b>${esc(S.endt.status)}</b></div><div><small>Policy status</small><b>Effective (version 00)</b></div><div><small>Reason category</small><b>${esc(S.reasonCat || '—')}</b></div></div>`;
+}
+
+/* ---- step 6: outcome ---- */
+function e6() {
+  const c = calc(); const P = S.pay;
+  if (S.issued) {
+    const i = S.issued;
+    return `<h2>6. Endorsement outcome</h2>
+    <div class="box ok"><b>Endorsement issued.</b> ${esc(i.no)} is effective from ${fmtD(i.eff)}. The policy is now on version 001.</div>
+    <div class="kv" style="margin-top:14px"><div><small>Endorsement number</small><b>${esc(i.no)}</b></div><div><small>${i.kind === 'refund' ? 'Refund' : 'Endorsement premium'}</small><b>${inr(Math.abs(i.total), 2)}${i.ref ? ' · ' + esc(i.ref) : ''}</b></div><div><small>New annual premium</small><b>${inr(prem(S.nv).total, 2)}</b></div></div>
+    <h3 class="h3">Documents sent to the customer</h3>
+    <div class="ptile">${['Endorsement letter', 'Revised policy schedule', 'Revised certificate of insurance'].map(d => `<div>${I.doc}<span><b>${d}</b><small>Email ${esc(S.nv.owner.email)} and SMS</small></span></div>`).join('')}${claimOpen() ? `<div>${I.check}<span><b>Claims team informed</b><small>Note on ${esc(S.pol.claim.no)}: ${sub().corr ? 'claim file updated with the corrected value' : 'claim stays on version 00'}</small></span></div>` : ''}</div>
+    <h3 class="h3">Policy versions (Historical Edition)</h3>${versions()}
+    <h3 class="h3">Audit trail</h3>${timeline()}`;
+  }
+  let pay = '';
+  if (c.kind === 'collect') {
+    let fields = '';
+    if (P.mode === 'Float') fields = `<div class="grid"><div class="fld"><span class="lab">Float account</span><input class="inp" readonly value="FL-POSP-000412 · balance ₹50,000.00" aria-label="Float account"></div><div class="fld"><span class="lab">Balance after payment</span><input class="inp tab" readonly value="${inr(50000 - c.total, 2)}" aria-label="Balance after payment"></div></div>`;
+    if (P.mode === 'Cheque') fields = `<div class="grid">${fld('pay.chqNo', 'Cheque number', { req: 1, inputmode: 'numeric', ph: '6 digits' })}${fld('pay.chqBank', 'Bank name', { opts: ['', 'State Bank of India', 'HDFC Bank', 'ICICI Bank', 'Axis Bank'], req: 1 })}</div><p class="muted small">The endorsement is issued subject to cheque realisation.</p>`;
+    if (P.mode === 'Credit Card') fields = `<div class="box info">A secure payment link goes to the customer’s mobile. Card details are never typed into this portal.</div><div class="row" style="margin-top:10px">${P.cardStatus === 'none' ? '<button class="btn ghost" data-act="cardlink">Send payment link</button>' : P.cardStatus === 'sent' ? '<span class="chip info">Link sent</span><button class="btn ghost" data-act="cardpaid">Simulate customer payment</button>' : `<span class="chip ok">Paid · ${esc(P.txn)}</span>`}</div>`;
+    if (P.mode === 'Cash') fields = `<div class="grid"><div class="fld"><span class="lab">Amount received</span><input class="inp tab" readonly value="${inr(c.total, 2)}" aria-label="Amount received"></div></div>`;
+    pay = `<div class="box info">The additional premium is collected before the endorsement is issued. The changed cover starts on ${fmtD(effDate())} (Section 64VB, Insurance Act 1938).</div>
+      <div class="grid" style="margin-top:14px">${fld('pay.mode', 'Pay mode', { opts: ['Float', 'Cash', 'Cheque', 'Credit Card'], rr: 1, req: 1 })}</div><div style="margin-top:12px">${fields}</div>`;
+  } else if (c.kind === 'refund') pay = `<div class="box info"><b>Refund of ${inr(-c.total, 2)}</b> goes to the original payment source (${esc(S.pol.payMode)}) after issue. Target: within 7 working days (illustrative; confirm NxSure’s refund SLA).</div>`;
+  else pay = '<div class="box ok"><b>No premium change.</b> The endorsement is issued without payment.</div>';
+  return `<h2>6. Endorsement outcome</h2>${pay}${S.errs.pay ? `<div class="ferr" style="margin-top:8px">${esc(S.errs.pay)}</div>` : ''}
+  ${S.busy ? `<div class="checks">${S.busy.steps.map((t, i) => `<div>${S.busy.phase > i ? '<span class="tick">✓</span>' : S.busy.phase === i ? '<span class="spin"></span>' : '<span class="tick" style="opacity:.2">·</span>'}<span>${t}</span></div>`).join('')}</div>` : ''}`;
+}
+function versions() {
+  const rows = [['00', 'Policy issued', fmtD(S.pol.start), inr(prem(S.pol).total, 2), '—']];
+  if (S.issued) rows.push(['001', `${esc(sub().label)}<br><small class="muted">${changes().map(x => `${esc(x.label)}: ${esc(show(x.from))} → ${esc(show(x.to))}`).join('; ')}</small>`, fmtD(S.issued.eff), inr(prem(S.nv).total, 2), inr(S.issued.total, 2)]);
+  if (S.reversed) rows.push(['002', `Reversal of ${esc(S.issued.no)}<br><small class="muted">${esc(S.reversed.reason)}</small>`, fmtD(S.issued.eff), inr(prem(S.pol).total, 2), inr(-S.issued.total, 2)]);
+  return `<div class="scroll"><table class="vers"><thead><tr><th>Version</th><th>Change</th><th>Effective</th><th>Annual premium</th><th>Endorsement premium</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+function timeline() { return `<div class="timeline">${S.audit.slice().reverse().map(a => `<div><time>${hhmm(a.t)}</time><span>${esc(a.what)}<small>${esc(a.who)}</small></span></div>`).join('')}</div>`; }
+function doIssue() {
+  const c = calc(); const P = S.pay; let m = '';
+  if (c.kind === 'collect') { if (P.mode === 'Cheque' && (!/^\d{6}$/.test(P.chqNo) || !P.chqBank)) m = 'Enter a 6-digit cheque number and the bank.'; if (P.mode === 'Credit Card' && P.cardStatus !== 'paid') m = 'Wait for the customer to pay through the link.'; }
+  S.errs = m ? { pay: m } : {}; if (m) { render(); return; }
+  const steps = c.kind === 'collect' ? ['Recording the additional premium in Easy PA', 'Posting the receipt in BCP', 'Issuing the endorsement and documents'] : c.kind === 'refund' ? ['Issuing the endorsement in Easy PA', 'Raising the refund in BCP', 'Generating documents'] : ['Issuing the endorsement in Easy PA', 'Generating documents'];
+  S.busy = { phase: 0, steps }; render();
+  const tick = () => {
+    if (!S.busy) return; S.busy.phase++; if (S.busy.phase < steps.length) { render(); setTimeout(tick, 650); return; }
+    S.busy = null; S.endt.status = 'Issued';
+    S.issued = { no: S.endt.no, eff: effDate(), total: c.total, kind: c.kind, at: Date.now(), ref: c.kind === 'collect' ? `${P.mode}${P.mode === 'Credit Card' ? ' ' + P.txn : ''}` : c.kind === 'refund' ? 'refund raised' : '' };
+    if (c.kind === 'collect') log(`Partner · ${PARTNER.name}`, `Additional premium ${inr(c.total, 2)} collected by ${P.mode}`);
+    if (c.kind === 'refund') log('System · BCP', `Refund ${inr(-c.total, 2)} raised to ${S.pol.payMode}`);
+    log('System · Easy PA', `Endorsement ${S.endt.no} issued; policy version 001 effective ${fmtD(effDate())}`);
+    if (claimOpen()) log('System · Easy Claim', `Note added to ${S.pol.claim.no}: ${sub().corr ? 'claim file updated with corrected value' : 'claim stays on policy version 00'}`);
+    notify(`Endorsement ${S.endt.no} issued`); S.maxStep = 7; render(); toast(`Endorsement ${S.endt.no} issued.`);
+  };
+  setTimeout(tick, 650);
+}
+
+/* ---- step 7: undo or reinstate ---- */
+function e7() {
+  if (!S.issued) return '<h2>7. Undo or reinstate (optional)</h2><p class="muted">Available after the endorsement is issued.</p>';
+  if (S.reversed) return `<h2>7. Undo or reinstate (optional)</h2><div class="box info"><b>Endorsement reversed.</b> ${esc(S.reversed.no)} restores the policy as it was before ${esc(S.issued.no)}. ${S.issued.total > 0 ? `The ${inr(S.issued.total, 2)} collected is refunded.` : S.issued.total < 0 ? `The ${inr(-S.issued.total, 2)} refund is recovered.` : ''}</div><h3 class="h3">Policy versions</h3>${versions()}`;
+  return `<h2>7. Undo or reinstate (optional)</h2>
+  <p class="lead">Use this only when the endorsement was issued in error. The reversal is a new endorsement (version 002) that restores the earlier values from the same effective date. Nothing is deleted.</p>
+  <div class="grid">${fld('revReason', 'Reason for reversal', { opts: [['', 'Select'], 'Wrong sub type chosen', 'Customer withdrew the request within the free-look of the change', 'Wrong value entered', 'Duplicate endorsement'], req: 1 })}</div>
+  ${S.errs.revReason ? `<div class="ferr">${esc(S.errs.revReason)}</div>` : ''}
+  ${claimOpen() ? '<p class="muted small">The reversal is also referred to the underwriter in a live build, because a claim is open.</p>' : ''}
+  <div class="row" style="margin-top:12px"><button class="btn danger" data-act="reverse">Reverse endorsement ${esc(S.issued.no)}</button></div>`;
+}
+
+/* ---------------- nav bar ---------------- */
+function navBar() {
+  const n = S.step; const busy = !!(S.busy || S.searching); const s = sub();
+  const back = n === 1 ? '<a class="btn quiet" href="index.html">Back to home</a>' : `<button class="btn quiet" data-act="back" ${busy ? 'disabled' : ''}>Back</button>`;
+  let next = '';
+  if (n === 1) next = S.pol ? '<button class="btn primary" data-act="next">Continue with this policy</button>' : '';
+  else if (n === 2) next = S.endt ? '<button class="btn primary" data-act="next">Next</button>' : `<button class="btn primary" data-act="next" ${s && s.na ? 'disabled' : ''}>Create endorsement and calculate</button>`;
+  else if (n === 3) next = `<button class="btn primary" data-act="next" ${blocked() ? 'disabled' : ''}>Next: customer consent</button>`;
+  else if (n === 4) next = S.uw.status === 'none' ? `<button class="btn primary" data-act="next">${needsUW() ? 'Send to underwriter' : 'Next'}</button>` : '<button class="btn primary" data-act="next">Next</button>';
+  else if (n === 5) next = `<button class="btn primary" data-act="next" ${['approved', 'stp'].includes(S.uw.status) ? '' : 'disabled'}>Next: issue</button>`;
+  else if (n === 6) next = S.issued ? '<button class="btn primary" data-act="next">Next</button>' : `<button class="btn primary" data-act="issue" ${busy ? 'disabled' : ''}>${calc().kind === 'collect' ? `Collect ${inr(calc().total)} and issue` : 'Issue endorsement'}</button>`;
+  else if (n === 7) next = '<button class="btn primary" data-act="restart">Start another change</button>';
+  return `<div class="actions navbar">${back}<span class="grow"></span>${next}</div>`;
+}
+
+/* ---------------- Easy PA back office ---------------- */
+const SAMPLE_ROWS = [
+  { task: 'UW-26-000315', ref: 'PP-1001-26-00000098-00-002', prod: '1001 · Comprehensive', cust: 'Meera Iyer', sub: 'IDV revision', recv: '3 h ago', st: 'Pending' },
+  { task: 'UW-26-000311', ref: 'PP-1005-26-00000117-00-001', prod: '1005 · Liability only', cust: 'Karan Malhotra', sub: 'Transfer of ownership', recv: 'Yesterday', st: 'Pending' }
+];
+function paApp() {
+  const lvl = S.uw.status === 'escalated' ? UW2 : UW1;
+  return `<div class="pa"><div class="pabar"><span class="logo">insureMO<span>Easy PA</span></span>
+    <nav aria-label="Easy PA menu"><button>Home</button><button>New Business</button><button aria-current="page" data-act="palist">Underwriting</button><button>Endorsement</button><button>Query</button></nav>
+    <span class="who">${lvl.name} · ${lvl.role}</span></div>
+    <div class="pawrap">${S.paScreen === 'case' && S.endt && S.uw.status !== 'none' && S.uw.status !== 'stp' ? paCase() : paList()}</div></div>`;
+}
+function paList() {
+  const mine = S.endt && !['none', 'stp'].includes(S.uw.status);
+  const stTxt = { pending: 'Pending', escalated: 'Escalated', requote: 'Requoted', approved: 'Approved', declined: 'Declined', withdrawn: 'Withdrawn' }[S.uw.status] || '';
+  return `<div class="crumb">Underwriting › Endorsement worklist</div><div class="pahead"><h1>Endorsement underwriting worklist</h1></div>
+  ${mine ? '' : '<div class="box info" style="margin-bottom:12px">No endorsement referral from the partner portal yet. Send one at step 4, or use <b>Jump to CNG kit referral</b> in the demo bar.</div>'}
+  <div class="psec"><div class="pb" style="padding-top:14px"><div class="scroll"><table class="ptbl"><thead><tr><th>Task</th><th>Endorsement No</th><th>Product</th><th>Customer</th><th>Sub type</th><th>Reason category</th><th>Open claim</th><th>Received</th><th>Status</th></tr></thead><tbody>
+  ${mine ? `<tr class="click mine" data-act="paopen"><td><b>UW-26-000318</b></td><td>${esc(S.endt.no)}</td><td>1005 · Liability only</td><td>${esc(S.pol.owner.name)}</td><td>${esc(sub().label)}</td><td>${esc(S.reasonCat)}</td><td>${claimOpen() ? esc(S.pol.claim.no) : 'No'}</td><td>${hhmm(S.uw.sentAt)}</td><td><b>${stTxt}</b></td></tr>` : ''}
+  ${SAMPLE_ROWS.map(r => `<tr class="click" data-act="pasample"><td>${r.task}</td><td>${r.ref}</td><td>${r.prod}</td><td>${r.cust}</td><td>${r.sub}</td><td>Risk Review</td><td>No</td><td>${r.recv}</td><td>${r.st}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+function paSec(title, body, hot) { return `<section class="psec ${hot ? 'hot' : ''}"><button tabindex="-1"><h2>${title}</h2>${I.up}</button><div class="pb">${body}</div></section>`; }
+function paF(label, val, flag) { return `<div class="paf"><label>${esc(label)}</label><div class="pain ${flag != null ? 'flag' : ''}">${esc(val)}</div>${flag != null ? `<small>Was: ${esc(flag)}</small>` : ''}</div>`; }
+function paCase() {
+  const p = S.pol, n = S.nv, c = calc(), s = sub(); const st = S.uw.status; const open = st === 'pending' || st === 'escalated';
+  const was = path => { const a = getP(p, path), b = getP(n, path); return norm(a) !== norm(b) ? show(a) : null; };
+  const tabs = [['new', 'New Endorsement'], ['prem', 'Premium Adjustment'], ['follow', 'Follow-up'], ['prev', 'Previous Policy'], ['notes', 'Notes'], ['hist', 'Historical Edition'], ['wf', 'Workflow History']];
+  const lvl = st === 'escalated' ? UW2 : UW1;
+  const deltas = [['Before Vat Premium Delta', c.pr], ['IGST Delta', c.g.i], ['CGST Delta', c.g.c], ['SGST Delta', c.g.s], ['Due Premium Delta', round2(c.pr + c.gst)], ['Transfer Fee', c.fee], ['IGST on Transfer Fee', c.fg.i], ['CGST on Transfer Fee', c.fg.c], ['SGST on Transfer Fee', c.fg.s], ['Transfer Fee with Tax', round2(c.fee + c.feeGst)], ['Endo Total Premium', c.total]];
+  const premTab = `<table class="ptbl" style="max-width:520px"><tbody>${deltas.map(([l, v]) => `<tr><td>${l}</td><td style="text-align:right"><b>${inr(v, 2)}</b></td></tr>`).join('')}</tbody></table>`;
+  let tabBody = '';
+  if (S.paTab === 'prem') tabBody = paSec('Premium Adjustment', premTab);
+  else if (S.paTab === 'hist') tabBody = paSec('Historical Edition', versions());
+  else if (S.paTab === 'wf') tabBody = paSec('Workflow History', timeline());
+  else if (S.paTab !== 'new') tabBody = paSec(tabs.find(t => t[0] === S.paTab)[1], '<p class="muted" style="margin:0">Not used in this demo.</p>');
+  else {
+    const ch = changes(); const rs = rules();
+    tabBody = `
+    ${paSec('Endorsement Information', `<div class="pgrid">${paF('Endorsement Number', S.endt.no)}${paF('Endorsement Type', TYPES[S.etype])}${paF('Endorsement Sub Type', s.label)}${paF('Endo Status', S.endt.status)}${paF('Endo Proposal Date', fmtD(isoD(new Date(S.endt.at))))}${paF('Endorsement Effective Date', fmtD(effDate()))}</div>`)}
+    ${paSec('Endorsement Content', `<div class="paf"><label>Auto Content</label><div class="pacontent">${ch.map((x, i) => `${i + 1}. ${esc(x.label)}: from ${esc(show(x.from))} to ${esc(show(x.to))}`).join('\n')}</div></div><label class="check" style="margin-top:10px"><input type="checkbox" disabled> Is Manually Modify Content</label>`)}
+    ${claimOpen() ? paSec('Open Claim on this Policy', `<div class="pgrid">${paF('Claim No', p.claim.no)}${paF('Claim Status', `${p.claim.status} · ${p.claim.stage}`)}${paF('Date of Loss', fmtT(p.claim.acc))}${paF('Outstanding Reserve', inr(p.claim.lines.reduce((a, l) => a + l.reserve, 0), 2))}${paF('Coverages Claimed', p.claim.lines.map(l => l.cov).join('; '))}${paF('Settles on Policy Version', '00 (terms on date of loss)')}</div>`, true) : ''}
+    ${paSec('Underwriting Referral', `<div class="pgrid" style="margin-bottom:10px">${paF('Reason Category', S.reasonCat)}${paF('Partner Remarks', S.remarks || '—')}${paF('Customer Consent', S.consent.at ? `OTP at ${fmtT(S.consent.at)}` : '—')}</div>
+      <table class="ptbl"><thead><tr><th>Rule</th><th>Type</th><th>Result</th><th>Message</th></tr></thead><tbody>${rs.map(r => `<tr><td>${esc(r.id)}<br><small>${esc(r.name)}</small></td><td>${r.type}</td><td>${r.status === 'refer' ? 'Referral' : r.status === 'pass' ? 'Passed' : r.status === 'fail' ? 'Failed' : 'Note'}</td><td>${esc(r.msg)}</td></tr>`).join('')}</tbody></table>
+      <div class="evid" style="margin-top:12px">${S.docs.map(d => `<button data-act="viewdoc" data-id="${d.id}">${/^data:image/.test(d.url || '') ? `<img src="${d.url}" alt="">` : '<span class="pain">PDF</span>'}<small>${esc(d.type)}</small></button>`).join('') || '<span class="muted">No documents</span>'}</div>`, true)}
+    ${paSec('Policy Information', `<div class="pgrid">${paF('Product', 'PCAR - Motor Private Car')}${paF('Business Product Code', '1005 - Motor Private Car – Liability (TP) Only')}${paF('Proposal No', p.proposal)}${paF('Policy No', p.no)}${paF('Proposal Status', 'Issued')}${paF('Policy Status', 'Effective')}${paF('Effective Date', fmtD(p.start) + ' 00:00:00')}${paF('Expiry Date', fmtD(p.end) + ' 23:59:59')}${paF('Organization', 'West Zone')}${paF('Premium Currency', 'INR')}</div>`)}
+    ${paSec('Customer Information', `<div class="pgrid">${paF('Customer Number', p.custNo)}${paF('Customer Type', 'IndiCustomer')}${paF('Customer Name', n.owner.name, was('owner.name'))}${paF('Mobile', n.owner.mobile, was('owner.mobile'))}${paF('Email', n.owner.email, was('owner.email'))}${paF('Pincode', n.owner.pin, was('owner.pin'))}${paF('State', n.owner.state, was('owner.state'))}</div>`)}
+    ${paSec('Vehicle Details', `<div class="pgrid">${paF('Registration Number', [n.reg.b1, n.reg.b2, n.reg.b3, n.reg.b4].join(' - '), norm(regStr(n.reg)) !== norm(regStr(p.reg)) ? regStr(p.reg) : null)}${paF('Make', n.veh.make, was('veh.make'))}${paF('Model', n.veh.model, was('veh.model'))}${paF('Variant', n.veh.variant, was('veh.variant'))}${paF('Fuel Type', n.veh.fuel, was('veh.fuel'))}${paF('Cubic Capacity (CC)/ KW', n.veh.cc, was('veh.cc'))}${paF('Seating Capacity', n.veh.seats, was('veh.seats'))}${paF('Engine Number/Motor No', n.veh.engine, was('veh.engine'))}${paF('Chassis Number', n.veh.chassis, was('veh.chassis'))}${paF('Registration Authority (RTO)', n.veh.rto, was('veh.rto'))}${paF('CNG/LPG Kit Applicable', n.veh.cngKit, was('veh.cngKit'))}</div>`)}
+    ${paSec('Finance Information', `<div class="pgrid">${paF('Is Financed', n.fin.financed, was('fin.financed'))}${paF('Financier Name', n.fin.financier, was('fin.financier'))}${paF('Agreement Type', n.fin.agreement, was('fin.agreement'))}${paF('Financier Branch Location', n.fin.branch, was('fin.branch'))}</div>`)}
+    ${paSec('Payment Information', `<div class="pgrid">${paF('Billing Type', 'Direct Billing')}${paF('Pay Mode', c.kind === 'refund' ? 'Refund to source' : 'Online Pay')}${paF('Installment Frequency', 'No Installment')}</div>${premTab}`)}`;
+  }
+  const u = S.uw;
+  const decide = open ? `<div class="psec hot" style="padding:14px 16px"><div class="pgrid">
+      <div class="paf"><label for="i-uw-comment">Underwriter comments <span class="req">*</span></label><textarea class="inp" id="i-uw-comment" data-bind="uw.comment" rows="2">${esc(u.comment)}</textarea></div>
+      ${u.choice === 'requote' ? `${fld('uw.requoteDate', 'Revised effective date', { type: 'date', min: TODAY, max: p.end, req: 1 })}${fld('uw.requoteNote', 'Revised terms for the partner', { area: 1 })}` : ''}
+      ${u.choice === 'decline' ? fld('uw.decline', 'Decline reason', { opts: ['Documents do not support the change', 'Change outside underwriting guidelines', 'Suspected misrepresentation linked to the open claim'] }) : ''}
+    </div>${S.errs.uw ? `<div class="ferr" style="margin-top:6px">${esc(S.errs.uw)}</div>` : ''}<p class="muted small" style="margin:8px 0 0">Choose an action in the bar below. ${u.choice ? `Selected: <b>${esc(u.choice)}</b>. Press it again to confirm.` : ''}</p></div>`
+    : `<div class="box ${st === 'approved' ? 'ok' : st === 'declined' ? 'bad' : 'warn'}"><b>${({ approved: 'Approved', declined: 'Declined', requote: 'Requoted to the partner', withdrawn: 'Withdrawn by the partner' })[st] || ''}</b>${u.history.length ? ` · ${esc(u.history[u.history.length - 1].by)}: “${esc(u.history[u.history.length - 1].comment)}”` : ''}</div><div class="row" style="margin-top:10px"><button class="pbtn" data-act="setview" data-v="agent">Go to partner portal</button></div>`;
+  const btn = (k, l, cls = '') => `<button class="pbtn ${cls} ${u.choice === k ? 'on' : ''}" data-act="uwact" data-k="${k}" ${open ? '' : 'disabled'}>${l}</button>`;
+  return `<div class="crumb"><button data-act="palist">Underwriting</button> › Task UW-26-000318</div>
+  <div class="pahead"><h1>Endorsement ${esc(S.endt.no)}</h1><span class="chip ${open ? 'warn' : st === 'approved' ? 'ok' : 'info'}">${esc(S.endt.status)}</span><span class="muted small">Simulated Easy PA screen · ${lvl.name}</span></div>
+  <div class="patabs" role="tablist">${tabs.map(([k, l]) => `<button data-act="patab" data-k="${k}" ${S.paTab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</div>
+  ${decide}${tabBody}
+  <div class="pabottom"><span class="amt">${inr(c.total, 2)}</span><button class="pbtn ghost" data-act="pacalc">Calculate</button><button class="pbtn ghost" data-act="palist">Exit</button>${btn('approve', 'Approve')}${btn('requote', 'Requote')}${st === 'escalated' ? '' : btn('escalate', 'Escalate')}${btn('decline', 'Decline', 'red')}</div>`;
+}
+const UW_SUGGEST = {
+  approve: 'RTO-endorsed RC verified. Change applies from the effective date; open claim stays on version 00.',
+  requote: 'Effective date moved to the RTO endorsement date on the RC; premium recalculated.',
+  escalate: 'Change on a policy with an open claim involving PA. Escalating for zonal review.',
+  decline: 'The documents do not match the vehicle record. Policy stays unchanged.'
+};
+function uwAct(k) {
+  const u = S.uw; const lvl = u.status === 'escalated' ? UW2 : UW1;
+  if (u.choice !== k) { u.choice = k; if (!u.comment || Object.values(UW_SUGGEST).includes(u.comment)) u.comment = UW_SUGGEST[k]; if (k === 'requote' && !u.requoteDate) { u.requoteDate = isoD(addDays(T0, 2)); u.requoteNote = 'Effective from the RTO endorsement date on the RC.'; } S.errs = {}; render(); return; }
+  if (!u.comment.trim()) { S.errs = { uw: 'Add a comment. It is shown to the partner and kept in Workflow History.' }; render(); return; }
+  const who = `${lvl.name} (${lvl.role.split(',')[0]})`; const h = { k, by: who, comment: u.comment.trim(), at: Date.now() };
+  if (k === 'approve') { u.status = 'approved'; S.endt.status = 'Approved'; log(`Underwriter · ${who}`, `Approved: “${h.comment}”`); notify(`${S.endt.no}: approved`); }
+  if (k === 'decline') { h.decline = u.decline; u.status = 'declined'; S.endt.status = 'Declined'; log(`Underwriter · ${who}`, `Declined: ${u.decline}. “${h.comment}”`); notify(`${S.endt.no}: declined`); }
+  if (k === 'escalate') { u.status = 'escalated'; u.level = 2; log(`Underwriter · ${who}`, `Escalated to ${UW2.name}: “${h.comment}”`); }
+  if (k === 'requote') {
+    if (!u.requoteDate || u.requoteDate < TODAY || u.requoteDate > S.pol.end) { S.errs = { uw: 'Choose a revised effective date within the policy period, not before today.' }; render(); return; }
+    h.note = u.requoteNote; S.eff = u.requoteDate; u.status = 'requote'; S.endt.status = 'Quote'; log(`Underwriter · ${who}`, `Requoted: effective ${fmtD(u.requoteDate)}; ${u.requoteNote} “${h.comment}”`); notify(`${S.endt.no}: requote received`);
+  }
+  u.history.push(h); u.choice = ''; u.comment = ''; render(); window.scrollTo({ top: 0 });
+  if (k !== 'escalate') toast('Decision sent to the partner portal.', 'Go to partner portal', () => { S.view = 'agent'; S.step = 5; render(); });
+  else toast(`Escalated. You are now acting as ${UW2.name}, zonal underwriter.`);
+}
+
+/* ---------------- presenter notes ---------------- */
+function drawer() {
+  if (!S.notes) return '';
+  return `<aside class="drawer" aria-label="Presenter notes">
+    <div class="row" style="justify-content:space-between"><h3>Presenter notes · Mid-term change</h3><button class="btn sm quiet" data-act="notes">Close</button></div>
+    <p class="muted small">Scenario: change to an active motor policy that has an open claim. About 10 minutes.</p>
+    <p><b>Specimen policies</b><br><code>PP-1005-26-00000130-00</code> or <code>MH12KT3307</code> · Hyundai Creta, open claim (TP property + PA)<br><code>PP-1005-26-00000135-00</code> or <code>MH14LM9421</code> · Maruti Swift, no claim<br>Customer OTP: <code>4821</code></p>
+    <ol>
+      <li><b>Find the policy.</b> Search the Creta policy. Show the claim card: open, TP property reserve ₹5,000, PA line.<small>Message: the claim check runs before any change is accepted.</small></li>
+      <li><b>IDV request.</b> Pick Vehicle and Cover › IDV increase. The portal explains there is no IDV on a liability-only policy and offers a standalone OD policy (product 1004).<small>Shows the system knows the product rules.</small></li>
+      <li><b>Vehicle change with premium.</b> Pick CNG / LPG kit addition. Set the kit, value ₹45,000, RTO date, add the specimen RC.<small>Effective date cannot be before today; the claim stays on version 00.</small></li>
+      <li><b>Premium and referral.</b> Walk the 9-line calculation: ₹60 a year → pro rata → GST. Rules: BR-MTR-Endt-055 and the proposed open-claim rule refer it.</li>
+      <li><b>Consent and send.</b> OTP 4821, reason category Risk Review, send to underwriter.</li>
+      <li><b>Easy PA.</b> Endorsement Information, Auto Content (from No to Yes), open claim section, Premium Adjustment tab, Historical Edition. Use Approve, Requote (moves the effective date, partner re-consents), Escalate (zonal) or Decline.</li>
+      <li><b>Issue.</b> Collect by Float, issue, version 001, claims note. Optional: reverse it in step 7.</li>
+      <li><b>Contrast in 30 seconds.</b> Contact details update on the same policy: no premium, no referral even with the open claim.</li>
+    </ol>
+    <p class="muted small"><b>Assumptions to state:</b> BR-MTR-Endt-064 (open-claim referral) is a proposed rule; today’s portal refers every change on a claimed policy. PA rates, transfer fee and refund SLA are illustrative. Easy PA, Easy Claim and BCP are simulated.</p>
+    <div class="row"><button class="btn sm ghost" data-act="preset">Jump to CNG kit referral</button><button class="btn sm quiet" data-act="reset">Reset demo</button></div>
+  </aside>`;
+}
+
+/* ---------------- modals ---------------- */
+function modalHtml() {
+  const m = S.modal; if (!m) return '';
+  let inner = '';
+  if (m.type === 'consent') {
+    const c = calc();
+    inner = `<h3>Customer consent by OTP</h3><p class="muted" style="margin:0">This message goes to ${esc(S.pol.owner.name)} on ${esc(S.pol.owner.mobile)}.</p>
+    <div class="phone"><div class="sms"><small>NXSURE · now</small>Dear ${esc(S.pol.owner.name.split(' ')[0])}, you asked for “${esc(sub().label)}” on policy ${esc(S.pol.no)} from ${fmtD(effDate())}. ${c.kind === 'collect' ? `Additional premium: ${inr(c.total, 2)} incl. GST.` : c.kind === 'refund' ? `Refund due to you: ${inr(-c.total, 2)}.` : 'No premium change.'}${needsUW() ? ' Subject to underwriter approval.' : ''} OTP to confirm: <b>4821</b>.</div></div>
+    <div class="otp"><label class="muted small" for="otp" style="align-self:center">Customer OTP</label><input class="inp" id="otp" inputmode="numeric" maxlength="4" autocomplete="one-time-code" value="${esc(m.otp || '')}"></div>
+    ${m.err ? `<p class="ferr" style="text-align:center">${esc(m.err)}</p>` : ''}
+    <div class="row" style="justify-content:flex-end"><button class="btn quiet" data-act="mclose">Cancel</button><button class="btn primary" data-act="otpok">Verify OTP</button></div>`;
+  }
+  if (m.type === 'doc') { const d = S.docs.find(x => x.id === m.id); inner = `<h3>${esc(d ? d.type : 'Document')}</h3><div class="viewer">${d && d.url ? `<img src="${d.url}" alt="${esc(d.type)}">` : 'Preview not available.'}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="mclose">Close</button></div>`; }
+  if (m.type === 'od') inner = `<h3>Standalone own-damage policy (product 1004)</h3><p>This opens a new business proposal, separate from this endorsement. The IDV, pre-inspection and NCB are captured there. It is not part of this demo.</p><div class="row" style="justify-content:flex-end"><button class="btn primary" data-act="mclose">OK</button></div>`;
+  return `<div class="scrim" data-act="scrim"><div class="modal" role="dialog" aria-modal="true">${inner}</div></div>`;
+}
+
+/* ---------------- render ---------------- */
+const app = document.getElementById('app');
+function render() { app.innerHTML = demoBar() + (S.view === 'agent' ? partnerApp() : paApp()) + drawer() + modalHtml(); if (S.modal && S.modal.type === 'consent') document.getElementById('otp')?.focus(); save(); }
+let toastTimer;
+function toast(msg, actLabel, fn) {
+  const t = document.getElementById('toast'); t.innerHTML = esc(msg) + (actLabel ? ` <button class="link" style="color:inherit;margin-left:8px" id="toastact">${esc(actLabel)}</button>` : ''); t.hidden = false;
+  if (fn) document.getElementById('toastact').onclick = () => { t.hidden = true; fn(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, actLabel ? 6000 : 3200);
+}
+function bindVal(t) {
+  const path = t.dataset.bind; let v = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.type === 'num') v = v === '' ? '' : Number(v);
+  if (v === 'true') v = true; else if (v === 'false') v = false;
+  delete S.errs[path]; delete S.errs.change;
+  setP(S, path, v);
+  if (path === 'etype') { S.sub = ''; S.nv = clone(S.pol); S.docs = []; }
+  if (path === 'sub') { S.nv = clone(S.pol); S.docs = []; S.eff = TODAY; const s = sub(); if (s && s.id === 'cngadd') S.nv.veh.cngKit = 'Yes'; if (s && s.id === 'hypadd') S.nv.fin.financed = 'Yes'; if (s && s.id === 'hypdel') S.nv.fin.financed = 'No'; if (s && s.id === 'cngdel') S.nv.veh.cngKit = 'No'; if (s) S.reasonCat = s.reason || ''; }
+  if (path === 'nv.owner.pin') { const pm = PINS[v]; if (pm) Object.assign(S.nv.owner, { area: pm.areas[0], city: pm.city, district: pm.district, state: pm.state }); }
+  if (path === 'nv.veh.make') { const m = Object.keys(MAKES[v])[0]; S.nv.veh.model = m; applyVariant(MAKES[v][m][0]); }
+  if (path === 'nv.veh.model') applyVariant(MAKES[S.nv.veh.make][v][0]);
+  if (path === 'nv.veh.variant') { const r = MAKES[S.nv.veh.make][S.nv.veh.model].find(x => x[0] === v); if (r) applyVariant(r); }
+  if (path === 'nv.fin.financed' && v === 'No') Object.assign(S.nv.fin, { financier: '', agreement: '', branch: '' });
+  if (path === 'nv.veh.cngKit' && v === 'No') Object.assign(S.nv.veh, { kitType: '', kitValue: 0, kitRto: '' });
+}
+function applyVariant(r) { Object.assign(S.nv.veh, { variant: r[0], cc: r[1], fuel: r[2], seats: r[3] }); }
+function goStep(n) { S.step = n; S.maxStep = Math.max(S.maxStep, n); S.errs = {}; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function sendUW() {
+  S.uw.status = 'pending'; S.uw.sentAt = Date.now(); S.uw.round++; S.endt.status = 'Waiting for Underwriting';
+  log(`Partner · ${PARTNER.name}`, `Sent to underwriting. Reason category: ${S.reasonCat}`); log('System · Easy PA', `Send Underwriting Success. Endorsement No: ${S.endt.no}. Task UW-26-000318 for ${UW1.name}`);
+}
+
+const ACT = {
+  setview: t => { S.view = t.dataset.v; S.bell = false; if (S.view === 'pa' && S.endt && !['none', 'stp'].includes(S.uw.status)) S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
+  setdevice: t => { S.device = t.dataset.v; render(); },
+  notes: () => { S.notes = !S.notes; render(); },
+  reset: () => { try { localStorage.removeItem(KEY); } catch (e) {} const d = S.device; S = fresh(); S.device = d; render(); toast('Demo reset.'); },
+  restart: () => { const keep = { view: 'agent', device: S.device, notif: S.notif }; S = Object.assign(fresh(), keep); render(); },
+  preset: () => presetCNG(),
+  search: () => doSearch(),
+  gostep: t => goStep(+t.dataset.n),
+  back: () => goStep(Math.max(1, S.step - 1)),
+  next: () => {
+    const n = S.step;
+    if (n === 1) { if (S.pol) goStep(2); return; }
+    if (n === 2) { if (S.endt) { goStep(3); return; } if (!validate2()) { render(); return; } createEndt(); goStep(3); return; }
+    if (n === 3) { if (needsUW() && !S.reasonCat) { S.errs = { reasonCat: 'Select the reason category.' }; render(); return; } goStep(4); return; }
+    if (n === 4) {
+      if (S.uw.status !== 'none') { goStep(5); return; }
+      if (!consentOk()) { S.errs = { consent: 'Get the customer’s OTP consent first.' }; render(); return; }
+      if (needsUW()) { sendUW(); goStep(5); toast(`Send Underwriting Success. Endorsement No: ${S.endt.no}`, 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); }); }
+      else { S.uw.status = 'stp'; log('System · Easy PA', 'No underwriting referral (platform result: straight through)'); goStep(5); }
+      return;
+    }
+    if (n === 5) { if (['approved', 'stp'].includes(S.uw.status)) goStep(6); return; }
+    if (n === 6) { if (S.issued) goStep(7); return; }
+  },
+  clearsub: () => { S.sub = ''; render(); },
+  odroute: () => { S.modal = { type: 'od' }; log(`Partner · ${PARTNER.name}`, 'IDV request: routed to a standalone OD policy (product 1004)'); render(); },
+  upload: () => document.getElementById('filepick').click(),
+  sample: () => { S.docs.push(mkDoc(sub().proof.split(',')[0] || 'Proof', sampleProof(), `${sub().id}_proof_${S.pol.reg.b1}${S.pol.reg.b2}${S.pol.reg.b3}${S.pol.reg.b4}.svg`, true)); delete S.errs.docs; render(); },
+  rmdoc: t => { S.docs = S.docs.filter(d => d.id !== t.dataset.id); render(); },
+  viewdoc: t => { S.modal = { type: 'doc', id: t.dataset.id }; render(); },
+  consent: () => { S.modal = { type: 'consent', otp: '' }; render(); },
+  otpok: () => {
+    const v = (document.getElementById('otp') || {}).value || '';
+    if (v !== '4821') { S.modal = { type: 'consent', otp: v, err: 'The OTP does not match. Ask the customer to read it again.' }; render(); return; }
+    const c = calc(); S.consent = { status: 'done', amount: c.total, eff: effDate(), at: Date.now() }; S.modal = null; delete S.errs.consent;
+    log(`Customer · ${S.pol.owner.name}`, `Accepted the change (${c.kind === 'refund' ? 'refund ' + inr(-c.total, 2) : 'premium ' + inr(c.total, 2)}) by OTP`); render(); toast('Customer consent recorded.');
+  },
+  resubmit: () => { sendUW(); render(); toast('Resubmitted to the underwriter.', 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); }); },
+  withdraw: () => { S.uw.status = 'withdrawn'; S.endt.status = 'Withdrawn'; log(`Partner · ${PARTNER.name}`, 'Withdrew the endorsement request'); render(); },
+  openpa: () => { S.view = 'pa'; S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
+  issue: () => doIssue(),
+  cardlink: () => { S.pay.cardStatus = 'sent'; render(); },
+  cardpaid: () => { S.pay.cardStatus = 'paid'; S.pay.txn = 'TXN' + Date.now().toString().slice(-9); delete S.errs.pay; render(); },
+  reverse: () => {
+    if (!S.revReason) { S.errs = { revReason: 'Select the reason for reversal.' }; render(); return; }
+    S.reversed = { no: S.pol.no + '-002', reason: S.revReason, at: Date.now() };
+    log(`Partner · ${PARTNER.name}`, `Reversed ${S.issued.no}: ${S.revReason}`); log('System · Easy PA', `Endorsement ${S.reversed.no} issued; policy restored to the values of version 00`);
+    if (S.issued.total) log('System · BCP', S.issued.total > 0 ? `Refund ${inr(S.issued.total, 2)} raised` : `Recovery of ${inr(-S.issued.total, 2)} raised`);
+    render(); toast(`Reversal ${S.reversed.no} issued.`);
+  },
+  bell: () => { S.bell = !S.bell; if (!S.bell) S.notif.forEach(n => n.unread = false); render(); },
+  opennotif: () => { S.notif.forEach(n => n.unread = false); S.bell = false; if (S.endt) goStep(S.issued ? 6 : 5); else render(); },
+  palist: () => { S.paScreen = 'list'; render(); },
+  paopen: () => { S.paScreen = 'case'; S.paTab = 'new'; render(); window.scrollTo({ top: 0 }); },
+  pasample: () => toast('Sample row. Open the highlighted endorsement for the demo.'),
+  patab: t => { S.paTab = t.dataset.k; render(); },
+  pacalc: () => toast(`Recalculated: endorsement premium ${inr(calc().total, 2)}.`),
+  uwact: t => uwAct(t.dataset.k),
+  mclose: () => { S.modal = null; render(); },
+  scrim: (t, e) => { if (e.target === t) { S.modal = null; render(); } }
+};
+function presetCNG() {
+  const d = S.device; S = fresh(); S.device = d; const t0 = Date.now() - 8 * 60000;
+  const p = basePolicies()['PP-1005-26-00000130-00']; S.q = p.no; S.polNo = p.no; S.pol = p; S.nv = clone(p);
+  log('System · Easy PA', `Policy ${p.no} loaded (version 00, issued)`, t0); log('System · Easy Claim', `Open claim ${p.claim.no} found (${p.claim.stage})`, t0 + 1000);
+  S.etype = 'vehicle'; S.sub = 'cngadd'; S.eff = TODAY; Object.assign(S.nv.veh, { cngKit: 'Yes', kitType: 'CNG · externally fitted', kitValue: 45000, kitRto: isoD(addDays(T0, -2)) });
+  S.remarks = 'Kit fitted at an authorised Pune dealer. RC endorsed by RTO Pune.'; S.docs = [mkDoc('RC endorsed by the RTO for the kit', sampleProof(), 'cngadd_proof_MH12KT3307.svg', true)];
+  S.reasonCat = 'Risk Review'; createEndt(); const c = calc(); S.consent = { status: 'done', amount: c.total, eff: effDate(), at: t0 + 6 * 60000 };
+  log(`Customer · ${p.owner.name}`, `Accepted the change (premium ${inr(c.total, 2)}) by OTP`, t0 + 6 * 60000);
+  sendUW(); S.step = 5; S.maxStep = 5; S.view = 'pa'; S.paScreen = 'case'; S.paTab = 'new';
+  render(); window.scrollTo({ top: 0 }); toast('CNG kit endorsement loaded and referred to the underwriter.');
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) { if (S.bell && !e.target.closest('.bellwrap')) { S.bell = false; render(); } return; }
+  if (t.tagName === 'INPUT') return;
+  if (S.bell && !t.closest('.bellwrap')) S.bell = false;
+  const f = ACT[t.dataset.act]; if (f) { e.preventDefault(); f(t, e); }
+});
+document.addEventListener('input', e => { const t = e.target; if (t.dataset.bind && !t.dataset.rr && t.tagName !== 'SELECT') { bindVal(t); save(); } });
+document.addEventListener('change', e => { const t = e.target; if (t.id === 'filepick') return; if (t.dataset.bind) { bindVal(t); if (t.dataset.rr || t.tagName === 'SELECT' || t.type === 'checkbox' || t.type === 'radio') render(); else save(); } });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (S.modal || S.notes || S.bell)) { if (S.modal) S.modal = null; else S.notes = false; S.bell = false; render(); }
+  if (e.key === 'Enter' && e.target.id === 'i-q') { bindVal(e.target); doSearch(); }
+  if (e.key === 'Enter' && e.target.id === 'otp') ACT.otpok();
+});
+document.getElementById('filepick').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return; const type = (sub() && sub().proof.split(',')[0]) || 'Proof';
+  const add = url => { S.docs.push(mkDoc(type, url, f.name, false)); delete S.errs.docs; render(); toast(`${f.name} attached.`); };
+  if (/^image\//.test(f.type) && f.size < 3 * 1024 * 1024) { const r = new FileReader(); r.onload = () => add(r.result); r.readAsDataURL(f); } else add('');
+});
+render();
+</script>
+</body>
+</html>

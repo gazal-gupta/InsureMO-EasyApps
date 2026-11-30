@@ -70,12 +70,25 @@ Payment happens only after the underwriter's decision and the customer's consent
 
 `FIELD-MAPPING.md` maps every portal field to the shared Easy PA Motor screens: Policy Information, Sales Channel, Customer, Address Information, Finance Information, Motor Details, Vehicle Details, Coverage Details, Nominee Details, Premium and Documents. It also lists the gaps that need a decision. The simulated Easy PA case screen shows the same sections, so the mapping is visible in the demo.
 
+## Second scenario: mid-term policy change (`endorsement.html`)
+
+A separate page for the scenario "a customer asks to change an active motor policy that has an open claim". It does not change the new business flow; it only links to it.
+
+- **Policies:** `PP-1005-26-00000130-00` / `MH12KT3307` (Hyundai Creta, open claim: TP property + PA) and `PP-1005-26-00000135-00` / `MH14LM9421` (Maruti Swift, no claim). Customer OTP 4821.
+- **Steps:** Policy and open claim → Request a change (Endorsement Type and Sub Type decide the fields; current and new values side by side) → Premium and referral → Customer consent → Underwriting decision → Endorsement outcome → Undo or reinstate (optional).
+- **Effective date:** not before today (no backdating; Section 64VB) and not after policy end. Corrections of a recording error apply from policy start. The open claim is always settled on the policy as it stood on the date of loss (version 00).
+- **Premium:** Product Memo endorsement steps: full-term difference × remaining days ÷ 365, plus 18% GST; collect or refund.
+- **IDV:** product 1005 has no own-damage cover, so IDV and accessory requests show "not applicable" and route to a standalone OD policy (product 1004).
+- **Easy PA view:** Endorsement Information, Auto Content, open claim, referral rules, Premium Adjustment, Historical Edition and Workflow History tabs, and the Approve / Requote / Escalate / Decline bar.
+- **Assumptions:** BR-MTR-Endt-064 OpenClaimEndorsementReferral is a proposed rule (today the portal refers every change on a claimed policy). PA rates, the ₹50 transfer fee and the refund SLA are illustrative.
+
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app: HTML, CSS and JavaScript, no build step |
 | `FIELD-MAPPING.md` | Portal field to Easy PA screen mapping, with gaps |
+| `endorsement.html` | Mid-term policy change (endorsement) demo with open claim; separate from new business |
 | `manifest.webmanifest` | PWA name, colours and icons |
 | `sw.js` | Service worker: caches the app shell so it opens offline |
 | `icons/` | App icons (192, 512 and maskable 512) |
