@@ -1,0 +1,1535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NxSure Partner Portal</title>
+<meta name="description" content="Motor private car quote and issuance for NxSure partners, linked to InsureMO Easy PA. Demo prototype with simulated data.">
+<meta name="theme-color" content="#0E7A55">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: demo control bar on top; below it either the partner PWA (stepper | work card | quote rail,
+   driven by container queries so the Phone and Tablet frames reflow like a real device)
+   or the simulated Easy PA back office (navy bar, grey field grid). Palette from the NxSure
+   Motor Underwriting screens: deep green actions, amber current step, cool grey ground. */
+:root{
+  --bg:#F2F5F3; --surface:#FFFFFF; --surface-2:#F6F8F7; --line:#DCE4E0; --ink:#15211C; --muted:#5A6962;
+  --brand:#0E7A55; --brand-strong:#0A6145; --brand-ink:#0B5A43; --brand-soft:#E3F2EB; --on-brand:#FFFFFF;
+  --amber:#D99A00; --amber-ink:#8A5A00; --amber-soft:#FFF3D6;
+  --info-ink:#1F4A85; --info-soft:#E8EFFA;
+  --danger:#B42318; --danger-soft:#FDECEA; --ok:#12805C; --ok-soft:#E3F4EC;
+  --plate:#FFFFFF; --plate-ink:#121212; --plate-blue:#1D4FA3;
+  --pa-bar:#1E3A5F; --pa-bar-ink:#FFFFFF; --pa-bg:#F3F5F8; --pa-surface:#FFFFFF; --pa-field:#F1F2F4; --pa-line:#D6DBE2; --pa-accent:#1F5C99; --pa-head:#22303F; --pa-muted:#5E6B79;
+  --demo:#10221B; --demo-ink:#D6E8E0; --demo-line:#23392F;
+  --shadow:0 1px 2px rgba(16,34,27,.06),0 8px 24px rgba(16,34,27,.06);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --r:14px; --r-sm:9px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0D1412; --surface:#141E1A; --surface-2:#18241F; --line:#28372F; --ink:#E5EEEA; --muted:#98AAA2;
+  --brand:#25A876; --brand-strong:#2FC08A; --brand-ink:#72D7AC; --brand-soft:#163A2C; --on-brand:#04130D;
+  --amber:#F0B429; --amber-ink:#F4C65C; --amber-soft:#3A2E12;
+  --info-ink:#A3C4F2; --info-soft:#172638;
+  --danger:#F28C82; --danger-soft:#3B1A17; --ok:#4CC596; --ok-soft:#153427;
+  --plate:#F4F4EF; --plate-ink:#121212; --plate-blue:#2C5FB8;
+  --pa-bar:#122336; --pa-bar-ink:#E8EEF5; --pa-bg:#0E141B; --pa-surface:#151D26; --pa-field:#1D2631; --pa-line:#2A3543; --pa-accent:#7AB0E6; --pa-head:#DCE4EE; --pa-muted:#97A5B4;
+  --demo:#050A08; --demo-ink:#CDE2D8; --demo-line:#1A2B24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0D1412; --surface:#141E1A; --surface-2:#18241F; --line:#28372F; --ink:#E5EEEA; --muted:#98AAA2;
+  --brand:#25A876; --brand-strong:#2FC08A; --brand-ink:#72D7AC; --brand-soft:#163A2C; --on-brand:#04130D;
+  --amber:#F0B429; --amber-ink:#F4C65C; --amber-soft:#3A2E12;
+  --info-ink:#A3C4F2; --info-soft:#172638;
+  --danger:#F28C82; --danger-soft:#3B1A17; --ok:#4CC596; --ok-soft:#153427;
+  --plate:#F4F4EF; --plate-ink:#121212; --plate-blue:#2C5FB8;
+  --pa-bar:#122336; --pa-bar-ink:#E8EEF5; --pa-bg:#0E141B; --pa-surface:#151D26; --pa-field:#1D2631; --pa-line:#2A3543; --pa-accent:#7AB0E6; --pa-head:#DCE4EE; --pa-muted:#97A5B4;
+  --demo:#050A08; --demo-ink:#CDE2D8; --demo-line:#1A2B24;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{text-wrap:balance;margin:0}
+.tab{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- demo control bar ---------- */
+.demobar{background:var(--demo);color:var(--demo-ink);position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px)}
+.demobar-in{display:flex;align-items:center;gap:10px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));overflow-x:auto;white-space:nowrap}
+.demobar .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.seg{display:inline-flex;border:1px solid var(--demo-line);border-radius:999px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--demo-ink);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);font-weight:600}
+.dbtn{border:1px solid var(--demo-line);background:transparent;color:var(--demo-ink);padding:5px 12px;border-radius:999px;cursor:pointer;font-size:13px}
+.dbtn:hover{border-color:var(--brand)}
+.dbtn[aria-pressed="true"]{background:var(--amber);color:#1b1300;border-color:var(--amber)}
+.spacer{flex:1}
+
+/* ---------- partner PWA shell ---------- */
+.stage{padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.pshell{container:pshell/inline-size;max-width:1380px;margin:0 auto;background:var(--bg);position:relative}
+.device-tablet .pshell{max-width:834px;border:10px solid var(--demo);border-radius:26px;overflow:hidden;box-shadow:var(--shadow)}
+.device-phone .pshell{max-width:400px;border:10px solid var(--demo);border-radius:34px;overflow:hidden;box-shadow:var(--shadow)}
+.device-tablet .pshell,.device-phone .pshell{min-height:780px}
+.phead{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--surface);border-bottom:1px solid var(--line)}
+.device-desktop .phead{border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--ink);background:none;border:0;cursor:pointer;padding:0}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.pnav{display:flex;gap:4px;margin-left:8px}
+.pnav button{border:0;background:transparent;padding:7px 12px;border-radius:8px;cursor:pointer;color:var(--muted);font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.pnav button[aria-current="page"]{background:var(--brand-soft);color:var(--brand-ink);font-weight:600}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--amber);color:#1b1300;font-size:11px;font-weight:700}
+.phead .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.netchip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:999px;background:var(--ok-soft);color:var(--ok);font-weight:600}
+.netchip.off{background:var(--amber-soft);color:var(--amber-ink)}
+.netchip i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.iconbtn{position:relative;border:1px solid var(--line);background:var(--surface);width:36px;height:36px;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+.iconbtn .badge{position:absolute;top:-6px;right:-6px}
+.avatar{display:flex;align-items:center;gap:8px}
+.avatar b{width:34px;height:34px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:13px}
+.avatar span{font-size:12px;color:var(--muted);line-height:1.2}
+.avatar span strong{display:block;color:var(--ink);font-size:13px}
+.bellwrap{position:relative}
+.bellmenu{position:absolute;right:0;top:44px;width:320px;max-width:80vw;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:30;padding:6px}
+.bellmenu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:10px;border-radius:8px;cursor:pointer;white-space:normal}
+.bellmenu button:hover{background:var(--surface-2)}
+.bellmenu small{color:var(--muted);display:block}
+.offbar{background:var(--amber-soft);color:var(--amber-ink);padding:10px 16px;border-radius:10px;margin-bottom:14px;font-weight:500}
+.pmain{padding:0}
+.device-tablet .pmain,.device-phone .pmain{padding:16px}
+.bottomnav{display:none}
+
+/* ---------- generic UI ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 20px;font-weight:600;cursor:pointer;border:1px solid transparent;font-size:15px;line-height:1.2}
+.btn.primary{background:var(--brand);color:var(--on-brand);box-shadow:0 2px 0 var(--brand-strong)}
+.btn.primary:hover{background:var(--brand-strong)}
+.btn.ghost{background:var(--surface);color:var(--brand-ink);border-color:var(--brand)}
+.btn.quiet{background:transparent;color:var(--muted);border-color:var(--line)}
+.btn.danger{background:var(--surface);color:var(--danger);border-color:var(--danger)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+.link{background:none;border:0;padding:0;color:var(--brand-ink);font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.chip.ok{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.warn{background:var(--amber-soft);color:var(--amber-ink);border-color:transparent}
+.chip.info{background:var(--info-soft);color:var(--info-ink);border-color:transparent}
+.chip.bad{background:var(--danger-soft);color:var(--danger);border-color:transparent}
+.chip.brand{background:var(--brand-soft);color:var(--brand-ink);border-color:transparent}
+.eyebrow{display:inline-block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--brand-ink);border:1px solid var(--brand);border-radius:999px;padding:4px 14px;background:var(--surface)}
+.box{border-radius:12px;padding:14px 16px;line-height:1.55}
+.box.info{background:var(--info-soft);color:var(--ink)}
+.box.warn{background:var(--amber-soft);color:var(--ink)}
+.box.ok{background:var(--ok-soft);color:var(--ink)}
+.box.bad{background:var(--danger-soft);color:var(--ink)}
+.box b{font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.stack{display:grid;gap:14px}
+hr.sep{border:0;border-top:1px solid var(--line);margin:4px 0}
+
+/* ---------- wizard ---------- */
+.titlebar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.titlebar h1{font-size:26px;letter-spacing:-.01em}
+.wiz{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:20px;align-items:start}
+.stepper{padding:18px 14px;position:sticky;top:64px}
+.stepper ol{list-style:none;margin:0;padding:0}
+.stepper li{position:relative}
+.stepper li:not(:last-child)::after{content:"";position:absolute;left:22px;top:42px;bottom:-6px;width:2px;background:var(--line)}
+.stepper li.done:not(:last-child)::after{background:var(--brand)}
+.stepper button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:8px;border-radius:10px;cursor:pointer;text-align:left;color:var(--muted);font-weight:500}
+.stepper button:hover:not([disabled]){background:var(--surface-2)}
+.stepper button[disabled]{cursor:default}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;border:2px solid var(--line);background:var(--surface);color:var(--muted)}
+.done .dot{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.cur .dot{background:var(--amber);border-color:var(--amber);color:#1b1300;box-shadow:0 0 0 5px var(--amber-soft)}
+.cur button{color:var(--ink);font-weight:600}
+.done button{color:var(--ink)}
+.skipped .dot{border-style:dashed}
+.stepper .sub{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.mprog{display:none;padding:12px 14px;margin-bottom:12px}
+.mprog .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.mprog .bar i{display:block;height:100%;background:var(--brand)}
+.work{padding:22px 24px;min-width:0}
+.work>h2{font-size:18px;color:var(--brand-ink);padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.lead{margin:0 0 16px;color:var(--muted);max-width:68ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.actions .grow{flex:1}
+.errsum{margin-bottom:14px}
+
+/* fields */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px 18px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld.wide{grid-column:1/-1}
+.fld>label,.fld>.lab{font-size:12.5px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.req{color:var(--danger)}
+.src{font-size:10px;letter-spacing:.06em;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--info-soft);color:var(--info-ink)}
+.src.ckyc{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.inp{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 12px;min-height:42px}
+.inp:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px var(--brand-soft)}
+.inp[readonly],.inp:disabled{background:var(--surface-2);color:var(--muted)}
+textarea.inp{min-height:76px;resize:vertical}
+.fld.chg .inp{border-color:var(--amber);background:var(--amber-soft)}
+.fld.bad .inp{border-color:var(--danger)}
+.ferr{font-size:12px;color:var(--danger);font-weight:500}
+.diff{font-size:12px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+.diff:empty{display:none}
+.diff b{color:var(--ink)}
+.tier{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:5px;text-transform:uppercase}
+.tier.t1{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.tier.t2{background:var(--amber-soft);color:var(--amber-ink)}
+.tier.t3{background:var(--danger-soft);color:var(--danger)}
+.lock{display:flex;align-items:center;gap:8px;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-2);color:var(--muted);min-height:42px}
+.check{display:inline-flex;gap:9px;align-items:center;cursor:pointer;font-weight:500}
+.check input{width:18px;height:18px;accent-color:var(--brand)}
+.radios{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
+
+/* accordion sections */
+.acc{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--surface)}
+.acc>button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;border:0;padding:14px 16px;cursor:pointer;text-align:left}
+.acc>button svg{transition:transform .2s;flex:none;color:var(--muted)}
+.acc.open>button svg{transform:rotate(90deg)}
+.acc h3{font-size:15px;color:var(--brand-ink)}
+.acc .accsub{font-size:12.5px;color:var(--muted)}
+.acc .accbody{padding:4px 16px 18px;border-top:1px solid var(--line);padding-top:16px}
+.acc .cnt{margin-left:auto}
+
+/* registration boxes */
+.regwrap{display:flex;flex-direction:column;gap:10px}
+.regbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.regbox input{width:76px;text-align:center;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:18px;padding:10px 6px}
+.regbox input.w4{width:96px}
+.regbox .sep{color:var(--muted);font-weight:700}
+.reghint{font-size:12.5px;color:var(--muted)}
+.plate{display:inline-flex;align-items:stretch;border:2px solid var(--plate-ink);border-radius:7px;background:var(--plate);color:var(--plate-ink);font-weight:800;letter-spacing:.08em;font-size:17px;overflow:hidden;line-height:1}
+.plate i{background:var(--plate-blue);color:#fff;font-style:normal;font-size:9px;letter-spacing:.04em;display:grid;place-items:center;padding:0 5px;writing-mode:vertical-rl;transform:rotate(180deg)}
+.plate span{padding:7px 10px;white-space:nowrap}
+.checks{display:grid;gap:8px;margin-top:16px}
+.checks div{display:flex;gap:10px;align-items:center}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--brand);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tick{width:16px;height:16px;border-radius:50%;background:var(--brand);color:var(--on-brand);display:grid;place-items:center;font-size:10px;flex:none}
+
+/* compare */
+.cmp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cmprow{display:grid;grid-template-columns:1.1fr .9fr .9fr 1.4fr 1.3fr;gap:12px;padding:12px 14px;align-items:center;border-top:1px solid var(--line)}
+.cmprow.head{background:var(--surface-2);border-top:0;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.cmprow .why{font-size:12px;color:var(--muted);margin-top:4px}
+.cmprow .k{display:none;font-size:11px;color:var(--muted);font-weight:600}
+.segd{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.segd button{border:0;background:var(--surface);padding:7px 10px;font-size:12.5px;cursor:pointer;font-weight:600;color:var(--muted)}
+.segd button+button{border-left:1px solid var(--line)}
+.segd button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:var(--surface-2)}
+.docs{display:grid;gap:8px;margin-top:10px}
+.doc{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface)}
+.doc .th{width:46px;height:34px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden;flex:none;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.doc .th img{width:100%;height:100%;object-fit:cover}
+.doc .nm{min-width:0;flex:1}
+.doc .nm b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doc .nm small{color:var(--muted)}
+
+/* coverage */
+.cov{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;overflow:hidden}
+.cov>.ch{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--surface-2);flex-wrap:wrap}
+.cov>.ch .chip{margin-left:auto}
+.cov>.cb{padding:14px;display:grid;gap:12px}
+.covttl{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:18px 0 10px;flex-wrap:wrap}
+.covttl h3{font-size:15px;color:var(--brand-ink)}
+.basis{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.basis button{border:0;background:var(--surface);padding:8px 12px;cursor:pointer;font-weight:600;color:var(--muted);font-size:13px}
+.basis button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand-ink)}
+.tot{border:1px solid var(--line);border-radius:12px;padding:6px 16px;background:var(--surface)}
+.tot div{display:flex;justify-content:space-between;padding:7px 0;color:var(--muted);gap:12px}
+.tot div b{color:var(--ink);font-variant-numeric:tabular-nums}
+.tot .t{border-top:1px solid var(--line);margin-top:4px;padding-top:12px;color:var(--ink);font-weight:700;font-size:16px}
+.covgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+
+/* quotes */
+.quotes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.quote{border:2px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;background:var(--surface);text-align:left;display:grid;gap:6px;position:relative}
+.quote[aria-pressed="true"]{border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.quote .amt{font-size:28px;font-weight:700;color:var(--brand-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.quote .use{position:absolute;top:14px;right:14px}
+details.sum{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--surface)}
+details.sum>summary{cursor:pointer;padding:12px 16px;font-weight:600;color:var(--brand-ink);list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.sum>summary::-webkit-details-marker{display:none}
+details.sum>summary::after{content:"+";color:var(--muted);font-weight:700}
+details.sum[open]>summary::after{content:"–"}
+details.sum .sb{padding:0 16px 14px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 18px}
+.kv div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kv small{color:var(--muted);font-size:12px}
+.kv b{font-weight:600;overflow-wrap:anywhere}
+.kv b.flag{color:var(--amber-ink)}
+table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+.tbl th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl tr.total td{font-weight:700;border-bottom:0}
+.scroll{overflow-x:auto}
+
+/* tracker */
+.track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0}
+.track div{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:500}
+.track div::before{content:"";height:5px;border-radius:99px;background:var(--line)}
+.track div.d::before{background:var(--brand)}
+.track div.c::before{background:var(--amber)}
+.track div.d,.track div.c{color:var(--ink)}
+.timeline{display:grid;gap:0;margin-top:6px}
+.timeline div{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.timeline time{color:var(--muted);font-variant-numeric:tabular-nums}
+.timeline small{display:block;color:var(--muted)}
+
+/* rail */
+.rail{display:grid;gap:14px;position:sticky;top:64px}
+.rail .card{padding:16px}
+.rail h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.bigamt{font-size:30px;font-weight:700;color:var(--brand-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mini{display:grid;gap:6px;margin-top:10px;font-size:13px}
+.mini div{display:flex;justify-content:space-between;gap:10px}
+.mini b{font-variant-numeric:tabular-nums}
+.guide{background:var(--brand-soft);border-color:transparent}
+.guide p{margin:0;color:var(--ink)}
+.vline{font-weight:600;margin-top:10px}
+
+/* home */
+.hgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.hero{padding:24px;display:grid;gap:12px;background:linear-gradient(120deg,var(--brand-soft),var(--surface) 70%)}
+.hero h1{font-size:26px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.kpi{padding:14px 16px}
+.kpi b{font-size:24px;display:block;font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted)}
+.prod{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}
+.prod .pi{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand-ink);display:grid;place-items:center;flex:none}
+.pend{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;flex-wrap:wrap}
+.pend .grow{flex:1;min-width:180px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(6,14,11,.55);z-index:60;display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--surface);border-radius:16px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:var(--shadow)}
+.modal h3{font-size:18px;margin-bottom:8px}
+.phone{border:8px solid var(--demo);border-radius:26px;padding:16px 14px;background:var(--surface-2);max-width:300px;margin:14px auto}
+.sms{background:var(--surface);border:1px solid var(--line);border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:13px}
+.sms small{color:var(--muted);display:block;margin-bottom:4px}
+.otp{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.otp input{width:120px;text-align:center;font-size:22px;letter-spacing:.4em;font-weight:700}
+.viewer img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;z-index:80;max-width:min(560px,calc(100vw - 32px));font-weight:500;box-shadow:var(--shadow)}
+
+/* presenter drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--surface);border-left:1px solid var(--line);z-index:55;overflow:auto;padding:20px max(20px,env(safe-area-inset-right,0px)) 30px 20px;box-shadow:var(--shadow)}
+.drawer h3{font-size:17px;margin-bottom:4px}
+.drawer ol{padding-left:20px;display:grid;gap:10px}
+.drawer li small{display:block;color:var(--muted)}
+.drawer code{background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+/* ---------- Easy PA back office ---------- */
+.pa{background:var(--pa-bg);color:var(--pa-head);min-height:calc(100vh - 46px)}
+.pabar{background:var(--pa-bar);color:var(--pa-bar-ink);display:flex;align-items:center;gap:20px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap}
+.pabar .logo{font-weight:700;font-size:16px;letter-spacing:.01em}
+.pabar .logo span{opacity:.65;font-weight:500;margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3)}
+.pabar nav{display:flex;gap:4px;flex-wrap:wrap}
+.pabar nav button{background:transparent;border:0;color:var(--pa-bar-ink);opacity:.75;padding:6px 10px;border-radius:6px;cursor:pointer}
+.pabar nav button[aria-current="page"]{opacity:1;background:rgba(255,255,255,.14);font-weight:600}
+.pabar .who{margin-left:auto;font-size:12.5px;opacity:.85}
+.pawrap{max-width:1380px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.crumb{font-size:12.5px;color:var(--pa-muted);margin-bottom:10px}
+.crumb button{background:none;border:0;color:var(--pa-accent);cursor:pointer;padding:0;font:inherit}
+.pahead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pahead h1{font-size:20px;color:var(--pa-head)}
+.psec{background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:6px;margin-bottom:12px}
+.psec>button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:14px 16px;cursor:pointer;text-align:left;color:var(--pa-head)}
+.psec>button h2{font-size:16px;font-weight:600;border-left:4px solid var(--pa-bar);padding-left:10px}
+.psec.hot>button h2{border-left-color:var(--amber)}
+.psec>button svg{margin-left:auto;color:var(--pa-muted);transition:transform .2s}
+.psec.closed>button svg{transform:rotate(180deg)}
+.psec .pb{padding:0 16px 16px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 18px}
+.paf{display:flex;flex-direction:column;gap:5px;min-width:0}
+.paf label{font-size:13px;color:var(--pa-muted)}
+.pain{background:var(--pa-field);border:1px solid var(--pa-line);border-radius:4px;padding:8px 10px;min-height:38px;color:var(--pa-head);overflow-wrap:anywhere}
+.pain.flag{border-color:var(--amber);background:var(--amber-soft)}
+.paf small{font-size:12px;color:var(--amber-ink);font-weight:600}
+.ptbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptbl th{background:var(--pa-field);text-align:left;font-weight:600;padding:10px;border-bottom:1px solid var(--pa-line);font-size:13px;color:var(--pa-head)}
+.ptbl td{padding:10px;border-bottom:1px solid var(--pa-line);vertical-align:top}
+.ptbl td:first-child{white-space:nowrap}
+.ptbl tr.mine td{background:var(--amber-soft)}
+.ptbl tr.click{cursor:pointer}
+.ptbl tr.click:hover td{background:var(--pa-field)}
+.pbtn{background:var(--pa-accent);color:#fff;border:0;border-radius:4px;padding:9px 16px;font-weight:600;cursor:pointer}
+.pbtn.sec{background:transparent;color:var(--pa-accent);border:1px solid var(--pa-accent)}
+.pbtn[disabled]{opacity:.45;cursor:not-allowed}
+.pa .inp{border-radius:4px;border-color:var(--pa-line);background:var(--pa-surface)}
+.pa .inp:focus{border-color:var(--pa-accent);box-shadow:none}
+.decide{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--pa-line);border-radius:6px;padding:12px;cursor:pointer;background:var(--pa-surface)}
+.opt input{margin-top:3px;width:17px;height:17px;accent-color:var(--pa-accent)}
+.opt.sel{border-color:var(--pa-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--pa-accent) 25%,transparent)}
+.opt small{display:block;color:var(--pa-muted)}
+.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.tree{font-size:13.5px;line-height:1.9}
+.tree div{padding-left:18px}
+.evid{display:flex;gap:10px;flex-wrap:wrap}
+.evid button{border:1px solid var(--pa-line);background:var(--pa-surface);border-radius:6px;padding:6px;cursor:pointer;width:150px;text-align:left;color:var(--pa-head)}
+.evid img{width:100%;height:84px;object-fit:cover;border-radius:4px;display:block;background:#fff}
+.evid small{display:block;font-size:11.5px;color:var(--pa-muted);margin-top:4px}
+.prop{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--info-soft);color:var(--info-ink);margin-left:6px}
+
+/* ---------- container queries: partner shell ---------- */
+@container pshell (max-width: 1120px){
+  .wiz{grid-template-columns:220px minmax(0,1fr)}
+  .rail{grid-column:2;position:static;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .covgrid{grid-template-columns:minmax(0,1fr)}
+}
+@container pshell (max-width: 860px){
+  .wiz{grid-template-columns:minmax(0,1fr)}
+  .stepper{display:none}
+  .mprog{display:block}
+  .rail{grid-column:1}
+  .pnav{display:none}
+  .avatar span{display:none}
+  .bottomnav{display:flex;position:sticky;bottom:0;background:var(--surface);border-top:1px solid var(--line);z-index:20;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottomnav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:6px;cursor:pointer;position:relative}
+  .bottomnav button[aria-current="page"]{color:var(--brand-ink);font-weight:700}
+  .bottomnav .badge{position:absolute;top:0;right:calc(50% - 22px)}
+  .hgrid{grid-template-columns:minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container pshell (max-width: 620px){
+  .work{padding:18px 16px}
+  .titlebar h1{font-size:21px}
+  .quotes{grid-template-columns:minmax(0,1fr)}
+  .cmprow{grid-template-columns:1fr 1fr}
+  .cmprow.head{display:none}
+  .cmprow .k{display:block}
+  .cmprow>.f{grid-column:1/-1;font-weight:700}
+  .cmprow>.i,.cmprow>.d{grid-column:1/-1}
+  .track{grid-template-columns:minmax(0,1fr);gap:8px}
+  .track div{display:grid;grid-template-columns:36px 1fr;align-items:center;gap:10px}
+  .netchip span{display:none}
+  .phead{padding:10px 12px;gap:8px}
+  .brand small{display:none}
+}
+@media (max-width: 860px){ .cols2{grid-template-columns:minmax(0,1fr)} .device-seg{display:none} }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<input type="file" id="filepick" accept="image/*,application/pdf" hidden>
+<script>
+'use strict';
+/* =====================================================================
+   NxSure Partner Portal — demo prototype (simulated VAHAN, IIB, Easy PA, BCP)
+   Case 4: partner-entered vehicle details conflict with VAHAN.
+   All amounts are illustrative. TP base rates follow the IRDAI 1-year private car slabs.
+   ===================================================================== */
+const KEY = 'nxsure-partner-demo-v1';
+const pad = n => String(n).padStart(2, '0');
+const isoD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const fmtD = s => { if (!s) return '—'; const [y, m, d] = String(s).split('-'); return d ? `${d}/${m}/${y}` : s; };
+const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtT = t => { const d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + hhmm(t); };
+const inr = (n, dp = 0) => '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const getP = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+const setP = (o, p, v) => { const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++) a = a[ks[i]]; a[ks[ks.length - 1]] = v; };
+const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+const TODAY = new Date();
+
+/* ---------------- masters ---------------- */
+const MAKES = {
+  'Hyundai': { 'Creta': [['1.5 E Petrol', 1497, 'Petrol', 5], ['1.5 SX Petrol', 1497, 'Petrol', 5], ['1.5 SX(O) Diesel', 1493, 'Diesel', 5], ['1.4 Turbo SX(O) Petrol', 1353, 'Petrol', 5], ['1.6 SX Petrol', 1591, 'Petrol', 5]],
+               'i20': [['Sportz 1.2 Petrol', 1197, 'Petrol', 5], ['Asta 1.2 Petrol', 1197, 'Petrol', 5]] },
+  'Maruti Suzuki': { 'Swift': [['LXI Petrol', 1197, 'Petrol', 5], ['VXI Petrol', 1197, 'Petrol', 5], ['ZXI Petrol', 1197, 'Petrol', 5], ['VXI CNG', 1197, 'CNG', 5]],
+                     'Alto K10': [['VXI Petrol', 998, 'Petrol', 4]] },
+  'Tata': { 'Nexon': [['XZ+ Petrol', 1199, 'Petrol', 5], ['XZ+ Diesel', 1497, 'Diesel', 5]] },
+  'Mahindra': { 'XUV700': [['MX Petrol', 1997, 'Petrol', 5], ['AX7 Diesel', 2184, 'Diesel', 7]] }
+};
+const RTOS = ['MH12 – Pune', 'MH14 – Pimpri-Chinchwad', 'MH01 – Mumbai Central', 'MH02 – Mumbai West', 'MH04 – Thane', 'KA01 – Bengaluru Central'];
+const INSURERS = ['Orion General Insurance', 'Meridian General Insurance', 'Sahyadri General Insurance', 'Other insurer', 'No previous policy'];
+const CLAIMS = { '0': 'No claims', '1': '1 claim', '2+': '2 or more claims' };
+const REASONS = ['VAHAN record not updated after a change approved by the RTO', 'Data entry error in the VAHAN record', 'RC was reissued with corrected details', 'Other reason (explain in remarks)'];
+const CMP_DOCS = ['RC copy (front)', 'RC copy (back)', 'RTO endorsement letter', 'Vehicle invoice', 'Photo of chassis plate', 'Photo of engine number plate', 'Other proof'];
+const QDOCS = { prevpol: 'Previous policy copy', pis: 'Pre-inspection photos', pform: 'Proposal form signed copy' };
+const PARTNER = { name: 'Priya Nair', code: 'POSP000412', branch: 'Pune branch' };
+const UW = { name: 'Sanjay Rao', role: 'Branch Underwriter (Level 1), Pune', limit: 25000 };
+
+function vahanRecord(key) {
+  const prevTo = isoD(addDays(TODAY, 3)), prevFrom = isoD(addDays(addDays(TODAY, 3), -364));
+  if (key === 'MH12RK4521') return {
+    ref: 'VAHAN-69A654BB', reg: { bh: false, b1: 'MH', b2: '12', b3: 'RK', b4: '4521' },
+    veh: { make: 'Hyundai', model: 'Creta', variant: '1.6 SX Petrol', fuel: 'Petrol', cc: 1591, seats: 5, colour: 'Pearl White', body: 'SUV', vclass: 'Motor Car (LMV)', chassis: 'MALC381CLPM267342', engine: 'G4NLPM104562', purchase: '2023-07-11', firstReg: '2023-07-11', rto: 'MH12 – Pune', zone: 'Zone A' },
+    owner: { name: 'Rohit Sharma', dob: '1988-03-14', dl: 'MH12 20080012345', addr: 'Flat 702, Lotus Residency, Baner Road, Pune 411045', mobile: '98765 43210', email: 'rohit.sharma@example.com', isOwner: 'Yes', pName: '', pRel: '' },
+    prev: { insurer: 'Orion General Insurance', from: prevFrom, to: prevTo, claims: '0' }, iib: { claims: 0, totalLoss: false }
+  };
+  if (key === 'MH14LM9421') return {
+    ref: 'VAHAN-7C21E0D4', reg: { bh: false, b1: 'MH', b2: '14', b3: 'LM', b4: '9421' },
+    veh: { make: 'Maruti Suzuki', model: 'Swift', variant: 'VXI Petrol', fuel: 'Petrol', cc: 1197, seats: 5, colour: 'Solid Fire Red', body: 'Hatchback', vclass: 'Motor Car (LMV)', chassis: 'MA3EWDE1S00872215', engine: 'K12MN4471902', purchase: '2022-03-18', firstReg: '2022-03-18', rto: 'MH14 – Pimpri-Chinchwad', zone: 'Zone A' },
+    owner: { name: 'Anita Kulkarni', dob: '1991-09-02', dl: 'MH14 20110054321', addr: '14 Shivneri Society, Akurdi, Pune 411035', mobile: '91234 56780', email: 'anita.k@example.com', isOwner: 'Yes', pName: '', pRel: '' },
+    prev: { insurer: 'Meridian General Insurance', from: prevFrom, to: prevTo, claims: '0' }, iib: { claims: 0, totalLoss: false }
+  };
+  return null;
+}
+
+/* tracked fields: tier 1 = cosmetic, tier 2 = affects premium or risk; tier 3 (chassis, engine, class) are locked */
+const TRACK = {
+  'veh.make': { label: 'Make', tier: 2, src: 'VAHAN', why: 'Make is checked against the underwriting referral list' },
+  'veh.model': { label: 'Model', tier: 2, src: 'VAHAN', why: 'Model is checked against the underwriting referral list' },
+  'veh.variant': { label: 'Variant', tier: 2, src: 'VAHAN', why: 'Variant sets cubic capacity, fuel and seating from the master' },
+  'veh.fuel': { label: 'Fuel type', tier: 2, src: 'VAHAN', why: 'CNG or LPG adds the IMT.25 third-party charge' },
+  'veh.cc': { label: 'Cubic capacity (cc)', tier: 2, src: 'VAHAN', why: 'Sets the IRDAI third-party premium slab' },
+  'veh.seats': { label: 'Seating capacity', tier: 2, src: 'VAHAN', why: 'Limits the number of persons for PA covers' },
+  'veh.firstReg': { label: 'Date of first registration', tier: 2, src: 'VAHAN', why: 'Sets vehicle age' },
+  'veh.rto': { label: 'Registration authority (RTO)', tier: 2, src: 'VAHAN', why: 'RTO is checked against the underwriting referral list' },
+  'veh.zone': { label: 'RTO zone', tier: 2, src: 'VAHAN', why: 'Rating zone' },
+  'owner.name': { label: 'Owner name', tier: 2, src: 'VAHAN', why: 'The policy must be in the registered owner’s name' },
+  'prev.claims': { label: 'Claim history (last 3 years)', tier: 2, src: 'IIB', why: 'Claim history drives underwriting referral' },
+  'veh.colour': { label: 'Vehicle colour', tier: 1, src: 'VAHAN', why: 'No premium impact' },
+  'veh.purchase': { label: 'Vehicle purchase date', tier: 1, src: 'VAHAN', why: 'No premium impact' },
+  'owner.addr': { label: 'Communication address', tier: 1, src: 'VAHAN', why: 'No premium impact; used for policy delivery' }
+};
+const showVal = (p, v) => p === 'prev.claims' ? (CLAIMS[v] || v) : (/firstReg|purchase/.test(p) ? fmtD(v) : (p === 'veh.cc' ? v + ' cc' : v));
+
+/* ---------------- state ---------------- */
+function fresh() {
+  return {
+    view: 'agent', screen: 'home', device: 'desktop', simOffline: false, notes: false,
+    step: 1, maxStep: 1, skip3: false,
+    reg: { bh: false, b1: '', b2: '', b3: '', b4: '' }, regErr: '', lookup: null,
+    key: null, vahan: null, veh: null, owner: null, prev: null, iib: null, errs: {},
+    open: { reg: true, veh: true, owner: true, prev: true },
+    cmp: [], dec: {}, ver: {}, reason: '', remarks: '', declare: false, docs: [], cmpDocType: 'RC copy (front)',
+    qdocs: { prevpol: [], pis: [], pform: [] },
+    cov: { tppd: '750000', occ: { on: false, si: 100000, n: 1 }, aod: { on: false, si: 100000 }, named: { on: false, si: 100000, n: 1 } },
+    view4: 'B', basis: 'B', consent: { status: 'none', amount: 0, at: null },
+    proposal: null, createdAt: null,
+    ref: { status: 'none', round: 0, decisions: [], snap: [], quotes: null, infoDoc: '', infoMsg: '', sentAt: null, resubDocs: [], afterDecline: '' },
+    uw: { choice: '', comment: '', infoDoc: 'Photo of engine number plate', infoMsg: '', decline: 'Evidence does not support the partner values' },
+    pay: { mode: '', cashDate: isoD(TODAY), chqNo: '', chqDate: isoD(TODAY), chqBank: '', chqBranch: '', cardStatus: 'none', cardTxn: '', floatAcct: 'FL-POSP-000412' },
+    policy: null, closed: false,
+    audit: [], notif: [], bell: false, paScreen: 'list', paClosed: {}, modal: null, busy: null, seq: 201
+  };
+}
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.step) S = Object.assign(fresh(), o, { modal: null, busy: null, lookup: null, bell: false }); } } catch (e) { /* storage unavailable */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* quota or blocked */ } }
+
+/* ---------------- logic ---------------- */
+const offline = () => S.simOffline || (typeof navigator !== 'undefined' && navigator.onLine === false);
+function log(who, what, t) { S.audit.push({ t: t || Date.now(), who, what }); }
+function notify(text) { S.notif.unshift({ t: Date.now(), text, unread: true }); }
+function vahanVal(p) { const [g, k] = p.split('.'); return S.vahan && S.vahan[g] ? S.vahan[g][k] : undefined; }
+function diffs() {
+  if (!S.vahan) return [];
+  return Object.entries(TRACK).map(([path, m]) => ({ path, ...m, mine: getP(S, path), vahan: vahanVal(path) }))
+    .filter(d => norm(d.mine) !== norm(d.vahan));
+}
+const diffOf = p => diffs().find(d => d.path === p);
+const refNeeded = () => diffs().some(d => d.tier === 2);
+const refCase = () => S.ref.snap.length > 0 || refNeeded();
+
+function prem(v, cov) {
+  const cc = +v.cc || 0;
+  const basic = cc <= 1000 ? 2094 : cc <= 1500 ? 3416 : 7897;
+  const cng = v.fuel === 'CNG' ? 60 : 0;
+  const tppd = cov.tppd === '6000' ? -100 : 0;
+  const netTP = basic + cng + tppd;
+  const cpa = 443;
+  const occ = cov.occ.on ? Math.round(cov.occ.si / 1000 * 0.5 * (+cov.occ.n || 0)) : 0;
+  const aod = cov.aod.on ? Math.round((+cov.aod.si || 0) / 1000 * 0.5) : 0;
+  const named = cov.named.on ? Math.round((+cov.named.si || 0) / 1000 * 0.5 * (+cov.named.n || 0)) : 0;
+  const before = netTP + cpa + occ + aod + named;
+  const intra = /\b4[0-4]\d{4}\b/.test((S.owner && S.owner.addr) || '');
+  const gst = Math.round(before * 0.18 * 100) / 100;
+  return { basic, cng, tppd, netTP, cpa, occ, aod, named, before, gst, cgst: intra ? gst / 2 : 0, sgst: intra ? gst / 2 : 0, igst: intra ? 0 : gst, stamp: 0.5, total: Math.round(before + gst) };
+}
+const quoteB = () => prem(S.veh, S.cov);
+const quoteA = () => prem(Object.assign({}, S.veh, S.vahan ? S.vahan.veh : {}), S.cov);
+const curPrem = () => quoteB();
+
+function ruleHits(list) {
+  const d = list || diffs(); const out = [];
+  if (d.some(x => x.tier === 2 && x.src === 'VAHAN')) out.push({ id: 'BR-MTR-029', name: 'VehicleDataMismatchReferral', proposed: true, msg: 'Policy referred to Underwriter - partner-entered values differ from VAHAN on a rating field.' });
+  if (S.prev && S.prev.claims === '2+') out.push({ id: 'BR-MTR-022', name: 'MultipleClaimsLast5YearsReferral', msg: 'Policy referred to Underwriter - multiple claims recorded in the last 5 years.' });
+  else if (d.some(x => x.path === 'prev.claims')) out.push({ id: 'BR-MTR-029', name: 'VehicleDataMismatchReferral', proposed: true, msg: 'Partner-declared claim history differs from IIB.' });
+  return out.filter((r, i, a) => a.findIndex(z => z.id === r.id) === i);
+}
+function revertTier2(list) {
+  (list || diffs()).filter(d => d.tier === 2).forEach(d => setP(S, d.path, d.vahan));
+}
+function loadVahan(key) {
+  const r = vahanRecord(key); S.key = key; S.vahan = JSON.parse(JSON.stringify(r));
+  S.veh = { ...r.veh }; S.owner = { ...r.owner }; S.prev = { ...r.prev }; S.iib = { ...r.iib }; S.reg = { ...r.reg };
+}
+function resetQuote() {
+  const keep = { view: S.view, device: S.device, simOffline: S.simOffline, audit: S.audit, notif: S.notif, seq: S.seq };
+  S = Object.assign(fresh(), keep, { screen: 'quote' });
+}
+function regStr(r) { r = r || S.reg; return [r.b1, r.b2, r.b3, r.b4].filter(Boolean).join(' '); }
+function vehAge() {
+  if (!S.veh || !S.veh.firstReg) return '—';
+  const a = new Date(S.veh.firstReg); let m = (TODAY.getFullYear() - a.getFullYear()) * 12 + (TODAY.getMonth() - a.getMonth()); if (TODAY.getDate() < a.getDate()) m--;
+  if (m < 0) return '—'; return `${Math.floor(m / 12)} yr ${m % 12} mo`;
+}
+function polDates() { const s = S.prev && S.prev.to ? addDays(new Date(S.prev.to), 1) : addDays(TODAY, 1); return { start: isoD(s), end: isoD(addDays(addDays(s, 365), -1)) }; }
+function paStatus() {
+  if (S.policy) return ['Issued', 'Effective'];
+  if (!S.proposal) return ['—', '—'];
+  if (S.closed) return ['Withdrawn', 'Not Effective'];
+  const s = S.ref.status;
+  if (s === 'referred' || s === 'resubmitted') return ['UnderWriting', 'Not Effective'];
+  if (s === 'info') return ['UnderWriting – Pending Information', 'Not Effective'];
+  if (s === 'approved' || s === 'counter') return ['Accepted', 'Not Effective'];
+  if (s === 'declined') return S.ref.afterDecline === 'A' ? ['Quotation', 'Not Effective'] : ['Declined', 'Not Effective'];
+  return ['Quotation', 'Not Effective'];
+}
+function consentOk() { return S.consent.status === 'done' && S.consent.amount === curPrem().total; }
+function canPay() {
+  if (!S.proposal || S.closed) return false;
+  if (!refCase()) return consentOk();
+  const s = S.ref.status;
+  if (s === 'approved' || s === 'counter' || s === 'withdrawn') return consentOk();
+  if (s === 'declined' && S.ref.afterDecline === 'A') return consentOk();
+  return false;
+}
+function holdLeft() { if (!S.createdAt) return ''; const h = 72 - Math.floor((Date.now() - S.createdAt) / 3600000); return `${Math.max(h, 0)} h left of 72`; }
+
+/* ---------------- sample evidence (SVG) ---------------- */
+function svgUrl(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+function sampleRC() {
+  const v = S.veh, o = S.owner;
+  const rows = [['Registration No.', regStr().replace(/ /g, '')], ['Date of registration', fmtD(v.firstReg)], ['Owner name', o.name], ['Maker', v.make], ['Model / Variant', v.model + ' ' + v.variant], ['Fuel', v.fuel], ['Cubic capacity', v.cc + ' cc'], ['Seating capacity', v.seats], ['Colour', v.colour], ['Chassis No.', v.chassis], ['Engine No.', v.engine], ['Registering authority', v.rto]];
+  const lines = rows.map((r, i) => `<text x="24" y="${92 + i * 24}" font-size="13" fill="#555">${esc(r[0])}</text><text x="210" y="${92 + i * 24}" font-size="13" font-weight="700" fill="#111">${esc(r[1])}</text>`).join('');
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="400" viewBox="0 0 560 400"><rect width="560" height="400" rx="14" fill="#F7F3E8"/><rect x="10" y="10" width="540" height="380" rx="10" fill="none" stroke="#B9A97A" stroke-width="2"/><text x="24" y="44" font-family="Arial" font-size="18" font-weight="700" fill="#1D3B6E">CERTIFICATE OF REGISTRATION</text><text x="24" y="64" font-family="Arial" font-size="12" fill="#666">Transport Department, Government of Maharashtra · Smart card RC</text><g font-family="Arial">${lines}</g><text x="280" y="250" font-family="Arial" font-size="44" font-weight="700" fill="#C0392B" fill-opacity=".16" text-anchor="middle" transform="rotate(-18 280 250)">SPECIMEN · DEMO ONLY</text></svg>`);
+}
+function sampleEngine() {
+  const v = S.veh;
+  return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" width="560" height="320" viewBox="0 0 560 320"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3f44"/><stop offset="1" stop-color="#1c1f22"/></linearGradient></defs><rect width="560" height="320" fill="url(#g)"/><rect x="90" y="90" width="380" height="140" rx="8" fill="#C9CDD1" stroke="#8a9096" stroke-width="3"/><text x="280" y="135" font-family="Arial" font-size="16" fill="#333" text-anchor="middle">ENGINE NO.</text><text x="280" y="175" font-family="Courier New, monospace" font-size="30" font-weight="700" fill="#111" text-anchor="middle">${esc(v.engine)}</text><text x="280" y="210" font-family="Arial" font-size="15" fill="#333" text-anchor="middle">${esc(v.cc)} cc · ${esc(v.fuel)}</text><text x="280" y="290" font-family="Arial" font-size="32" font-weight="700" fill="#fff" fill-opacity=".18" text-anchor="middle">SPECIMEN · DEMO ONLY</text></svg>`);
+}
+function mkDoc(type, url, name, sample) { return { id: 'd' + Math.random().toString(36).slice(2, 8), type, url, name, sample: !!sample, at: Date.now() }; }
+
+/* ---------------- icons ---------------- */
+const I = {
+  chev: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  up: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>',
+  bell: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg>',
+  lock: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+  home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
+  car: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><circle cx="7.5" cy="19.5" r="1.5"/><circle cx="16.5" cy="19.5" r="1.5"/></svg>',
+  clock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  shield: '<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" style="fill:var(--brand)"/><path d="M16 6l8 2.5v6.5c0 5-3.5 8.6-8 10.5-4.5-1.9-8-5.5-8-10.5V8.5z" fill="#fff"/><circle cx="16" cy="14.5" r="2.2" fill="#D99A00"/></svg>',
+  doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V8z"/><path d="M14 3v5h5"/></svg>'
+};
+
+/* ---------------- shared fragments ---------------- */
+function plate(r) {
+  r = r || S.reg; if (!r || !r.b1) return '';
+  return `<span class="plate" aria-label="Registration ${esc(regStr(r))}"><i>IND</i><span>${esc(regStr(r))}</span></span>`;
+}
+function tierTag(t) { return t === 2 ? '<span class="tier t2">Affects premium</span>' : t === 1 ? '<span class="tier t1">Cosmetic</span>' : '<span class="tier t3">Identity</span>'; }
+function srcTag(s) { return s ? `<span class="src ${s === 'CKYC' ? 'ckyc' : ''}">${s}</span>` : ''; }
+function diffNote(path) {
+  const d = diffOf(path); if (!d) return '';
+  return `${tierTag(d.tier)} <span>${d.src}: <b>${esc(showVal(path, d.vahan))}</b></span> <button class="link" data-act="undo" data-p="${path}">Use ${d.src} value</button>`;
+}
+function fld(path, label, o = {}) {
+  const id = path.replace(/\./g, '-'); const v = getP(S, path); const t = TRACK[path]; const d = t ? diffOf(path) : null; const err = S.errs[path];
+  let ctl;
+  const common = `id="i-${id}" data-bind="${path}" ${o.rr ? 'data-rr="1"' : ''} ${o.num ? 'data-type="num"' : ''} ${o.ro ? 'readonly' : ''} ${o.dis ? 'disabled' : ''}`;
+  if (o.opts) ctl = `<select class="inp" ${common}>${o.opts.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+  else if (o.area) ctl = `<textarea class="inp" ${common} rows="2">${esc(v)}</textarea>`;
+  else ctl = `<input class="inp tab" type="${o.type || 'text'}" ${o.inputmode ? `inputmode="${o.inputmode}"` : ''} ${o.max ? `max="${o.max}"` : ''} ${o.min != null ? `min="${o.min}"` : ''} value="${esc(v)}" ${common} ${o.ph ? `placeholder="${esc(o.ph)}"` : ''}>`;
+  return `<div class="fld ${d ? 'chg' : ''} ${err ? 'bad' : ''} ${o.wide ? 'wide' : ''}" id="f-${id}">
+    <label for="i-${id}">${esc(label)}${o.req ? '<span class="req">*</span>' : ''} ${srcTag(o.src || (t && t.src))}</label>
+    ${ctl}
+    ${t ? `<div class="diff" id="d-${id}">${diffNote(path)}</div>` : ''}
+    ${err ? `<div class="ferr">${esc(err)}</div>` : ''}
+  </div>`;
+}
+function roFld(label, val, o = {}) {
+  return `<div class="fld ${o.wide ? 'wide' : ''}"><span class="lab">${esc(label)} ${o.src ? srcTag(o.src) : ''}</span>${o.lock ? `<div class="lock">${I.lock}<span>${esc(val)}</span></div>` : `<input class="inp tab" readonly value="${esc(val)}" aria-label="${esc(label)}">`}</div>`;
+}
+function acc(key, title, sub, body, extra = '') {
+  const open = S.open[key];
+  return `<section class="acc ${open ? 'open' : ''}"><button type="button" data-act="acc" data-k="${key}" aria-expanded="${open}">${I.chev}<span><h3>${title}</h3><span class="accsub">${sub}</span></span><span class="cnt">${extra}</span></button>${open ? `<div class="accbody">${body}</div>` : ''}</section>`;
+}
+function docList(list, target) {
+  if (!list.length) return '';
+  return `<div class="docs">${list.map(d => `<div class="doc"><span class="th">${d.url && /^data:image/.test(d.url) ? `<img src="${d.url}" alt="">` : 'PDF'}</span><span class="nm"><b>${esc(d.name)}</b><small>${esc(d.type)} · ${hhmm(d.at)}${d.sample ? ' · specimen' : ''}</small></span>${d.url && /^data:image/.test(d.url) ? `<button class="btn sm quiet" data-act="viewdoc" data-id="${d.id}">View</button>` : ''}${target ? `<button class="btn sm quiet" data-act="rmdoc" data-t="${target}" data-id="${d.id}" aria-label="Remove ${esc(d.name)}">Remove</button>` : ''}</div>`).join('')}</div>`;
+}
+function allDocs() { return [...S.docs, ...S.ref.resubDocs, ...Object.values(S.qdocs).flat()]; }
+
+/* ---------------- demo bar ---------------- */
+function demoBar() {
+  const seg = (k, v, l) => `<button type="button" data-act="${k}" data-v="${v}" aria-pressed="${S[k === 'setview' ? 'view' : 'device'] === v}">${l}</button>`;
+  return `<div class="demobar"><div class="demobar-in">
+    <span class="lbl">Demo</span>
+    <span class="seg" role="group" aria-label="Screen">${seg('setview', 'agent', 'Partner portal (PWA)')}${seg('setview', 'pa', 'Easy PA back office')}</span>
+    ${S.view === 'agent' ? `<span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'desktop', 'Desktop')}${seg('setdevice', 'tablet', 'Tablet')}${seg('setdevice', 'phone', 'Phone')}</span>` : ''}
+    <button class="dbtn" data-act="simoff" aria-pressed="${S.simOffline}">${S.simOffline ? 'Offline (simulated)' : 'Simulate offline'}</button>
+    <span class="spacer"></span>
+    <button class="dbtn" data-act="preset">Jump to Case 4 referral</button>
+    <button class="dbtn" data-act="notes" aria-pressed="${S.notes}">Presenter notes</button>
+    <button class="dbtn" data-act="reset">Reset demo</button>
+  </div></div>`;
+}
+
+/* ---------------- partner app ---------------- */
+let deferredPrompt = null, swReady = false;
+function pendingCount() { return ['referred', 'resubmitted', 'info'].includes(S.ref.status) ? 1 : 0; }
+function pHeader() {
+  const unread = S.notif.filter(n => n.unread).length; const off = offline();
+  return `<header class="phead">
+    <button class="brand" data-act="home" aria-label="NxSure Partner home">${I.shield}<span>NxSure<small>Partner · Motor</small></span></button>
+    <nav class="pnav" aria-label="Main">
+      <button data-act="home" ${S.screen === 'home' ? 'aria-current="page"' : ''}>Home</button>
+      <button data-act="newquote" ${S.screen === 'quote' ? 'aria-current="page"' : ''}>Motor quote</button>
+      <button data-act="pending">Pending decisions ${pendingCount() ? `<span class="badge">${pendingCount()}</span>` : ''}</button>
+    </nav>
+    <div class="right">
+      <span class="netchip ${off ? 'off' : ''}" title="${swReady ? 'App files cached: opens without a connection' : ''}"><i></i><span>${off ? 'Offline · saving on device' : (swReady ? 'Online · works offline' : 'Online')}</span></span>
+      ${deferredPrompt ? '<button class="btn sm ghost" data-act="install">Install app</button>' : ''}
+      <div class="bellwrap"><button class="iconbtn" data-act="bell" aria-label="Notifications${unread ? `, ${unread} unread` : ''}">${I.bell}${unread ? `<span class="badge">${unread}</span>` : ''}</button>
+      ${S.bell ? `<div class="bellmenu" role="menu">${S.notif.length ? S.notif.slice(0, 6).map((n, i) => `<button role="menuitem" data-act="opennotif" data-i="${i}"><b>${esc(n.text)}</b><small>${fmtT(n.t)}</small></button>`).join('') : '<p class="muted small" style="padding:10px;margin:0">No notifications yet. Underwriter decisions appear here.</p>'}</div>` : ''}</div>
+      <div class="avatar"><b>PN</b><span><strong>${PARTNER.name}</strong>${PARTNER.code}</span></div>
+    </div>
+  </header>`;
+}
+function pBottomNav() {
+  return `<nav class="bottomnav" aria-label="Main">
+    <button data-act="home" ${S.screen === 'home' ? 'aria-current="page"' : ''}>${I.home}Home</button>
+    <button data-act="newquote" ${S.screen === 'quote' ? 'aria-current="page"' : ''}>${I.car}Quote</button>
+    <button data-act="pending">${I.clock}Pending${pendingCount() ? `<span class="badge">${pendingCount()}</span>` : ''}</button>
+  </nav>`;
+}
+function partnerApp() {
+  return `<div class="stage device-${S.device}"><div class="pshell">
+    ${pHeader()}
+    <main class="pmain">
+      ${offline() ? `<div class="offbar">You are offline. Your quote is saved on this device. Vehicle search, underwriter referral and payment resume when the connection is back.</div>` : ''}
+      ${S.screen === 'home' ? pHome() : pWizard()}
+    </main>
+    ${pBottomNav()}
+  </div></div>`;
+}
+function pHome() {
+  const h = TODAY.getHours(); const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const st = S.ref.status; const inProg = S.vahan && !S.policy && !S.closed;
+  const pendCard = S.proposal && st !== 'none' ? `<div class="pend"><div>${plate()}</div><div class="grow"><b>${esc(S.proposal)}</b> · ${esc(S.owner.name)}<br><span class="muted small">${refStatusText()}</span></div>${refChip()}<button class="btn sm primary" data-act="gostep" data-n="6">Open</button></div>` : `<p class="muted" style="margin:0">Nothing is waiting for an underwriter.</p>`;
+  return `<div class="hgrid">
+    <section class="card hero">
+      <span class="muted">${PARTNER.code} · ${PARTNER.branch}</span>
+      <h1>${greet}, ${PARTNER.name.split(' ')[0]}</h1>
+      <p class="muted" style="margin:0;max-width:56ch">Quote and issue a private car third-party policy in a few minutes. Vehicle details come from VAHAN; anything you change is checked before issuance.</p>
+      <div class="row">
+        <button class="btn primary" data-act="startnew">New motor quote</button>
+        ${inProg ? `<button class="btn ghost" data-act="gostep" data-n="${S.step}">Continue ${S.proposal ? esc(S.proposal) : 'current quote'}</button>` : ''}
+      </div>
+    </section>
+    <section class="card" style="padding:20px;display:grid;gap:12px">
+      <h3 style="font-size:15px">Products</h3>
+      <div class="prod"><span class="pi">${I.car}</span><div><b>Private car · Liability only</b><br><span class="muted small">Product 1005 · 1 year third party + owner-driver PA</span></div></div>
+      <div class="prod" style="opacity:.55"><span class="pi">${I.car}</span><div><b>Private car · Comprehensive</b><br><span class="muted small">Product 1001 · not in this demo</span></div></div>
+    </section>
+  </div>
+  <div class="kpis">
+    <div class="card kpi"><b>12</b><small>Quotes this week</small></div>
+    <div class="card kpi"><b>18</b><small>Policies issued in ${TODAY.toLocaleString('en-IN', { month: 'long' })}</small></div>
+    <div class="card kpi"><b>${pendingCount()}</b><small>Waiting for underwriter</small></div>
+    <div class="card kpi"><b>94%</b><small>Issued without referral</small></div>
+  </div>
+  <p class="muted small" style="margin:-6px 0 14px">Tile figures are sample values for the demo, except “Waiting for underwriter”.</p>
+  <section class="card" style="padding:18px;display:grid;gap:12px">
+    <h3 style="font-size:15px">Pending underwriter decisions</h3>${pendCard}
+  </section>`;
+}
+const STEPS = ['Vehicle search', 'Vehicle details', 'Compare vehicle details', 'Coverage & premium', 'Quotation details', 'Underwriting approval', 'Payment & issuance'];
+function locked() { return !!S.proposal; }
+function pWizard() {
+  const title = S.proposal ? `Proposal ${esc(S.proposal)} · ${esc(S.owner.name)}` : 'New motor quote';
+  const stepper = `<nav class="card stepper" aria-label="Quote steps"><ol>${STEPS.map((t, i) => {
+    const n = i + 1; const skipped = n === 3 && S.skip3 && S.step > 3; const done = n < S.step || (S.policy && n === 7);
+    const cls = n === S.step && !S.policy ? 'cur' : done ? 'done' : ''; const can = n <= S.maxStep && n !== S.step && !(locked() && n < 6) && !skipped;
+    return `<li class="${cls} ${skipped ? 'skipped' : ''}"><button data-act="gostep" data-n="${n}" ${can ? '' : 'disabled'} ${n === S.step ? 'aria-current="step"' : ''}><span class="dot">${done && !skipped ? '✓' : n}</span><span>${t}${skipped ? '<span class="sub">Not needed: values match VAHAN</span>' : ''}${n === 6 && S.ref.status !== 'none' ? `<span class="sub">${refStatusShort()}</span>` : ''}</span></button></li>`;
+  }).join('')}</ol></nav>`;
+  const pct = Math.round(((S.policy ? 7 : S.step - 1) / 7) * 100);
+  return `<div class="titlebar"><span><span class="eyebrow">Motor insurance</span></span><h1>${title}</h1></div>
+  <div class="card mprog"><b>Step ${S.step} of 7 · ${STEPS[S.step - 1]}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="wiz">${stepper}
+    <section class="card work" id="work">${[s1, s2, s3, s4, s5, s6, s7][S.step - 1]()}</section>
+    <aside class="rail" id="rail">${railInner()}</aside>
+  </div>`;
+}
+function refStatusShort() { return ({ referred: 'With underwriter', resubmitted: 'With underwriter', info: 'More information needed', approved: 'Approved', counter: 'Approved on VAHAN values', declined: 'Declined', withdrawn: 'Referral withdrawn' })[S.ref.status] || ''; }
+function refStatusText() { return ({ referred: `Sent to ${UW.name} at ${hhmm(S.ref.sentAt)}. Quote held: ${holdLeft()}.`, resubmitted: 'Extra document sent back to the underwriter.', info: 'The underwriter asked for another document.', approved: 'Approved on your values. Collect payment.', counter: 'Approved on VAHAN values. Customer must accept the new premium.', declined: 'Declined. Offer the VAHAN-value quote or close.', withdrawn: 'Referral withdrawn. Proposal uses VAHAN values.' })[S.ref.status] || ''; }
+function refChip() { const s = S.ref.status; const c = { referred: 'info', resubmitted: 'info', info: 'warn', approved: 'ok', counter: 'warn', declined: 'bad', withdrawn: 'info' }[s] || ''; return `<span class="chip ${c}">${refStatusShort()}</span>`; }
+
+function railInner() {
+  if (!S.vahan) return `<div class="card guide"><h4>What to do</h4><p>${guideText()}</p></div>`;
+  const p = curPrem(); const ds = diffs(); const t2 = ds.filter(d => d.tier === 2).length, t1 = ds.filter(d => d.tier === 1).length;
+  const showBoth = refNeeded() && S.step >= 3 && !S.proposal;
+  return `<div class="card">
+      <h4>Vehicle</h4>${plate()}
+      <div class="vline">${esc(S.veh.make)} ${esc(S.veh.model)} ${esc(S.veh.variant)}</div>
+      <div class="muted small">${esc(S.veh.cc)} cc · ${esc(S.veh.fuel)} · ${esc(S.veh.seats)} seats · ${vehAge()}</div>
+      ${ds.length ? `<div class="row" style="margin-top:10px">${t2 ? `<span class="chip warn">${t2} affect premium</span>` : ''}${t1 ? `<span class="chip">${t1} cosmetic</span>` : ''}</div>` : `<div class="row" style="margin-top:10px"><span class="chip ok">Matches VAHAN</span></div>`}
+    </div>
+    <div class="card">
+      <h4>Premium · 1 year</h4>
+      <div class="bigamt">${inr(p.total)}</div>
+      <div class="muted small">Third party + owner-driver PA, incl. 18% GST</div>
+      ${showBoth ? `<div class="mini"><div><span>On your values</span><b>${inr(quoteB().total)}</b></div><div><span>On VAHAN values</span><b>${inr(quoteA().total)}</b></div><div><span>Difference</span><b>${inr(quoteA().total - quoteB().total)}</b></div></div>` : ''}
+      ${S.proposal ? `<div class="mini"><div><span>Proposal</span><b>${esc(S.proposal)}</b></div><div><span>Quote hold</span><b>${holdLeft()}</b></div><div><span>Easy PA status</span><b>${paStatus()[0]}</b></div></div>` : ''}
+    </div>
+    <div class="card guide"><h4>Next step</h4><p>${guideText()}</p></div>`;
+}
+function guideText() {
+  const s = S.ref.status;
+  return [
+    'Ask the customer for the RC. Enter the registration number exactly as printed on it.',
+    'Read each value from the RC with the customer. Change only what the RC shows differently from VAHAN.',
+    'Decide for each difference. For values that change the premium, upload the RC and give a reason.',
+    'Third-party cover and owner-driver PA are mandatory. Offer PA cover for passengers.',
+    'Explain the quote. Send it to the customer’s mobile so they can accept it by OTP.',
+    !refCase() ? 'No underwriter review is needed. Continue to payment.' : s === 'none' ? 'Send the case to the underwriter, or issue now on VAHAN values.' : s === 'info' ? 'Upload the document the underwriter asked for and send it back.' : s === 'counter' ? 'Ask the customer to accept the revised premium by OTP.' : s === 'declined' ? 'Offer the VAHAN-value quote, or close the proposal.' : s === 'approved' || s === 'withdrawn' ? 'Continue to payment.' : 'The customer can leave. You get a notification when the underwriter decides.',
+    S.policy ? 'Share the policy with the customer.' : 'Collect the premium. The policy is issued as soon as the payment is recorded.'
+  ][S.step - 1];
+}
+
+/* ---- step 1 ---- */
+function s1() {
+  const r = S.reg; const L = S.lookup; const off = offline();
+  const b1ph = r.bh ? '23' : 'MH', b2ph = r.bh ? 'BH' : '12', b3ph = r.bh ? '3456' : 'RK', b4ph = r.bh ? 'A' : '4521';
+  const checks = L ? `<div class="checks" aria-live="polite">${['Checking VAHAN registration record', 'Checking IIB claim and total-loss history', 'Loading vehicle master and RTO details'].map((t, i) => `<div>${L.phase > i ? '<span class="tick">✓</span>' : L.phase === i ? '<span class="spin"></span>' : '<span class="tick" style="opacity:.2">·</span>'}<span ${L.phase < i ? 'class="muted"' : ''}>${t}</span></div>`).join('')}</div>` : '';
+  return `<h2>1. Vehicle search</h2>
+  <p class="lead">Enter the car’s registration number. The portal fetches the vehicle details from VAHAN and the claim history from IIB.</p>
+  <div class="regwrap">
+    <label class="check"><input type="checkbox" id="i-bh" data-bind="reg.bh" data-rr="1" ${r.bh ? 'checked' : ''}> BH series (Bharat series registration)</label>
+    <div class="fld"><span class="lab">Your car registration number <span class="req">*</span></span>
+      <div class="regbox" role="group" aria-label="Registration number in four parts">
+        <input class="inp" id="reg1" data-reg="1" value="${esc(r.b1)}" maxlength="3" placeholder="${b1ph}" aria-label="${r.bh ? 'Year of registration (2 digits)' : 'State code or NEW'}" autocomplete="off">
+        <span class="sep">-</span>
+        <input class="inp" id="reg2" data-reg="2" value="${esc(r.b2)}" maxlength="2" placeholder="${b2ph}" aria-label="${r.bh ? 'BH' : 'RTO number (2 digits)'}" ${r.bh || r.b1 === 'NEW' ? 'readonly' : ''} autocomplete="off">
+        <span class="sep">-</span>
+        <input class="inp ${r.bh ? 'w4' : ''}" id="reg3" data-reg="3" value="${esc(r.b3)}" maxlength="${r.bh ? 4 : 3}" placeholder="${b3ph}" aria-label="${r.bh ? 'Number (4 digits)' : 'Series (up to 3 characters)'}" ${r.b1 === 'NEW' ? 'disabled' : ''} autocomplete="off">
+        <span class="sep">-</span>
+        <input class="inp ${r.bh ? '' : 'w4'}" id="reg4" data-reg="4" value="${esc(r.b4)}" maxlength="${r.bh ? 2 : 4}" placeholder="${b4ph}" aria-label="${r.bh ? 'Series (up to 2 characters)' : 'Number (4 digits)'}" ${r.b1 === 'NEW' ? 'disabled' : ''} autocomplete="off">
+      </div>
+      <span class="reghint">${r.bh ? 'BH series format: year · BH · 4 digits · 1–2 letters, for example 23-BH-3456-A' : 'Format: state · RTO · series · number, for example MH-12-RK-8765. Type NEW in the first box for a car without a number.'}</span>
+      <div class="ferr" id="reg-err" aria-live="polite">${esc(S.regErr)}</div>
+    </div>
+  </div>
+  ${checks}
+  <p class="muted small" style="margin-top:16px">The car has no registration number yet? Use <b>Insure brand new car</b> to enter the details from the invoice.</p>
+  <div class="actions">
+    <button class="btn primary" data-act="search" ${L || off ? 'disabled' : ''}>Search vehicle</button>
+    <button class="btn ghost" data-act="brandnew">Insure brand new car</button>
+    ${off ? '<span class="muted small" style="align-self:center">Vehicle search needs a connection.</span>' : ''}
+  </div>`;
+}
+function regInput(t) {
+  const n = +t.dataset.reg; let v = t.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); const r = S.reg;
+  if (n === 1) {
+    if (/^\d/.test(v)) { v = v.replace(/\D/g, '').slice(0, 2); if (!r.bh) { r.bh = true; r.b2 = 'BH'; r.b3 = ''; r.b4 = ''; r.b1 = v; save(); render(); focusEnd('reg1'); return; } }
+    else { v = v.replace(/\d/g, ''); v = /^N(E|EW?)?$/.test(v) ? v.slice(0, 3) : v.slice(0, 2); if (r.bh && v) { r.bh = false; r.b2 = ''; r.b1 = v; save(); render(); focusEnd('reg1'); return; } }
+    const wasNew = r.b1 === 'NEW'; r.b1 = v; t.value = v;
+    if ((v === 'NEW') !== wasNew) { if (v === 'NEW') { r.b2 = ''; r.b3 = ''; r.b4 = ''; } save(); render(); focusEnd('reg1'); return; }
+    if ((r.bh && v.length === 2) || (!r.bh && v.length === 2 && v !== 'NE')) document.getElementById(r.bh ? 'reg3' : 'reg2')?.focus();
+  } else if (n === 2) { v = v.replace(/\D/g, '').slice(0, 2); r.b2 = v; t.value = v; if (v.length === 2) document.getElementById('reg3')?.focus(); }
+  else if (n === 3) { v = r.bh ? v.replace(/\D/g, '').slice(0, 4) : v.slice(0, 3); r.b3 = v; t.value = v; if ((r.bh && v.length === 4)) document.getElementById('reg4')?.focus(); }
+  else { v = r.bh ? v.slice(0, 2) : v.replace(/\D/g, '').slice(0, 4); r.b4 = v; t.value = v; }
+  S.regErr = ''; const e = document.getElementById('reg-err'); if (e) e.textContent = ''; save();
+}
+function focusEnd(id) { const el = document.getElementById(id); if (el) { el.focus(); const l = el.value.length; try { el.setSelectionRange(l, l); } catch (e) {} } }
+function validReg() {
+  const r = S.reg;
+  if (r.b1 === 'NEW') return 'For a car without a registration number, use Insure brand new car.';
+  if (r.bh) {
+    if (!/^\d{2}$/.test(r.b1)) return 'Box 1: enter the 2-digit year of registration.';
+    if (!/^\d{4}$/.test(r.b3)) return 'Box 3: a BH series number needs exactly 4 digits.';
+    if (!/^[A-Z0-9]{1,2}$/.test(r.b4)) return 'Box 4: enter 1 or 2 letters for the BH series.';
+  } else {
+    if (!/^[A-Z]{2}$/.test(r.b1)) return 'Box 1: enter the 2-letter state code, for example MH.';
+    if (!/^\d{2}$/.test(r.b2)) return 'Box 2: enter the 2-digit RTO number, for example 12.';
+    if (!/^[A-Z0-9]{1,3}$/.test(r.b3)) return 'Box 3: enter the series, up to 3 characters, for example RK.';
+    if (!/^\d{4}$/.test(r.b4)) return 'Box 4: enter the 4-digit number, for example 4521.';
+  }
+  return '';
+}
+function doSearch() {
+  const err = validReg(); if (err) { S.regErr = err; render(); return; }
+  const key = [S.reg.b1, S.reg.b2, S.reg.b3, S.reg.b4].join('');
+  S.lookup = { phase: 0 }; render();
+  const tick = () => {
+    if (!S.lookup) return;
+    S.lookup.phase++;
+    if (S.lookup.phase < 3) { render(); setTimeout(tick, 650); return; }
+    S.lookup = null;
+    const rec = vahanRecord(key);
+    if (!rec) { S.regErr = `No VAHAN record found for ${regStr()}. Check the number with the RC. (Demo: only the two specimen numbers in Presenter notes are on file.)`; render(); return; }
+    const keepReg = { ...S.reg }; loadVahan(key); S.reg = keepReg; S.reg.bh = rec.reg.bh;
+    log('System · VAHAN', `Vehicle record ${rec.ref} fetched for ${regStr()}`); log('System · IIB', `Claim history checked: ${rec.iib.claims} claims, total loss: No`);
+    S.step = 2; S.maxStep = Math.max(S.maxStep, 2); render(); scrollTopWork();
+  };
+  setTimeout(tick, 650);
+}
+
+/* ---- step 2 ---- */
+function s2() {
+  const v = S.veh, o = S.owner; const makes = Object.keys(MAKES); const models = Object.keys(MAKES[v.make] || {}); const variants = ((MAKES[v.make] || {})[v.model] || []).map(x => x[0]);
+  if (!variants.includes(v.variant)) variants.push(v.variant);
+  const nd = diffs().length; const errs = Object.keys(S.errs).length;
+  const reg = `<div class="grid">
+      <div class="fld wide"><span class="lab">Registration number ${srcTag('VAHAN')}</span><div class="row">${plate()}<label class="check small"><input type="checkbox" ${S.reg.bh ? 'checked' : ''} disabled> BH series</label><button class="link small" data-act="gostep1">Change number</button></div></div>
+      ${fld('veh.purchase', 'Vehicle purchase date', { type: 'date', max: isoD(TODAY) })}
+      ${fld('veh.firstReg', 'Date of first registration', { type: 'date', req: 1, max: isoD(TODAY), rr: 1 })}
+      ${roFld('Vehicle age', vehAge())}
+      ${fld('veh.rto', 'Registration authority (RTO)', { opts: RTOS, req: 1 })}
+      ${fld('veh.zone', 'RTO zone / rating zone', { opts: ['Zone A', 'Zone B'], req: 1 })}
+    </div>`;
+  const veh = `<div class="grid">
+      ${fld('veh.make', 'Make', { opts: makes, rr: 1, req: 1 })}
+      ${fld('veh.model', 'Model', { opts: models, rr: 1, req: 1 })}
+      ${fld('veh.variant', 'Variant', { opts: variants, rr: 1, req: 1 })}
+      ${fld('veh.fuel', 'Fuel type', { opts: ['Petrol', 'Diesel', 'CNG', 'Electric'], req: 1 })}
+      ${fld('veh.cc', 'Cubic capacity (cc)', { type: 'number', num: 1, req: 1, min: 0, inputmode: 'numeric' })}
+      ${fld('veh.seats', 'Seating capacity', { type: 'number', num: 1, req: 1, min: 2, inputmode: 'numeric' })}
+      ${fld('veh.colour', 'Vehicle colour')}
+      ${roFld('Body type', v.body, { src: 'VAHAN' })}
+      ${roFld('Vehicle class', v.vclass, { lock: 1, src: 'VAHAN' })}
+      ${roFld('Chassis number', v.chassis.slice(0, 6) + '•••••' + v.chassis.slice(-6), { lock: 1, src: 'VAHAN' })}
+      ${roFld('Engine number', v.engine.slice(0, 4) + '••••' + v.engine.slice(-5), { lock: 1, src: 'VAHAN' })}
+      <p class="muted small fld wide" style="margin:0">${I.lock} Vehicle class, chassis and engine number must match VAHAN and cannot be changed here. If the RC shows different values, stop the quote and ask the customer to get the record corrected at the RTO.</p>
+    </div>`;
+  const owner = `<div class="grid">
+      ${fld('owner.name', 'Owner name', { req: 1 })}
+      ${fld('owner.dob', 'Date of birth', { type: 'date', req: 1, src: 'CKYC', max: isoD(TODAY) })}
+      ${fld('owner.dl', 'Driving licence number', { req: 1, src: 'CKYC' })}
+      ${fld('owner.addr', 'Communication address', { req: 1, wide: 1, area: 1 })}
+      ${fld('owner.mobile', 'Mobile number', { req: 1, type: 'tel', inputmode: 'tel', src: 'CKYC' })}
+      ${fld('owner.email', 'Email ID', { req: 1, type: 'email', src: 'CKYC' })}
+      <div class="fld wide"><span class="lab">Is the proposer the registered owner? <span class="req">*</span></span>
+        <div class="radios" role="radiogroup">${['Yes', 'No'].map(x => `<label class="check"><input type="radio" name="isOwner" value="${x}" data-bind="owner.isOwner" data-rr="1" ${o.isOwner === x ? 'checked' : ''}> ${x}</label>`).join('')}</div></div>
+      ${o.isOwner === 'No' ? `<div class="box warn fld wide">The policy must be issued in the registered owner’s name. If the car was sold, the RC transfer must be completed first. Record the proposer below; the case will be checked by the underwriter.</div>${fld('owner.pName', 'Proposer name', { req: 1 })}${fld('owner.pRel', 'Relationship to owner', { opts: ['', 'Spouse', 'Parent', 'Child', 'Buyer (RC transfer pending)', 'Other'] })}` : ''}
+    </div>`;
+  const prev = `<div class="grid">
+      ${fld('prev.insurer', 'Previous insurer', { opts: INSURERS })}
+      ${fld('prev.from', 'Policy period from', { type: 'date' })}
+      ${fld('prev.to', 'Policy period to', { type: 'date' })}
+      ${fld('prev.claims', 'Claim history (last 3 years)', { opts: Object.entries(CLAIMS) })}
+    </div>`;
+  return `<h2>2. Vehicle details</h2>
+  <p class="lead">Check each value with the customer and the RC. <span class="src">VAHAN</span> and <span class="src">IIB</span> values come from external records; <span class="src ckyc">CKYC</span> values come from the customer’s KYC record. Changed values are highlighted.</p>
+  ${errs ? `<div class="box bad errsum">Complete the ${errs} highlighted field${errs > 1 ? 's' : ''} to continue.</div>` : ''}
+  ${acc('reg', 'Registration details', 'Number, dates and registering office', reg)}
+  ${acc('veh', 'Vehicle', 'Make, model and technical details', veh, nd ? `<span class="chip warn">${nd} changed</span>` : '')}
+  ${acc('owner', 'Owner details', 'Confirm owner information fetched from VAHAN and capture KYC details', owner)}
+  ${acc('prev', 'Previous policy and claims', 'Previous insurer, policy period and claim history', prev)}
+  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next">Continue</button></div>`;
+}
+function validate2() {
+  const e = {}; const v = S.veh, o = S.owner;
+  if (!(+v.cc > 0)) e['veh.cc'] = 'Enter the cubic capacity from the RC.';
+  if (!(+v.seats >= 2 && +v.seats <= 9)) e['veh.seats'] = 'A private car has 2 to 9 seats.';
+  if (!v.firstReg || v.firstReg > isoD(TODAY)) e['veh.firstReg'] = 'Enter a date that is not in the future.';
+  if (v.purchase && v.firstReg && v.purchase > v.firstReg) e['veh.purchase'] = 'Purchase date cannot be after first registration.';
+  if (!o.name.trim()) e['owner.name'] = 'Enter the owner name as on the RC.';
+  if (!o.dob) e['owner.dob'] = 'Enter the date of birth.';
+  if (!o.dl.trim()) e['owner.dl'] = 'Enter the driving licence number.';
+  if (!o.addr.trim()) e['owner.addr'] = 'Enter the communication address.';
+  if (!/^[6-9]\d{9}$/.test(o.mobile.replace(/\D/g, '').slice(-10)) || o.mobile.replace(/\D/g, '').length < 10) e['owner.mobile'] = 'Enter a 10-digit Indian mobile number.';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) e['owner.email'] = 'Enter a valid email address.';
+  if (o.isOwner === 'No' && !o.pName.trim()) e['owner.pName'] = 'Enter the proposer name.';
+  S.errs = e; if (Object.keys(e).length) { S.open = { reg: true, veh: true, owner: true, prev: true }; }
+  return !Object.keys(e).length;
+}
+
+/* ---- step 3 ---- */
+function s3() {
+  const list = S.cmp; const t2 = list.filter(d => d.tier === 2), t1 = list.filter(d => d.tier === 1);
+  const keptT2 = t2.filter(d => S.dec[d.path] === 'mine'); const errs = S.errs;
+  const rows = list.map(d => {
+    const dec = S.dec[d.path]; const vk = d.path.replace(/\./g, '-');
+    return `<div class="cmprow">
+      <div class="f">${esc(d.label)}</div>
+      <div><span class="k">Your value</span><b>${esc(showVal(d.path, d.mine))}</b></div>
+      <div><span class="k">${d.src} value</span>${esc(showVal(d.path, d.vahan))}</div>
+      <div class="i">${tierTag(d.tier)}<div class="why">${esc(d.why)}${d.path === 'veh.cc' ? ` · TP ${inr(prem({ ...S.veh, cc: d.mine }, S.cov).basic)} vs ${inr(prem({ ...S.veh, cc: d.vahan }, S.cov).basic)}` : ''}</div></div>
+      <div class="d"><span class="segd" role="group" aria-label="Decision for ${esc(d.label)}"><button data-act="dec" data-p="${d.path}" data-v="mine" aria-pressed="${dec === 'mine'}">Keep my value</button><button data-act="dec" data-p="${d.path}" data-v="vahan" aria-pressed="${dec === 'vahan'}">Use ${d.src} value</button></span>
+        ${d.tier === 1 && dec === 'mine' ? `<label class="check small" style="margin-top:8px"><input type="checkbox" data-bind="ver.${vk}" data-rr="1" ${S.ver[vk] ? 'checked' : ''}> Checked against the RC</label>` : ''}
+        ${errs['dec.' + d.path] ? `<div class="ferr">${esc(errs['dec.' + d.path])}</div>` : ''}</div>
+    </div>`;
+  }).join('');
+  const reasonBlock = keptT2.length ? `<div class="stack" style="margin-top:18px">
+      <h3 style="font-size:15px;color:var(--brand-ink)">Why are your values correct?</h3>
+      <div class="grid">${fld('reason', 'Reason', { opts: [['', 'Select a reason'], ...REASONS.map(r => [r, r])], req: 1, wide: 1 })}${fld('remarks', 'Remarks for the underwriter', { area: 1, wide: 1, ph: 'For example: the RC shows 1497 cc; VAHAN still shows the older 1.6 engine.' })}</div>
+      <div><h3 style="font-size:15px;color:var(--brand-ink);margin-bottom:8px">Upload proof for the changed values <span class="req">*</span></h3>
+        <div class="drop"><div class="fld" style="min-width:220px;flex:1"><label for="i-cmpDocType">Document type</label><select class="inp" id="i-cmpDocType" data-bind="cmpDocType">${CMP_DOCS.map(x => `<option ${x === S.cmpDocType ? 'selected' : ''}>${x}</option>`).join('')}</select></div>
+          <button class="btn ghost" data-act="upload" data-t="cmp">Upload proof</button><button class="link small" data-act="sample" data-t="cmp">Add specimen RC (demo)</button></div>
+        ${docList(S.docs, 'cmp')}${errs.docs ? `<div class="ferr">${esc(errs.docs)}</div>` : ''}</div>
+      <label class="check" style="align-items:flex-start"><input type="checkbox" data-bind="declare" data-rr="1" ${S.declare ? 'checked' : ''}> <span>I have seen the original RC and the values I kept match it. I understand that a wrong declaration can lead to the policy being cancelled and claims being refused.</span></label>${errs.declare ? `<div class="ferr">${esc(errs.declare)}</div>` : ''}
+    </div>` : '';
+  const outcome = keptT2.length
+    ? `<div class="box warn" style="margin-top:18px"><b>Underwriter review needed.</b> You kept ${keptT2.length} value${keptT2.length > 1 ? 's' : ''} that change${keptT2.length > 1 ? '' : 's'} the premium or risk. You can continue to the quote. At step 6 the case goes to the branch underwriter with your proof. The customer also gets a quote on VAHAN values that can be issued at once.</div>`
+    : list.length && list.every(d => S.dec[d.path]) ? `<div class="box ok" style="margin-top:18px"><b>No underwriter review needed.</b> ${t1.length && t1.some(d => S.dec[d.path] === 'mine') ? 'The values you kept do not affect the premium.' : 'All values will follow VAHAN.'}</div>` : '';
+  return `<h2>3. Compare vehicle details</h2>
+  <div class="box warn" style="margin-bottom:16px"><b>Check these values against the RC before you continue.</b> ${list.length} value${list.length > 1 ? 's differ' : ' differs'} from the external record: ${t2.length} affect${t2.length === 1 ? 's' : ''} the premium or risk, ${t1.length} ${t1.length === 1 ? 'is' : 'are'} cosmetic.</div>
+  <div class="cmp"><div class="cmprow head"><div>Field</div><div>Your value</div><div>VAHAN / IIB value</div><div>Impact</div><div>Decision</div></div>${rows}</div>
+  ${reasonBlock}${outcome}
+  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next">Continue</button></div>`;
+}
+function validate3() {
+  const e = {};
+  S.cmp.forEach(d => {
+    const dec = S.dec[d.path]; if (!dec) e['dec.' + d.path] = 'Choose one option.';
+    if (d.tier === 1 && dec === 'mine' && !S.ver[d.path.replace(/\./g, '-')]) e['dec.' + d.path] = 'Confirm that you checked this value against the RC.';
+  });
+  if (S.cmp.some(d => d.tier === 2 && S.dec[d.path] === 'mine')) {
+    if (!S.reason) e.reason = 'Select a reason.';
+    if (!S.docs.length) e.docs = 'Upload at least one proof, for example the RC.';
+    if (!S.declare) e.declare = 'Tick the declaration to continue.';
+  }
+  S.errs = e; return !Object.keys(e).length;
+}
+
+/* ---- step 4 ---- */
+function tpInner() {
+  const p = S.view4 === 'A' && refNeeded() ? quoteA() : quoteB();
+  return `<div class="grid"><div class="fld"><span class="lab">Basic TP premium</span><input class="inp tab" readonly value="${p.basic.toLocaleString('en-IN', { minimumFractionDigits: 2 })}" aria-label="Basic TP premium"></div>
+    <div class="fld"><span class="lab">Net TP premium</span><input class="inp tab" readonly value="${p.netTP.toLocaleString('en-IN', { minimumFractionDigits: 2 })}" aria-label="Net TP premium"></div></div>`;
+}
+function totInner() {
+  const p = S.view4 === 'A' && refNeeded() ? quoteA() : quoteB(); const f = n => inr(n, n % 1 ? 2 : 0);
+  return `<div><span>Premium before tax</span><b>${f(p.before)}</b></div>
+    <div><span>Stamp duty (non-recoverable)</span><b>${inr(p.stamp, 2)}</b></div>
+    <div><span>IGST</span><b>${f(p.igst)}</b></div><div><span>CGST</span><b>${f(p.cgst)}</b></div><div><span>SGST</span><b>${f(p.sgst)}</b></div>
+    <div><span>Due premium</span><b>${inr(p.total)}</b></div>
+    <div class="t"><span>Total premium</span><b>${inr(p.total)}</b></div>`;
+}
+function s4() {
+  const c = S.cov; const p = quoteB(); const seats = +S.veh.seats || 5; const both = refNeeded();
+  const cb = (on, label, act, extra = '') => `<label class="check"><input type="checkbox" ${on ? 'checked' : ''} ${act ? `data-bind="${act}" data-rr="1"` : 'disabled'}> ${label}</label>${extra}`;
+  return `<h2>4. Coverage &amp; premium</h2>
+  ${both ? `<div class="covttl"><span class="muted">You kept values that change the premium. Show the premium on:</span><span class="basis" role="group"><button data-act="view4" data-v="B" aria-pressed="${S.view4 !== 'A'}">Your values · ${inr(quoteB().total)}</button><button data-act="view4" data-v="A" aria-pressed="${S.view4 === 'A'}">VAHAN values · ${inr(quoteA().total)}</button></span></div>` : ''}
+  <div class="covgrid"><div>
+    <div class="covttl"><h3>Section I · Third-party liability</h3><span class="chip info">Mandatory</span></div>
+    <div class="cov"><div class="ch">${cb(true, 'Liability to third parties')}</div><div class="cb" id="tpbox">${tpInner()}</div></div>
+    <div class="cov"><div class="ch">${cb(true, 'Third party bodily injury')}<span class="muted small">As required by law</span></div></div>
+    <div class="cov"><div class="ch">${cb(true, 'Third party property damage')}</div><div class="cb"><div class="grid">${fld('cov.tppd', 'TPPD limit', { opts: [['750000', '₹7,50,000'], ['6000', '₹6,000 (statutory minimum, ₹100 discount)']], rr: 1, req: 1 })}</div></div></div>
+    ${S.veh.fuel === 'CNG' ? `<div class="cov"><div class="ch">${cb(true, 'IMT.25 CNG/LPG kit · third party')}<span class="chip">₹60 added</span></div></div>` : ''}
+    <div class="covttl"><h3>Personal accident covers</h3></div>
+    <div class="cov"><div class="ch">${cb(true, 'Personal accident cover for owner-driver')}<span class="chip info">Mandatory</span></div><div class="cb"><div class="grid">
+      <div class="fld"><span class="lab">PA cover sum insured <span class="req">*</span></span><input class="inp tab" readonly value="15,00,000.00" aria-label="PA cover sum insured"></div>
+      <div class="fld"><span class="lab">CPA premium (PACOD)</span><input class="inp tab" readonly value="${p.cpa.toFixed(2)}" aria-label="CPA premium"></div></div></div></div>
+    <div class="cov"><div class="ch">${cb(c.occ.on, 'Personal accident cover for occupants (IMT.16)', 'cov.occ.on')}</div>${c.occ.on ? `<div class="cb"><div class="grid">${fld('cov.occ.si', 'Capital sum insured per person', { opts: [[10000, '₹10,000'], [25000, '₹25,000'], [50000, '₹50,000'], [100000, '₹1,00,000']], num: 1, req: 1 })}${fld('cov.occ.n', `Number of persons (max ${seats})`, { type: 'number', num: 1, min: 1, max: seats, req: 1 })}</div></div>` : ''}</div>
+    <div class="cov"><div class="ch">${cb(c.aod.on, 'Additional PA cover for owner-driver', 'cov.aod.on')}</div>${c.aod.on ? `<div class="cb"><div class="grid">${fld('cov.aod.si', 'Additional PA cover for owner-driver · SI', { type: 'number', num: 1, min: 0, req: 1 })}</div></div>` : ''}</div>
+    <div class="cov"><div class="ch">${cb(c.named.on, 'Additional PA cover for named passengers', 'cov.named.on')}</div>${c.named.on ? `<div class="cb"><div class="grid">${fld('cov.named.si', 'Sum insured', { type: 'number', num: 1, min: 0, req: 1 })}${fld('cov.named.n', `Number of persons (max ${seats - 1})`, { type: 'number', num: 1, min: 1, max: seats - 1, req: 1 })}</div></div>` : ''}</div>
+    ${S.errs.cov ? `<div class="ferr">${esc(S.errs.cov)}</div>` : ''}
+  </div>
+  <div><div class="covttl"><h3>Total premium</h3></div><div class="tot" id="totcard">${totInner()}</div>
+  <p class="muted small">Rates are illustrative for the demo. Basic TP follows the IRDAI 1-year private car slabs: up to 1000 cc ₹2,094; 1000–1500 cc ₹3,416; above 1500 cc ₹7,897.</p></div></div>
+  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next">Continue</button></div>`;
+}
+function validate4() {
+  const c = S.cov; const seats = +S.veh.seats || 5; let m = '';
+  if (c.occ.on && !(+c.occ.n >= 1 && +c.occ.n <= seats)) m = `PA for occupants: number of persons must be 1 to ${seats}.`;
+  if (c.named.on && !(+c.named.n >= 1 && +c.named.n <= seats - 1)) m = `PA for named passengers: number of persons must be 1 to ${seats - 1}.`;
+  if (c.aod.on && !(+c.aod.si > 0)) m = 'Enter the additional PA sum insured for the owner-driver.';
+  if (c.named.on && !(+c.named.si > 0)) m = 'Enter the sum insured for named passengers.';
+  S.errs = m ? { cov: m } : {}; return !m;
+}
+
+/* ---- step 5 ---- */
+function s5() {
+  const two = refNeeded(); const A = quoteA(), B = quoteB(); const sel = two ? S.basis : 'B'; const amt = sel === 'A' ? A.total : B.total;
+  const ok = S.consent.status === 'done' && S.consent.amount === amt;
+  const v = S.veh, o = S.owner; const ds = diffs(); const fl = p => ds.some(d => d.path === p) ? 'flag' : '';
+  const qcard = (k, amt, title, sub, chip) => `<button class="quote" data-act="pickq" data-v="${k}" aria-pressed="${sel === k}">${sel === k ? '<span class="chip ok use">Proposal uses this</span>' : ''}<span class="muted">${title}</span><span class="amt">${inr(amt, 2)}</span><span class="muted small">${sub}</span>${chip}</button>`;
+  const quotes = two ? `<div class="quotes">
+      ${qcard('B', B.total, 'Quote B · on your values', `${esc(v.variant)} · ${esc(v.cc)} cc · ${esc(v.fuel)}`, '<span><span class="chip warn">Needs underwriter approval</span> <span class="muted small">Target decision: 4 working hours (illustrative)</span></span>')}
+      ${qcard('A', A.total, 'Quote A · on VAHAN values', `${esc(S.vahan.veh.variant)} · ${esc(S.vahan.veh.cc)} cc · ${esc(S.vahan.veh.fuel)}`, '<span class="chip ok">Can be issued now</span>')}
+    </div>
+    <div class="box info" style="margin-top:14px"><b>How to explain this to the customer:</b> Quote B uses the details on your RC. An underwriter checks the RC first, usually within a few hours, and the quote is held for 72 hours. If the underwriter does not accept the RC values, you can still buy Quote A. Quote A can be issued now, and the customer can ask for a correction later.</div>`
+    : `<div class="quotes" style="grid-template-columns:1fr">${qcard('B', B.total, 'Your quote', `${esc(v.make)} ${esc(v.model)} ${esc(v.variant)} · ${esc(v.cc)} cc · ${esc(v.fuel)}`, '<span class="muted small">The values match VAHAN, so there is one quote.</span>')}</div>`;
+  const pb = sel === 'A' && two ? A : B;
+  const breakup = `<div class="scroll"><table class="tbl"><thead><tr><th>Component</th><th class="r">Amount</th></tr></thead><tbody>
+    <tr><td>Basic third-party premium</td><td class="r">${inr(pb.basic, 2)}</td></tr>
+    ${pb.cng ? `<tr><td>IMT.25 CNG/LPG kit (TP)</td><td class="r">${inr(pb.cng, 2)}</td></tr>` : ''}
+    ${pb.tppd ? `<tr><td>TPPD restricted to ₹6,000</td><td class="r">−${inr(-pb.tppd, 2)}</td></tr>` : ''}
+    <tr><td>Owner-driver PA (CPA)</td><td class="r">${inr(pb.cpa, 2)}</td></tr>
+    ${pb.occ ? `<tr><td>PA for occupants</td><td class="r">${inr(pb.occ, 2)}</td></tr>` : ''}${pb.aod ? `<tr><td>Additional PA owner-driver</td><td class="r">${inr(pb.aod, 2)}</td></tr>` : ''}${pb.named ? `<tr><td>PA for named passengers</td><td class="r">${inr(pb.named, 2)}</td></tr>` : ''}
+    <tr><td>Premium before tax</td><td class="r">${inr(pb.before, 2)}</td></tr>
+    <tr><td>CGST 9%</td><td class="r">${inr(pb.cgst, 2)}</td></tr><tr><td>SGST 9%</td><td class="r">${inr(pb.sgst, 2)}</td></tr><tr><td>IGST 18%</td><td class="r">${inr(pb.igst, 2)}</td></tr>
+    <tr><td class="muted">Stamp duty (non-recoverable, borne by insurer)</td><td class="r muted">${inr(pb.stamp, 2)}</td></tr>
+    <tr class="total"><td>Total premium</td><td class="r">${inr(pb.total, 2)}</td></tr></tbody></table></div>`;
+  const pd = polDates();
+  return `<h2>5. Quotation details</h2>
+  ${quotes}
+  <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 10px">Summary</h3>
+  <details class="sum" open><summary>Vehicle details</summary><div class="sb"><div class="kv">
+    <div><small>Registration</small><b>${esc(regStr())}</b></div><div><small>Make / model</small><b class="${fl('veh.make') || fl('veh.model')}">${esc(v.make)} ${esc(v.model)}</b></div><div><small>Variant</small><b class="${fl('veh.variant')}">${esc(v.variant)}</b></div>
+    <div><small>Cubic capacity</small><b class="${fl('veh.cc')}">${esc(v.cc)} cc</b></div><div><small>Fuel</small><b class="${fl('veh.fuel')}">${esc(v.fuel)}</b></div><div><small>Seating</small><b>${esc(v.seats)}</b></div>
+    <div><small>Colour</small><b class="${fl('veh.colour')}">${esc(v.colour)}</b></div><div><small>First registration</small><b>${fmtD(v.firstReg)} (${vehAge()})</b></div><div><small>RTO / zone</small><b>${esc(v.rto)} · ${esc(v.zone)}</b></div>
+  </div>${ds.length ? '<p class="muted small" style="margin:10px 0 0">Values in amber differ from VAHAN.</p>' : ''}</div></details>
+  <details class="sum"><summary>Owner and previous policy</summary><div class="sb"><div class="kv">
+    <div><small>Owner</small><b>${esc(o.name)}</b></div><div><small>Date of birth</small><b>${fmtD(o.dob)}</b></div><div><small>Driving licence</small><b>${esc(o.dl)}</b></div>
+    <div><small>Mobile</small><b>${esc(o.mobile)}</b></div><div><small>Email</small><b>${esc(o.email)}</b></div><div><small>Address</small><b>${esc(o.addr)}</b></div>
+    <div><small>Previous insurer</small><b>${esc(S.prev.insurer)}</b></div><div><small>Previous policy</small><b>${fmtD(S.prev.from)} to ${fmtD(S.prev.to)}</b></div><div><small>Claim history</small><b>${esc(CLAIMS[S.prev.claims])}</b></div>
+  </div></div></details>
+  <details class="sum"><summary>Coverage</summary><div class="sb"><div class="kv">
+    <div><small>Product</small><b>1005 · Private car liability only</b></div><div><small>Policy period</small><b>${fmtD(pd.start)} to ${fmtD(pd.end)}</b></div><div><small>Business type</small><b>Rollover</b></div>
+    <div><small>Third-party liability</small><b>Bodily injury as per law · TPPD ${S.cov.tppd === '6000' ? '₹6,000' : '₹7,50,000'}</b></div><div><small>Owner-driver PA</small><b>₹15,00,000</b></div>
+    <div><small>Optional PA</small><b>${[S.cov.occ.on && `Occupants ${inr(S.cov.occ.si)} × ${S.cov.occ.n}`, S.cov.aod.on && `Owner-driver ${inr(S.cov.aod.si)}`, S.cov.named.on && `Named ${inr(S.cov.named.si)} × ${S.cov.named.n}`].filter(Boolean).join(' · ') || 'None'}</b></div>
+  </div></div></details>
+  <details class="sum" open><summary>Premium breakup${two ? ` · Quote ${sel}` : ''}</summary><div class="sb">${breakup}</div></details>
+  <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 10px">Documents</h3>
+  <div class="stack">${Object.entries(QDOCS).map(([k, l]) => `<div class="drop" style="padding:12px"><span style="flex:1;min-width:180px">${I.doc} <b>${l}</b> <span class="muted small">(${S.qdocs[k].length})</span></span><button class="btn sm ghost" data-act="upload" data-t="q:${k}">Upload</button></div>${docList(S.qdocs[k], 'q:' + k)}`).join('')}
+    ${S.docs.length ? `<p class="muted small" style="margin:0">${S.docs.length} proof document${S.docs.length > 1 ? 's' : ''} for changed values attached at step 3.</p>` : ''}</div>
+  <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 10px">Customer consent</h3>
+  ${ok ? `<div class="box ok"><b>${esc(o.name)} accepted ${inr(amt, 2)} by OTP</b> at ${hhmm(S.consent.at)}.</div>` : `<div class="box info">Send the quote to ${esc(o.name)} on ${esc(o.mobile)}. The customer reads the summary and accepts with an OTP. ${S.consent.status === 'done' ? '<b>The amount changed after the last consent, so send it again.</b>' : ''}</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="consent">Send quote to customer</button></div>`}
+  ${S.errs.consent ? `<div class="ferr" style="margin-top:8px">${esc(S.errs.consent)}</div>` : ''}
+  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next" ${offline() ? 'disabled' : ''}>Create proposal in Easy PA</button></div>`;
+}
+function createProposal(silent, t) {
+  if (S.basis === 'A' && refNeeded()) { revertTier2(); log(`Partner · ${PARTNER.name}`, 'Chose Quote A: proposal uses VAHAN values, no referral needed', t); }
+  S.proposal = 'PQ-1005-26-' + String(S.seq).padStart(8, '0'); S.createdAt = t || Date.now();
+  log('System · Easy PA', `Proposal ${S.proposal} created (status: Quotation). Quote held for 72 hours.`, t);
+  if (!silent) toast(`Proposal ${S.proposal} created in Easy PA.`);
+}
+
+/* ---- step 6 ---- */
+function consentBlock(amount) {
+  const ok = S.consent.status === 'done' && S.consent.amount === amount;
+  return ok ? `<div class="box ok" style="margin-top:12px"><b>${esc(S.owner.name)} accepted ${inr(amount, 2)} by OTP</b> at ${hhmm(S.consent.at)}.</div>`
+    : `<div class="row" style="margin-top:12px"><button class="btn primary" data-act="consent">Send ${inr(amount)} quote to customer</button><span class="muted small">The customer accepts the new amount by OTP.</span></div>`;
+}
+function tracker() {
+  const s = S.ref.status; const sent = s !== 'none' && s !== 'withdrawn'; const decided = ['approved', 'counter', 'declined'].includes(s);
+  const needCons = s === 'counter' || (s === 'declined' && S.ref.afterDecline === 'A');
+  const items = [['Proposal created', 'd'], ['Sent to underwriter', sent ? 'd' : 'c'], [s === 'info' ? 'More information needed' : 'Underwriter decision', decided ? 'd' : sent ? 'c' : ''], [needCons ? 'Customer accepts new premium' : 'Customer consent', decided ? (canPay() ? 'd' : 'c') : ''], ['Payment & issuance', S.policy ? 'd' : canPay() ? 'c' : '']];
+  return `<div class="track" aria-label="Referral progress">${items.map(([t, c]) => `<div class="${c}">${t}</div>`).join('')}</div>`;
+}
+function s6() {
+  const s = S.ref.status; const A = quoteA(), B = quoteB(); const snap = S.ref.snap.length ? S.ref.snap : diffs().filter(d => d.tier === 2);
+  let body = '';
+  if (!refCase()) {
+    body = `<div class="box ok"><b>No underwriting approval is needed.</b> All rating values match VAHAN. Continue to payment.</div>`;
+  } else if (s === 'none') {
+    const hits = ruleHits();
+    body = `<div class="box warn"><b>Underwriter approval is needed.</b> You kept values that change the premium or risk. The case goes to the branch underwriter with your proof and reason.</div>
+    <div class="stack" style="margin-top:16px">
+      <div class="kv"><div><small>Changed values</small><b>${snap.map(d => `${esc(d.label)}: ${esc(showVal(d.path, d.mine))} (${d.src} ${esc(showVal(d.path, d.vahan))})`).join('<br>')}</b></div>
+        <div><small>Reason</small><b>${esc(S.reason || '—')}</b></div><div><small>Proof attached</small><b>${S.docs.length} document${S.docs.length === 1 ? '' : 's'}</b></div>
+        <div><small>Rules triggered</small><b>${hits.map(h => `${h.id} ${h.name}${h.proposed ? ' <span class="prop">proposed</span>' : ''}`).join('<br>')}</b></div>
+        <div><small>Assigned to</small><b>${UW.name} · ${UW.role}</b></div><div><small>Target decision time</small><b>4 working hours (illustrative)</b></div></div>
+    </div>
+    <div class="actions" style="border:0;padding-top:4px"><button class="btn primary" data-act="refer" ${offline() ? 'disabled' : ''}>Send to underwriter</button><button class="btn ghost" data-act="withdraw">Issue now on VAHAN values · ${inr(A.total)}</button></div>`;
+  } else if (s === 'referred' || s === 'resubmitted') {
+    body = `<div class="box info"><b>With the underwriter since ${hhmm(S.ref.sentAt)}.</b> You get a notification here and the customer gets an SMS when the underwriter decides. The customer can leave; the quote is held (${holdLeft()}).</div>
+    <div class="actions" style="border:0;padding-top:4px"><button class="btn primary" data-act="openpa">Open the case in Easy PA (demo)</button><button class="btn ghost" data-act="withdraw">Withdraw and issue on VAHAN values · ${inr(A.total)}</button></div>`;
+  } else if (s === 'info') {
+    body = `<div class="box warn"><b>The underwriter needs more information.</b><br>Document requested: <b>${esc(S.ref.infoDoc)}</b><br>Message: “${esc(S.ref.infoMsg)}”</div>
+    <div class="drop" style="margin-top:14px"><span style="flex:1;min-width:200px"><b>${esc(S.ref.infoDoc)}</b><br><span class="muted small">Take a clear photo and upload it.</span></span><button class="btn ghost" data-act="upload" data-t="info">Upload</button><button class="link small" data-act="sample" data-t="info">Add specimen photo (demo)</button></div>
+    ${docList(S.ref.resubDocs, 'info')}
+    <div class="actions" style="border:0;padding-top:4px"><button class="btn primary" data-act="resubmit" ${S.ref.resubDocs.length && !offline() ? '' : 'disabled'}>Send back to underwriter</button><button class="btn ghost" data-act="withdraw">Withdraw and issue on VAHAN values · ${inr(A.total)}</button></div>`;
+  } else if (s === 'approved') {
+    body = `<div class="box ok"><b>Approved by the underwriter on your values.</b> Premium stays at ${inr(B.total, 2)}.<br><span class="muted">“${esc(last().comment)}” · ${esc(UW.name)}, ${hhmm(last().at)}</span></div>${consentBlock(B.total)}`;
+  } else if (s === 'counter') {
+    const old = S.ref.quotes ? S.ref.quotes.B : B.total;
+    body = `<div class="box warn"><b>Approved on VAHAN values.</b> The premium changes from ${inr(old)} to ${inr(B.total)} (+${inr(B.total - old)}). The customer must accept the new premium before payment.<br><span class="muted">“${esc(last().comment)}” · ${esc(UW.name)}, ${hhmm(last().at)}</span></div>
+    ${consentBlock(B.total)}<div class="row" style="margin-top:10px"><button class="link small" data-act="closeprop">Customer does not accept: close the proposal</button></div>`;
+  } else if (s === 'declined') {
+    body = `<div class="box bad"><b>Declined by the underwriter.</b> Reason: ${esc(last().decline)}.<br><span class="muted">“${esc(last().comment)}” · ${esc(UW.name)}, ${hhmm(last().at)}</span></div>
+    ${S.ref.afterDecline === 'A' ? `<div class="box info" style="margin-top:12px">The proposal now uses VAHAN values: ${inr(A.total, 2)}.</div>${consentBlock(B.total)}` : `<div class="actions" style="border:0;padding-top:4px"><button class="btn primary" data-act="declineA">Offer the VAHAN-value quote · ${inr(A.total)}</button><button class="btn danger" data-act="closeprop">Close the proposal</button></div>`}`;
+  } else if (s === 'withdrawn') {
+    body = `<div class="box info"><b>Referral withdrawn.</b> The proposal now uses VAHAN values. No underwriter decision is needed.</div>${consentBlock(B.total)}`;
+  }
+  if (S.closed) body = `<div class="box bad"><b>Proposal closed.</b> ${esc(S.proposal)} is withdrawn in Easy PA. No premium was collected.</div><div class="actions" style="border:0"><button class="btn primary" data-act="startnew">Start a new quote</button></div>`;
+  const ps = paStatus();
+  return `<h2>6. Underwriting approval</h2>
+  ${refCase() ? tracker() : ''}
+  ${body}
+  <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 10px">Loaded from Easy PA</h3>
+  <div class="kv"><div><small>Proposal</small><b>${esc(S.proposal)}</b></div><div><small>Proposal status</small><b>${ps[0]}</b></div><div><small>Policy status</small><b>${ps[1]}</b></div>
+    <div><small>Policy number</small><b>—</b></div><div><small>Due premium</small><b>${inr(B.total, 2)}</b></div><div><small>Quote hold</small><b>${holdLeft()}</b></div></div>
+  ${S.closed ? '' : `<div class="actions"><span class="grow"></span><button class="btn primary" data-act="next" ${canPay() ? '' : 'disabled'}>Continue to payment</button></div>`}`;
+}
+const last = () => S.ref.decisions[S.ref.decisions.length - 1] || {};
+
+/* ---- step 7 ---- */
+function s7() {
+  const p = curPrem(); const P = S.pay; const off = offline();
+  if (S.policy) {
+    const pol = S.policy; const snapNote = S.ref.decisions.length ? last() : null;
+    return `<h2>7. Payment &amp; issuance</h2>
+    <div class="box ok"><b>Policy issued.</b> ${esc(pol.no)} is effective from ${fmtD(pol.start)}. The policy schedule and certificate of insurance are sent to ${esc(S.owner.email)} and by SMS to ${esc(S.owner.mobile)}.</div>
+    <div class="kv" style="margin-top:16px"><div><small>Policy number</small><b>${esc(pol.no)}</b></div><div><small>Receipt number</small><b>${esc(pol.receipt)}</b></div><div><small>Premium paid</small><b>${inr(pol.premium, 2)} · ${esc(pol.mode)}</b></div>
+      <div><small>Period</small><b>${fmtD(pol.start)} 00:00 to ${fmtD(pol.end)} 23:59</b></div><div><small>Insured</small><b>${esc(S.owner.name)}</b></div><div><small>Vehicle</small><b>${esc(regStr())} · ${esc(S.veh.make)} ${esc(S.veh.model)} ${esc(S.veh.variant)} · ${esc(S.veh.cc)} cc</b></div></div>
+    ${snapNote ? `<div class="box info" style="margin-top:14px"><b>Underwriting remark on the policy:</b> ${S.ref.status === 'approved' ? `Vehicle details verified by underwriter against the RC on ${fmtD(isoD(new Date(snapNote.at)))}. VAHAN record differs; the customer is advised to get it corrected at the RTO.` : `Policy issued on VAHAN-recorded vehicle details after underwriter review on ${fmtD(isoD(new Date(snapNote.at)))}.`}</div>` : ''}
+    <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 6px">Audit trail</h3>${timeline()}
+    <div class="actions"><button class="btn ghost" data-act="share">Share policy with customer</button><span class="grow"></span><button class="btn primary" data-act="startnew">Start a new quote</button></div>`;
+  }
+  let fields = '';
+  if (P.mode === 'Cash') fields = `<div class="grid">${roFld('Amount received', inr(p.total, 2))}${fld('pay.cashDate', 'Received on', { type: 'date', req: 1, max: isoD(TODAY) })}${roFld('Collected by', `${PARTNER.name} · ${PARTNER.code}`)}</div>`;
+  if (P.mode === 'Cheque') fields = `<div class="grid">${fld('pay.chqNo', 'Cheque number', { req: 1, inputmode: 'numeric', ph: '6 digits' })}${fld('pay.chqDate', 'Cheque date', { type: 'date', req: 1 })}${fld('pay.chqBank', 'Bank name', { opts: ['', 'State Bank of India', 'HDFC Bank', 'ICICI Bank', 'Axis Bank', 'Bank of Maharashtra'], req: 1 })}${fld('pay.chqBranch', 'Bank branch', { req: 1 })}</div><p class="muted small">Cover starts once the cheque is realised. The policy is issued subject to realisation.</p>`;
+  if (P.mode === 'Credit Card') fields = `<div class="box info">Card details are never typed into this portal. A secure payment link goes to the customer’s mobile ${esc(S.owner.mobile.slice(-4).padStart(S.owner.mobile.length, '•'))}.</div><div class="row" style="margin-top:10px">${P.cardStatus === 'none' ? `<button class="btn ghost" data-act="cardlink" ${off ? 'disabled' : ''}>Send payment link</button>` : P.cardStatus === 'sent' ? `<span class="chip info">Link sent at ${hhmm(Date.now())}</span><button class="btn ghost" data-act="cardpaid">Simulate customer payment</button>` : `<span class="chip ok">Paid · ${esc(P.cardTxn)}</span>`}</div>`;
+  if (P.mode === 'Float') fields = `<div class="grid">${fld('pay.floatAcct', 'Float account', { opts: [['FL-POSP-000412', 'FL-POSP-000412 · Priya Nair']], req: 1 })}${roFld('Available balance', inr(50000, 2))}${roFld('Balance after this payment', inr(50000 - p.total, 2))}</div>`;
+  return `<h2>7. Payment &amp; issuance</h2>
+  <div class="box info">Pressing <b>Pay</b> records the premium in Easy PA, posts the receipt in BCP, and issues the policy. No risk starts before the premium is received (Section 64VB, Insurance Act 1938).</div>
+  <div style="margin:18px 0 6px">Amount: <span class="bigamt" style="font-size:26px">${inr(p.total, 2)}</span></div>
+  <div class="kv" style="margin-bottom:16px"><div><small>Proposal</small><b>${esc(S.proposal)}</b></div><div><small>Policy number</small><b>—</b></div><div><small>Receipt number</small><b>—</b></div></div>
+  <div class="grid">${fld('pay.mode', 'Mode of payment', { opts: [['', 'Select'], 'Cash', 'Cheque', 'Credit Card', 'Float'], rr: 1, req: 1 })}</div>
+  <div style="margin-top:14px">${fields}</div>
+  ${S.errs.pay ? `<div class="ferr" style="margin-top:8px">${esc(S.errs.pay)}</div>` : ''}
+  ${S.busy ? `<div class="checks">${S.busy.steps.map((t, i) => `<div>${S.busy.phase > i ? '<span class="tick">✓</span>' : S.busy.phase === i ? '<span class="spin"></span>' : '<span class="tick" style="opacity:.2">·</span>'}<span>${t}</span></div>`).join('')}</div>` : ''}
+  <div class="actions"><span class="grow"></span><button class="btn primary" data-act="pay" ${S.busy || off ? 'disabled' : ''}>Pay ${inr(p.total)}</button></div>`;
+}
+function timeline() {
+  return `<div class="timeline">${S.audit.slice().reverse().map(a => `<div><time>${hhmm(a.t)}</time><span>${esc(a.what)}<small>${esc(a.who)}</small></span></div>`).join('')}</div>`;
+}
+function doPay() {
+  const P = S.pay; let m = '';
+  if (!P.mode) m = 'Select the mode of payment.';
+  else if (P.mode === 'Cheque' && (!/^\d{6}$/.test(P.chqNo) || !P.chqBank || !P.chqBranch.trim())) m = 'Enter a 6-digit cheque number, the bank and the branch.';
+  else if (P.mode === 'Credit Card' && P.cardStatus !== 'paid') m = 'Wait for the customer to pay through the link.';
+  else if (P.mode === 'Cash' && !P.cashDate) m = 'Enter the date the cash was received.';
+  S.errs = m ? { pay: m } : {}; if (m) { render(); return; }
+  S.busy = { phase: 0, steps: ['Recording premium in Easy PA (easypa_sendPrepayment)', 'Posting receipt in BCP (easybcp_prepaid)', 'Issuing policy and generating documents'] }; render();
+  const tick = () => {
+    if (!S.busy) return;
+    S.busy.phase++; if (S.busy.phase < 3) { render(); setTimeout(tick, 700); return; }
+    const pd = polDates(); const amt = curPrem().total;
+    S.policy = { no: 'PL-1005-26-' + String(S.seq - 13).padStart(8, '0'), receipt: 'RCPT-26-' + String(4300 + S.seq).padStart(8, '0'), premium: amt, mode: P.mode + (P.mode === 'Cheque' ? ` ${P.chqNo}` : P.mode === 'Credit Card' ? ` ${P.cardTxn}` : P.mode === 'Float' ? ` ${P.floatAcct}` : ''), start: pd.start, end: pd.end, at: Date.now() };
+    S.busy = null;
+    log(`Partner · ${PARTNER.name}`, `Premium ${inr(amt, 2)} collected by ${P.mode}`); log('System · BCP', `Receipt ${S.policy.receipt} posted`); log('System · Easy PA', `Policy ${S.policy.no} issued (status: Effective)`);
+    notify(`Policy ${S.policy.no} issued for ${S.owner.name}`); S.seq++;
+    render(); scrollTopWork(); toast(`Policy ${S.policy.no} issued.`);
+  };
+  setTimeout(tick, 700);
+}
+
+/* ---------------- Easy PA back office ---------------- */
+const UWROWS = [
+  { task: 'UW-26-000311', prop: 'PQ-1001-26-00000187', prod: '1001 · Pvt Car Comprehensive', cust: 'Meera Iyer', rule: 'HighIDVReferral', ch: 'Agency', recv: '2 h ago', sla: 'Due in 2 h', st: 'Pending' },
+  { task: 'UW-26-000309', prop: 'PQ-1005-26-00000180', prod: '1005 · Pvt Car Liability only', cust: 'Karan Malhotra', rule: 'RTOReferralCheck', ch: 'Bancassurance', recv: 'Yesterday', sla: 'Overdue 3 h', st: 'Pending' }
+];
+function paApp() {
+  return `<div class="pa"><div class="pabar"><span class="logo">insureMO<span>Easy PA</span></span>
+    <nav aria-label="Easy PA menu"><button>Home</button><button>New Business</button><button aria-current="page" data-act="palist">Underwriting</button><button>Query</button><button>Billing &amp; Collection</button></nav>
+    <span class="who">${UW.name} · ${UW.role}</span></div>
+    <div class="pawrap">${S.paScreen === 'case' && S.proposal && S.ref.status !== 'none' ? paCase() : paList()}</div></div>`;
+}
+function paList() {
+  const mine = S.proposal && S.ref.status !== 'none' && S.ref.status !== 'withdrawn';
+  const stTxt = { referred: 'Pending', resubmitted: 'Resubmitted', info: 'Pending partner', approved: 'Decided · Approved', counter: 'Decided · Counter-offer', declined: 'Decided · Declined' }[S.ref.status] || '';
+  const ourRow = mine ? `<tr class="click mine" data-act="paopen"><td><b>UW-26-000312</b></td><td>${esc(S.proposal)}</td><td>1005 · Pvt Car Liability only</td><td>${esc(S.owner.name)}</td><td>${ruleHits(S.ref.snap).map(r => r.name).join(', ')}</td><td>Agency (POSP)</td><td>${hhmm(S.ref.sentAt)}</td><td>${['approved', 'counter', 'declined'].includes(S.ref.status) ? 'Closed' : 'Due in 4 h'}</td><td><b>${stTxt}</b></td></tr>` : '';
+  return `<div class="crumb">Underwriting › Worklist</div>
+  <div class="pahead"><h1>Underwriting worklist</h1><span class="chip">${(mine ? 1 : 0) + UWROWS.length} tasks</span></div>
+  ${mine ? '' : '<div class="box info" style="margin-bottom:12px">No referral from the partner portal yet. In the partner portal, send the Case 4 quote to the underwriter at step 6, or use <b>Jump to Case 4 referral</b> in the demo bar.</div>'}
+  <div class="psec"><div class="pb" style="padding-top:14px"><div class="scroll"><table class="ptbl"><thead><tr><th>Task</th><th>Proposal no</th><th>Product</th><th>Customer</th><th>Referral rule</th><th>Channel</th><th>Received</th><th>SLA</th><th>Status</th></tr></thead>
+  <tbody>${ourRow}${UWROWS.map(r => `<tr class="click" data-act="pasample"><td>${r.task}</td><td>${r.prop}</td><td>${r.prod}</td><td>${r.cust}</td><td>${r.rule}</td><td>${r.ch}</td><td>${r.recv}</td><td>${r.sla}</td><td>${r.st}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+}
+function paSec(key, title, body, hot) {
+  const closed = S.paClosed[key];
+  return `<section class="psec ${closed ? 'closed' : ''} ${hot ? 'hot' : ''}"><button data-act="pasec" data-k="${key}" aria-expanded="${!closed}"><h2>${title}</h2>${I.up}</button>${closed ? '' : `<div class="pb">${body}</div>`}</section>`;
+}
+function paF(label, val, flag) { return `<div class="paf"><label>${esc(label)}</label><div class="pain ${flag != null ? 'flag' : ''}">${esc(val)}</div>${flag != null ? `<small>VAHAN: ${esc(flag)}</small>` : ''}</div>`; }
+function paCase() {
+  const snap = S.ref.snap; const q = S.ref.quotes || { A: quoteA().total, B: quoteB().total }; const s = S.ref.status; const ps = paStatus(); const pd = polDates();
+  const open = s === 'referred' || s === 'resubmitted'; const v = S.veh;
+  const flagOf = p => { const d = snap.find(x => x.path === p); return d && norm(getP(S, p)) !== norm(d.vahan) ? showVal(p, d.vahan) : null; };
+  const hits = ruleHits(snap);
+  const evidence = [...S.docs, ...S.ref.resubDocs];
+  const ref = `<div class="cols2"><div class="stack">
+      <div><b>Rules triggered</b><div class="scroll"><table class="ptbl" style="margin-top:6px"><thead><tr><th>Rule ID</th><th>Rule</th><th>Type</th><th>Message</th></tr></thead><tbody>
+        ${hits.map(h => `<tr><td>${h.id}</td><td>${h.name}${h.proposed ? '<span class="prop">proposed</span>' : ''}</td><td>Referral</td><td>${esc(h.msg)}</td></tr>`).join('')}
+        <tr><td>BR-MTR-001</td><td>VehicleClassVAHANMatch</td><td>Validation</td><td>Passed · vehicle class matches VAHAN (${esc(v.vclass)})</td></tr></tbody></table></div></div>
+      <div><b>Partner values compared with external records</b><div class="scroll"><table class="ptbl" style="margin-top:6px"><thead><tr><th>Field</th><th>Partner value</th><th>VAHAN / IIB</th><th>Impact</th></tr></thead><tbody>
+        ${snap.map(d => `<tr class="mine"><td>${esc(d.label)}</td><td><b>${esc(showVal(d.path, d.mine))}</b></td><td>${esc(showVal(d.path, d.vahan))}</td><td>${esc(d.why)}</td></tr>`).join('')}
+        ${S.cmp.filter(d => d.tier === 1 && S.dec[d.path] === 'mine').map(d => `<tr><td>${esc(d.label)}</td><td>${esc(showVal(d.path, d.mine))}</td><td>${esc(showVal(d.path, d.vahan))}</td><td>Cosmetic · verified by partner</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="pgrid">${paF('Partner reason', S.reason)}${paF('Partner remarks', S.remarks || '—')}${paF('Partner declaration', S.declare ? 'Signed: original RC seen' : 'Not signed')}</div>
+    </div><div class="stack">
+      <div><b>Premium comparison</b><table class="ptbl" style="margin-top:6px"><tbody><tr><td>On partner values</td><td style="text-align:right"><b>${inr(q.B, 2)}</b></td></tr><tr><td>On VAHAN values</td><td style="text-align:right"><b>${inr(q.A, 2)}</b></td></tr><tr><td>Difference</td><td style="text-align:right">${inr(q.A - q.B, 2)}</td></tr></tbody></table></div>
+      <div><b>External checks</b><table class="ptbl" style="margin-top:6px"><tbody><tr><td>VAHAN</td><td>${esc(S.vahan.ref)} · fetched ${hhmm(S.audit.find(a => /VAHAN/.test(a.who))?.t || Date.now())}</td></tr><tr><td>IIB claims (3 years)</td><td>${S.iib.claims} · Total loss: No</td></tr><tr><td>CKYC</td><td>Verified</td></tr></tbody></table></div>
+      <div><b>Evidence (${evidence.length})</b><div class="evid" style="margin-top:6px">${evidence.map(d => `<button data-act="viewdoc" data-id="${d.id}">${/^data:image/.test(d.url || '') ? `<img src="${d.url}" alt="">` : '<span class="pain">PDF</span>'}<small>${esc(d.type)}${S.ref.resubDocs.includes(d) ? ' · resubmitted' : ''}</small></button>`).join('') || '<span class="muted">None</span>'}</div></div>
+    </div></div>`;
+  const authOk = q.B <= UW.limit;
+  const opts = [['approve', 'Approve on partner values', `Policy uses the partner’s values. Premium ${inr(q.B, 2)}.`], ['counter', 'Approve on VAHAN values (counter-offer)', `Policy uses VAHAN values. Premium ${inr(q.A, 2)}; the customer must accept it.`], ['info', 'Request more information', 'The case goes back to the partner for another document.'], ['decline', 'Decline', 'The partner can still offer the VAHAN-value quote or close the proposal.']];
+  const u = S.uw;
+  const decide = open ? `<div class="box ${authOk ? 'info' : 'warn'}" style="margin-bottom:12px">Your authority: TP-only referrals up to ${inr(UW.limit)} premium. This case: ${inr(q.B)} · ${authOk ? 'within your authority' : 'refer to the zonal underwriter'}. (Illustrative.)</div>
+    <div class="decide" role="radiogroup" aria-label="Underwriting decision">${opts.map(([k, t, d]) => `<label class="opt ${u.choice === k ? 'sel' : ''}"><input type="radio" name="uwc" value="${k}" data-bind="uw.choice" data-rr="1" ${u.choice === k ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>
+    ${u.choice === 'info' ? `<div class="pgrid" style="margin-top:12px">${fld('uw.infoDoc', 'Document needed', { opts: ['Photo of engine number plate', 'RC copy (back)', 'RTO endorsement letter', 'Vehicle invoice', 'Photo of chassis plate'] })}${fld('uw.infoMsg', 'Message to partner', { area: 1, wide: 1 })}</div>` : ''}
+    ${u.choice === 'decline' ? `<div class="pgrid" style="margin-top:12px">${fld('uw.decline', 'Decline reason', { opts: ['Evidence does not support the partner values', 'Suspected misrepresentation', 'Vehicle outside underwriting guidelines'] })}</div>` : ''}
+    <div class="pgrid" style="margin-top:12px">${fld('uw.comment', 'Underwriter comments', { area: 1, wide: 1, req: 1 })}</div>
+    ${S.errs.uw ? `<div class="ferr" style="margin-top:6px">${esc(S.errs.uw)}</div>` : ''}
+    <div class="row" style="margin-top:14px"><button class="pbtn" data-act="uwsubmit">Submit decision</button><button class="pbtn sec" data-act="palist">Back to worklist</button></div>`
+    : `<div class="box ${s === 'approved' ? 'ok' : s === 'declined' ? 'bad' : 'warn'}"><b>${({ approved: 'Approved on partner values', counter: 'Approved on VAHAN values (counter-offer)', info: 'More information requested from the partner', declined: 'Declined' })[s] || 'Decision recorded'}</b> · ${esc(UW.name)}, ${last().at ? fmtT(last().at) : ''}<br>“${esc(last().comment || '')}”${s === 'info' ? '<br>Waiting for the partner to upload the document.' : ''}</div>
+      <div class="row" style="margin-top:12px"><button class="pbtn" data-act="setview" data-v="agent">Go to partner portal</button><button class="pbtn sec" data-act="palist">Back to worklist</button></div>`;
+  const vehSec = `<div class="pgrid">${paF('Registration No', regStr())}${paF('Make', v.make, flagOf('veh.make'))}${paF('Model', v.model, flagOf('veh.model'))}${paF('Variant', v.variant, flagOf('veh.variant'))}${paF('Fuel Type', v.fuel, flagOf('veh.fuel'))}${paF('Cubic Capacity (CC)', v.cc, flagOf('veh.cc'))}${paF('Seating Capacity', v.seats, flagOf('veh.seats'))}${paF('Vehicle Color', v.colour)}${paF('Registration Authority (RTO)', v.rto, flagOf('veh.rto'))}${paF('Date of First Registration', fmtD(v.firstReg), flagOf('veh.firstReg'))}${paF('Chassis No', v.chassis)}${paF('Engine No', v.engine)}</div>`;
+  const cnt = t => allDocs().filter(d => d.type === t || (t === 'RC' && /^RC/.test(d.type))).length;
+  const docs = `<div class="tree"><b>📁 (${allDocs().length}) PolicyAdmin_${esc(S.proposal)}</b>
+    <div>(${cnt('RC')}) RC Copy Upload</div><div>(${S.qdocs.prevpol.length}) Previous Policy Copy Upload</div><div>(${S.qdocs.pis.length}) Pre-inspection Photos Upload</div><div>(${S.qdocs.pform.length}) Proposal Form Signed Copy</div><div>(${allDocs().filter(d => !/^RC/.test(d.type) && !Object.values(QDOCS).includes(d.type)).length}) Proof for Changed Values</div></div>`;
+  return `<div class="crumb"><button data-act="palist">Underwriting</button> › Task UW-26-000312</div>
+  <div class="pahead"><h1>Proposal ${esc(S.proposal)}</h1><span class="chip ${open ? 'warn' : s === 'approved' ? 'ok' : s === 'declined' ? 'bad' : 'info'}">${ps[0]}</span><span class="muted small">Simulated Easy PA screen · round ${S.ref.round + (open ? 1 : 0)}</span></div>
+  ${paSec('ref', 'Underwriting Referral', ref, true)}
+  ${paSec('dec', 'Underwriting Decision', decide, open)}
+  ${paSec('pol', 'Policy Information', `<div class="pgrid">${paF('Product', 'PCAR - Motor Private Car')}${paF('Business Product Code', '1005 - Motor Private Car – Liability (TP) Only')}${paF('Business Category', 'Direct Business & Coinsurance Outwards')}${paF('Channel Type', 'Agency – POSP (Partner portal)')}${paF('Proposal No', S.proposal)}${paF('Policy No', S.policy ? S.policy.no : '')}${paF('Proposal Status', ps[0])}${paF('Policy Status', ps[1])}${paF('Business From', 'Rollover')}${paF('Proposal Date', fmtT(S.createdAt))}${paF('Effective Date', fmtD(pd.start) + ' 00:00:00')}${paF('Expiry Date', fmtD(pd.end) + ' 23:59:59')}${paF('Organization', 'West Zone')}${paF('Premium Currency', 'INR')}</div>`)}
+  ${paSec('ch', 'Sales Channel Information', `<div class="pgrid">${paF('Sales Channel Code/Name', `${PARTNER.code} - ${PARTNER.name}`)}${paF('Parent Sales Channel', 'Pune Branch – Agency')}${paF('Channel Type', 'POSP')}</div>`)}
+  ${paSec('cust', 'Customer Information', `<div class="scroll"><table class="ptbl"><thead><tr><th>Customer Number</th><th>Customer Type</th><th>Customer Name</th><th>Mobile</th></tr></thead><tbody><tr><td>PI-26-00000418</td><td>IndiCustomer</td><td>${esc(S.owner.name)}</td><td>${esc(S.owner.mobile)}</td></tr></tbody></table></div>`)}
+  ${paSec('veh', 'Vehicle Details', vehSec)}
+  ${paSec('docs', 'Documents', docs)}
+  ${paSec('hist', 'History', timeline())}`;
+}
+function uwSubmit() {
+  const u = S.uw;
+  if (!u.choice) { S.errs = { uw: 'Choose a decision.' }; render(); return; }
+  if (!u.comment.trim()) { S.errs = { uw: 'Add a comment. It is shown to the partner and kept in the audit trail.' }; render(); return; }
+  if (u.choice === 'info' && !u.infoMsg.trim()) { S.errs = { uw: 'Write the message to the partner.' }; render(); return; }
+  S.errs = {};
+  const d = { choice: u.choice, comment: u.comment.trim(), at: Date.now(), decline: u.decline };
+  S.ref.decisions.push(d); S.ref.round++;
+  const who = `Underwriter · ${UW.name}`;
+  if (u.choice === 'approve') { S.ref.status = 'approved'; log(who, `Approved on partner values. Premium ${inr(quoteB().total, 2)}. “${d.comment}”`); notify(`${S.proposal}: approved on your values`); }
+  if (u.choice === 'counter') { revertTier2(S.ref.snap); S.ref.status = 'counter'; log(who, `Approved on VAHAN values. Revised premium ${inr(quoteB().total, 2)}. “${d.comment}”`); notify(`${S.proposal}: approved on VAHAN values, new premium ${inr(quoteB().total)}`); }
+  if (u.choice === 'info') { S.ref.status = 'info'; S.ref.infoDoc = u.infoDoc; S.ref.infoMsg = u.infoMsg.trim(); S.ref.resubDocs = S.ref.resubDocs || []; log(who, `Requested more information: ${u.infoDoc}. “${d.comment}”`); notify(`${S.proposal}: underwriter needs ${u.infoDoc.toLowerCase()}`); }
+  if (u.choice === 'decline') { S.ref.status = 'declined'; log(who, `Declined: ${u.decline}. “${d.comment}”`); notify(`${S.proposal}: declined by underwriter`); }
+  log('System · SMS', `Customer ${S.owner.name} informed of the underwriter decision`);
+  S.uw = fresh().uw; render(); window.scrollTo({ top: 0 }); toast('Decision sent to the partner portal.', 'Go to partner portal', () => { S.view = 'agent'; S.screen = 'quote'; S.step = 6; render(); });
+}
+const UW_SUGGEST = {
+  approve: 'RC copy confirms 1497 cc (Creta 1.5 SX). VAHAN still shows the old 1.6 variant. Accepting RC values; customer advised to get VAHAN corrected at the RTO.',
+  counter: 'RC image is not clear enough to confirm the engine change. Approving on VAHAN values (1591 cc slab). Customer can request a correction endorsement with an RTO-attested RC.',
+  info: 'Please upload a clear photo of the engine number plate showing the cubic capacity.',
+  decline: 'The documents do not match the vehicle record. The partner may offer the VAHAN-value quote.'
+};
+
+/* ---------------- presenter notes ---------------- */
+function drawer() {
+  if (!S.notes) return '';
+  return `<aside class="drawer" aria-label="Presenter notes">
+    <div class="row" style="justify-content:space-between"><h3>Presenter notes · Case 4</h3><button class="btn sm quiet" data-act="notes">Close</button></div>
+    <p class="muted small">Conflicting vehicle information during a motor purchase. About 12 minutes for all four underwriter outcomes; 6 minutes for one.</p>
+    <p><b>Specimen numbers on the mock VAHAN</b><br><code>MH 12 RK 4521</code> Hyundai Creta, the conflict story<br><code>MH 14 LM 9421</code> Maruti Swift, the clean path (no referral)</p>
+    <ol>
+      <li><b>Search.</b> Enter MH 12 RK 4521 and press Search vehicle.<small>Show the 4-box number with BH series rules, and the VAHAN and IIB checks.</small></li>
+      <li><b>Create the conflict.</b> In Vehicle, change Variant to <b>1.5 SX Petrol</b> (cubic capacity becomes 1497) and Colour to <b>White</b>.<small>Point out the amber highlight, the VAHAN value and the tier tag. Chassis, engine and vehicle class are locked: that is the hard-stop tier.</small></li>
+      <li><b>Resolve.</b> On Compare, keep both values. Pick a reason, add the specimen RC, tick the declaration.<small>Message: cosmetic changes pass with a tick; rating changes need proof and go to an underwriter.</small></li>
+      <li><b>Two quotes.</b> On Quotation, show Quote B (your values) and Quote A (VAHAN, issue now). Choose B, send to the customer, OTP <code>4821</code>.<small>The customer is never stuck: Quote A is always available.</small></li>
+      <li><b>Refer.</b> Create the proposal, then Send to underwriter. Switch to Easy PA back office.<small>Proposal status is UnderWriting; the task sits in the worklist with the rule, evidence and premium difference.</small></li>
+      <li><b>Decide.</b> Pick an outcome, use the suggested comment, Submit.<small>Approve · Counter-offer (premium rises, customer re-accepts by OTP) · More info (partner uploads engine plate photo, case returns) · Decline (offer Quote A or close).</small></li>
+      <li><b>Finish.</b> Back in the partner portal: notification, follow the outcome, pay (Cash, Cheque, Card link or Float), policy issued with the underwriting remark and audit trail.</li>
+      <li><b>PWA.</b> Switch to Phone, press Simulate offline: the quote stays on the device and Easy PA actions pause. Install from the header when hosted over HTTPS.</li>
+    </ol>
+    <p class="muted small"><b>Assumptions to state:</b> premiums and rates are illustrative; BR-MTR-029 is a proposed new rule (today BR-MTR-001 is a hard stop for vehicle class only); target times and underwriter authority are examples; Easy PA, BCP, VAHAN and IIB are simulated in this prototype.</p>
+    <div class="row"><button class="btn sm ghost" data-act="preset">Jump to Case 4 referral</button><button class="btn sm quiet" data-act="reset">Reset demo</button></div>
+  </aside>`;
+}
+
+/* ---------------- modals ---------------- */
+function modalHtml() {
+  const m = S.modal; if (!m) return '';
+  let inner = '';
+  if (m.type === 'consent') {
+    const amt = curPrem().total; const v = S.veh;
+    inner = `<h3>Customer consent by OTP</h3><p class="muted" style="margin:0">This message goes to ${esc(S.owner.name)} on ${esc(S.owner.mobile)}.</p>
+      <div class="phone"><div class="sms"><small>NXSURE · now</small>Dear ${esc(S.owner.name.split(' ')[0])}, your motor policy quote for ${esc(regStr())} (${esc(v.make)} ${esc(v.model)}, ${esc(v.cc)} cc) is ${inr(amt)} incl. GST for 1 year third-party cover with owner-driver PA.${refNeeded() && S.ref.status === 'none' ? ' This quote is subject to underwriter approval of your RC details.' : ''} OTP to accept: <b>4821</b>. Valid 10 min.</div></div>
+      <div class="otp"><label class="muted small" for="otp" style="align-self:center">Customer OTP</label><input class="inp" id="otp" inputmode="numeric" maxlength="4" autocomplete="one-time-code" value="${esc(m.otp || '')}"></div>
+      ${m.err ? `<p class="ferr" style="text-align:center">${esc(m.err)}</p>` : ''}
+      <div class="row" style="justify-content:flex-end"><button class="btn quiet" data-act="mclose">Cancel</button><button class="btn primary" data-act="otpok">Verify OTP</button></div>`;
+  }
+  if (m.type === 'brandnew') inner = `<h3>Brand-new car</h3><p>For a car without a registration number, details come from the dealer invoice instead of VAHAN, and the policy starts on delivery. This journey is not part of the Case 4 demo.</p><div class="row" style="justify-content:flex-end"><button class="btn primary" data-act="mclose">OK</button></div>`;
+  if (m.type === 'doc') { const d = allDocs().find(x => x.id === m.id); inner = `<h3>${esc(d ? d.type : 'Document')}</h3><p class="muted small" style="margin-top:0">${esc(d ? d.name : '')}</p><div class="viewer">${d && d.url ? `<img src="${d.url}" alt="${esc(d.type)}">` : 'Preview not available.'}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" data-act="mclose">Close</button></div>`; }
+  if (m.type === 'share') inner = `<h3>Share policy</h3><div class="phone"><div class="sms"><small>NXSURE · now</small>Dear ${esc(S.owner.name.split(' ')[0])}, policy ${esc(S.policy.no)} for ${esc(regStr())} is active from ${fmtD(S.policy.start)}. Download your policy and certificate of insurance from the link sent to ${esc(S.owner.email)}.</div></div><p class="muted small">Simulated: no message is sent from this demo.</p><div class="row" style="justify-content:flex-end"><button class="btn primary" data-act="mclose">Done</button></div>`;
+  return `<div class="scrim" data-act="scrim"><div class="modal" role="dialog" aria-modal="true">${inner}</div></div>`;
+}
+
+/* ---------------- render ---------------- */
+const app = document.getElementById('app');
+function render() {
+  app.innerHTML = demoBar() + (S.view === 'agent' ? partnerApp() : paApp()) + drawer() + modalHtml();
+  if (S.modal && S.modal.type === 'consent') document.getElementById('otp')?.focus();
+  save();
+}
+function scrollTopWork() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+let toastTimer;
+function toast(msg, actLabel, fn) {
+  const t = document.getElementById('toast'); t.innerHTML = esc(msg) + (actLabel ? ` <button class="link" style="color:inherit;margin-left:8px" id="toastact">${esc(actLabel)}</button>` : ''); t.hidden = false;
+  if (fn) document.getElementById('toastact').onclick = () => { t.hidden = true; fn(); };
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, actLabel ? 6000 : 3200);
+}
+function live(path) {
+  if (TRACK[path]) { const id = path.replace(/\./g, '-'); const f = document.getElementById('f-' + id); if (f) { f.classList.toggle('chg', !!diffOf(path)); const dn = document.getElementById('d-' + id); if (dn) dn.innerHTML = diffNote(path); } }
+  const patch = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  if (S.vahan) { patch('rail', railInner()); patch('totcard', totInner()); patch('tpbox', tpInner()); }
+  save();
+}
+function bindVal(t) {
+  const path = t.dataset.bind; let v = t.type === 'checkbox' ? t.checked : t.value;
+  if (t.dataset.type === 'num' && t.type !== 'checkbox') v = v === '' ? '' : Number(v);
+  if (S.errs[path]) delete S.errs[path];
+  setP(S, path, v);
+  if (path === 'veh.make') { const m = Object.keys(MAKES[v])[0]; S.veh.model = m; applyVariant(MAKES[v][m][0]); }
+  if (path === 'veh.model') applyVariant(MAKES[S.veh.make][v][0]);
+  if (path === 'veh.variant') { const r = ((MAKES[S.veh.make] || {})[S.veh.model] || []).find(x => x[0] === v); if (r) applyVariant(r); }
+  if (path === 'reg.bh') { S.reg.b2 = v ? 'BH' : ''; S.reg.b1 = ''; S.reg.b3 = ''; S.reg.b4 = ''; S.regErr = ''; }
+  if (path === 'uw.choice' && (!S.uw.comment || Object.values(UW_SUGGEST).includes(S.uw.comment))) { S.uw.comment = UW_SUGGEST[v]; if (v === 'info' && !S.uw.infoMsg) S.uw.infoMsg = UW_SUGGEST.info; }
+  if (path === 'pay.mode') { S.errs = {}; }
+}
+function applyVariant(r) { S.veh.variant = r[0]; S.veh.cc = r[1]; S.veh.fuel = r[2]; S.veh.seats = r[3]; }
+
+/* ---------------- actions ---------------- */
+function goStep(n) { S.step = n; S.maxStep = Math.max(S.maxStep, n); S.errs = {}; S.screen = 'quote'; render(); scrollTopWork(); }
+const ACT = {
+  setview: t => { S.view = t.dataset.v; S.bell = false; if (S.view === 'pa' && S.proposal && S.ref.status !== 'none') S.paScreen = 'case'; if (S.view === 'agent' && S.notif.some(n => n.unread) && S.proposal) { S.screen = 'quote'; S.step = Math.max(S.step, 6); } render(); window.scrollTo({ top: 0 }); },
+  setdevice: t => { S.device = t.dataset.v; render(); },
+  simoff: () => { S.simOffline = !S.simOffline; render(); toast(S.simOffline ? 'Offline: the quote is kept on this device.' : 'Back online.'); },
+  notes: () => { S.notes = !S.notes; render(); },
+  reset: () => { try { localStorage.removeItem(KEY); } catch (e) {} const d = S.device; S = fresh(); S.device = d; render(); toast('Demo reset.'); },
+  preset: () => presetCase4(),
+  home: () => { S.screen = 'home'; S.view = 'agent'; S.bell = false; render(); },
+  newquote: () => { if (!S.vahan || S.policy || S.closed) resetQuote(); S.screen = 'quote'; render(); },
+  startnew: () => { resetQuote(); S.screen = 'quote'; render(); scrollTopWork(); },
+  pending: () => { if (S.proposal && S.ref.status !== 'none') goStep(6); else { S.screen = 'home'; render(); } },
+  gostep: t => { const n = +t.dataset.n; if (S.proposal && n < 6) { toast('The proposal is created, so the details are locked. Start a new quote to change them.'); return; } S.view = 'agent'; goStep(n); },
+  gostep1: () => goStep(1),
+  search: () => doSearch(),
+  brandnew: () => { S.modal = { type: 'brandnew' }; render(); },
+  acc: t => { S.open[t.dataset.k] = !S.open[t.dataset.k]; render(); },
+  undo: t => { const p = t.dataset.p; setP(S, p, vahanVal(p)); if (p === 'veh.variant') { const r = ((MAKES[S.veh.make] || {})[S.veh.model] || []).find(x => x[0] === S.veh.variant); if (r) applyVariant(r); } render(); },
+  back: () => { let n = S.step - 1; if (n === 3 && S.skip3) n = 2; goStep(Math.max(1, n)); },
+  next: () => {
+    if (S.step === 2) { if (!validate2()) { render(); return; } const d = diffs(); if (d.length) { S.cmp = d; S.cmp.forEach(x => { if (S.dec[x.path] && !['mine', 'vahan'].includes(S.dec[x.path])) delete S.dec[x.path]; }); S.skip3 = false; goStep(3); } else { S.cmp = []; S.skip3 = true; goStep(4); toast('All values match VAHAN. No comparison is needed.'); } return; }
+    if (S.step === 3) { if (!validate3()) { render(); return; } S.cmp.filter(d => S.dec[d.path] === 'vahan').forEach(d => setP(S, d.path, d.vahan)); const kept = S.cmp.filter(d => S.dec[d.path] === 'mine'); if (kept.length) log(`Partner · ${PARTNER.name}`, `Kept ${kept.map(d => `${d.label} ${showVal(d.path, d.mine)} (VAHAN ${showVal(d.path, d.vahan)})`).join('; ')}. Reason: ${S.reason || 'cosmetic, verified against RC'}`); S.view4 = 'B'; S.basis = refNeeded() ? S.basis : 'B'; goStep(4); return; }
+    if (S.step === 4) { if (!validate4()) { render(); return; } goStep(5); return; }
+    if (S.step === 5) {
+      const amt = refNeeded() && S.basis === 'A' ? quoteA().total : quoteB().total;
+      if (!(S.consent.status === 'done' && S.consent.amount === amt)) { S.errs = { consent: 'Get the customer’s OTP consent before creating the proposal.' }; render(); return; }
+      createProposal(); goStep(6); return;
+    }
+    if (S.step === 6) { if (canPay()) goStep(7); return; }
+  },
+  dec: t => { S.dec[t.dataset.p] = t.dataset.v; delete S.errs['dec.' + t.dataset.p]; render(); },
+  upload: t => { S.uploadTarget = t.dataset.t; document.getElementById('filepick').click(); },
+  sample: t => {
+    const tg = t.dataset.t;
+    if (tg === 'cmp') { S.docs.push(mkDoc(S.cmpDocType.startsWith('Photo of engine') ? S.cmpDocType : 'RC copy (front)', S.cmpDocType.startsWith('Photo of engine') ? sampleEngine() : sampleRC(), `RC_${regStr().replace(/ /g, '')}_front.svg`, true)); delete S.errs.docs; }
+    if (tg === 'info') S.ref.resubDocs.push(mkDoc(S.ref.infoDoc, /engine/i.test(S.ref.infoDoc) ? sampleEngine() : sampleRC(), /engine/i.test(S.ref.infoDoc) ? `Engine_plate_${regStr().replace(/ /g, '')}.svg` : `RC_${regStr().replace(/ /g, '')}.svg`, true));
+    render();
+  },
+  rmdoc: t => { const tg = t.dataset.t, id = t.dataset.id; const rm = a => a.filter(d => d.id !== id); if (tg === 'cmp') S.docs = rm(S.docs); else if (tg === 'info') S.ref.resubDocs = rm(S.ref.resubDocs); else { const k = tg.split(':')[1]; S.qdocs[k] = rm(S.qdocs[k]); } render(); },
+  viewdoc: t => { S.modal = { type: 'doc', id: t.dataset.id }; render(); },
+  view4: t => { S.view4 = t.dataset.v; render(); },
+  pickq: t => { S.basis = t.dataset.v; delete S.errs.consent; render(); },
+  consent: () => { S.modal = { type: 'consent', otp: '' }; render(); },
+  otpok: () => {
+    const v = (document.getElementById('otp') || {}).value || '';
+    if (v !== '4821') { S.modal = { type: 'consent', otp: v, err: 'The OTP does not match. Ask the customer to read it again.' }; render(); return; }
+    let amt = curPrem().total; if (S.step === 5 && refNeeded() && S.basis === 'A') amt = quoteA().total;
+    S.consent = { status: 'done', amount: amt, at: Date.now() }; S.modal = null; delete S.errs.consent;
+    log(`Customer · ${S.owner.name}`, `Accepted quote of ${inr(amt, 2)} by OTP`); render(); toast('Customer consent recorded.');
+  },
+  refer: () => {
+    S.ref.snap = diffs().filter(d => d.tier === 2); S.ref.quotes = { A: quoteA().total, B: quoteB().total }; S.ref.status = 'referred'; S.ref.sentAt = Date.now();
+    log(`Partner · ${PARTNER.name}`, `Sent ${S.proposal} to underwriter with ${S.docs.length} proof document(s)`);
+    log('System · Easy PA', `Referral task UW-26-000312 created: ${ruleHits(S.ref.snap).map(r => r.id).join(', ')}. Proposal status: UnderWriting. Assigned to ${UW.name}`);
+    log('System · SMS', `Customer ${S.owner.name} told the quote is under review`);
+    render(); toast('Sent to the underwriter. Proposal status is now UnderWriting.', 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); });
+  },
+  openpa: () => { S.view = 'pa'; S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
+  withdraw: () => {
+    const was = S.ref.status; const list = S.ref.snap.length ? S.ref.snap : diffs().filter(d => d.tier === 2);
+    if (!S.ref.snap.length) S.ref.snap = list; if (!S.ref.quotes) S.ref.quotes = { A: quoteA().total, B: quoteB().total };
+    revertTier2(list); S.ref.status = 'withdrawn';
+    log(`Partner · ${PARTNER.name}`, was === 'none' ? 'Chose to issue on VAHAN values; no referral sent' : 'Withdrew the referral; proposal now uses VAHAN values');
+    render(); toast(`Proposal now uses VAHAN values: ${inr(quoteB().total)}.`);
+  },
+  resubmit: () => { S.ref.status = 'resubmitted'; log(`Partner · ${PARTNER.name}`, `Uploaded ${S.ref.infoDoc} and sent the case back to the underwriter`); render(); toast('Sent back to the underwriter.', 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); }); },
+  declineA: () => { revertTier2(S.ref.snap); S.ref.afterDecline = 'A'; log(`Partner · ${PARTNER.name}`, `Offered the VAHAN-value quote ${inr(quoteB().total, 2)} after decline`); render(); },
+  closeprop: () => { S.closed = true; log(`Partner · ${PARTNER.name}`, `Closed proposal ${S.proposal}: customer did not proceed`); log('System · Easy PA', `Proposal ${S.proposal} withdrawn`); render(); },
+  pay: () => doPay(),
+  cardlink: () => { S.pay.cardStatus = 'sent'; log('System · Payment gateway', `Payment link sent to ${S.owner.mobile}`); render(); },
+  cardpaid: () => { S.pay.cardStatus = 'paid'; S.pay.cardTxn = 'TXN' + Date.now().toString().slice(-9); delete S.errs.pay; render(); },
+  share: () => { S.modal = { type: 'share' }; render(); },
+  bell: () => { S.bell = !S.bell; if (!S.bell) S.notif.forEach(n => n.unread = false); render(); },
+  opennotif: () => { S.notif.forEach(n => n.unread = false); S.bell = false; if (S.proposal) goStep(S.policy ? 7 : 6); else render(); },
+  install: async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; render(); },
+  palist: () => { S.paScreen = 'list'; render(); },
+  paopen: () => { S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
+  pasample: () => toast('Sample row. Open the partner portal case (highlighted) for the Case 4 demo.'),
+  pasec: t => { S.paClosed[t.dataset.k] = !S.paClosed[t.dataset.k]; render(); },
+  uwsubmit: () => uwSubmit(),
+  mclose: () => { S.modal = null; render(); },
+  scrim: (t, e) => { if (e.target === t) { S.modal = null; render(); } }
+};
+
+function presetCase4() {
+  const d = S.device; S = fresh(); S.device = d; const t0 = Date.now() - 9 * 60000;
+  S.reg = { bh: false, b1: 'MH', b2: '12', b3: 'RK', b4: '4521' }; loadVahan('MH12RK4521'); S.screen = 'quote';
+  log('System · VAHAN', `Vehicle record ${S.vahan.ref} fetched for MH 12 RK 4521`, t0); log('System · IIB', 'Claim history checked: 0 claims, total loss: No', t0 + 2000);
+  applyVariant(MAKES.Hyundai.Creta[1]); S.veh.colour = 'White';
+  S.cmp = diffs(); S.cmp.forEach(x => S.dec[x.path] = 'mine'); S.ver['veh-colour'] = true;
+  S.reason = REASONS[0]; S.remarks = 'Customer owns a 2023 Creta 1.5 SX (1497 cc). The RC shows 1497 cc. VAHAN still shows the older 1.6 variant.'; S.declare = true;
+  S.docs = [mkDoc('RC copy (front)', sampleRC(), 'RC_MH12RK4521_front.svg', true)];
+  log(`Partner · ${PARTNER.name}`, 'Kept Variant 1.5 SX Petrol (VAHAN 1.6 SX Petrol); Cubic capacity 1497 cc (VAHAN 1591 cc); Vehicle colour White (VAHAN Pearl White). Reason: ' + S.reason, t0 + 4 * 60000);
+  S.basis = 'B'; const amt = quoteB().total; S.consent = { status: 'done', amount: amt, at: t0 + 6 * 60000 };
+  log(`Customer · ${S.owner.name}`, `Accepted quote of ${inr(amt, 2)} by OTP`, t0 + 6 * 60000);
+  createProposal(true, t0 + 7 * 60000);
+  S.ref.snap = diffs().filter(x => x.tier === 2); S.ref.quotes = { A: quoteA().total, B: quoteB().total }; S.ref.status = 'referred'; S.ref.sentAt = t0 + 8 * 60000;
+  log(`Partner · ${PARTNER.name}`, `Sent ${S.proposal} to underwriter with 1 proof document(s)`, t0 + 8 * 60000);
+  log('System · Easy PA', `Referral task UW-26-000312 created: BR-MTR-029. Proposal status: UnderWriting. Assigned to ${UW.name}`, t0 + 8 * 60000);
+  S.step = 6; S.maxStep = 6; S.view = 'pa'; S.paScreen = 'case';
+  render(); window.scrollTo({ top: 0 }); toast('Case 4 loaded: proposal referred to the underwriter.');
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) { if (S.bell && !e.target.closest('.bellwrap')) { S.bell = false; render(); } return; }
+  if (t.tagName === 'INPUT') return;
+  if (S.bell && !t.closest('.bellwrap')) S.bell = false;
+  const f = ACT[t.dataset.act]; if (f) { if (t.tagName !== 'LABEL') e.preventDefault(); f(t, e); }
+});
+document.addEventListener('input', e => {
+  const t = e.target; if (t.dataset.reg) { regInput(t); return; }
+  if (t.dataset.bind && !t.dataset.rr && t.tagName !== 'SELECT') { bindVal(t); live(t.dataset.bind); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'filepick') return;
+  if (t.dataset.bind) { if (t.type === 'radio' && !t.checked) return; bindVal(t); if (t.dataset.rr || t.tagName === 'SELECT') render(); else live(t.dataset.bind); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && (S.modal || S.notes || S.bell)) { if (S.modal) S.modal = null; else S.notes = false; S.bell = false; render(); }
+  if (e.key === 'Enter' && e.target.dataset && e.target.dataset.reg && !S.lookup) doSearch();
+  if (e.key === 'Enter' && e.target.id === 'otp') ACT.otpok();
+  if (e.key === 'Backspace' && e.target.dataset && e.target.dataset.reg && !e.target.value) { const p = document.getElementById('reg' + (+e.target.dataset.reg - 1)); if (p && !p.readOnly) { e.preventDefault(); focusEnd(p.id); } }
+});
+document.getElementById('filepick').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+  const tg = S.uploadTarget; const type = tg === 'cmp' ? S.cmpDocType : tg === 'info' ? S.ref.infoDoc : QDOCS[(tg || '').split(':')[1]];
+  const add = url => { const d = mkDoc(type, url, f.name, false); if (tg === 'cmp') { S.docs.push(d); delete S.errs.docs; } else if (tg === 'info') S.ref.resubDocs.push(d); else S.qdocs[tg.split(':')[1]].push(d); render(); toast(`${f.name} attached.`); };
+  if (/^image\//.test(f.type) && f.size < 3 * 1024 * 1024) { const r = new FileReader(); r.onload = () => add(r.result); r.readAsDataURL(f); } else add('');
+});
+window.addEventListener('online', render); window.addEventListener('offline', render);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; render(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; render(); toast('NxSure Partner is installed on this device.'); });
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  try { navigator.serviceWorker.register('sw.js').then(() => { swReady = true; render(); }).catch(() => {}); } catch (e) { /* not allowed in this frame */ }
+}
+render();
+</script>
+</body>
+</html>
