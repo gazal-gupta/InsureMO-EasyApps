@@ -191,6 +191,15 @@ textarea.inp{min-height:76px;resize:vertical}
 .check{display:inline-flex;gap:9px;align-items:center;cursor:pointer;font-weight:500}
 .check input{width:18px;height:18px;accent-color:var(--brand)}
 .radios{display:flex;gap:18px;flex-wrap:wrap;padding:6px 0}
+fieldset.ro{border:0;margin:0;padding:0;min-width:0}
+.robar{margin-bottom:16px}
+.subh{margin:6px 0 0;font-size:13px;color:var(--brand-ink)}
+.terms{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.pck{font-weight:500}
+.addrhead{padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
+.addrhead .lab b{color:var(--brand-ink);font-size:14px}
+.addrhead .lab .muted{font-weight:500;width:100%}
+.fld.chg select.inp:disabled{border-color:var(--amber)}
 
 /* accordion sections */
 .acc{border:1px solid var(--line);border-radius:12px;margin-bottom:12px;background:var(--surface)}
@@ -435,7 +444,7 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
    Case 4: partner-entered vehicle details conflict with VAHAN.
    All amounts are illustrative. TP base rates follow the IRDAI 1-year private car slabs.
    ===================================================================== */
-const KEY = 'nxsure-partner-demo-v1';
+const KEY = 'nxsure-partner-demo-v3';
 const pad = n => String(n).padStart(2, '0');
 const isoD = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
@@ -460,6 +469,18 @@ const MAKES = {
 };
 const RTOS = ['MH12 – Pune', 'MH14 – Pimpri-Chinchwad', 'MH01 – Mumbai Central', 'MH02 – Mumbai West', 'MH04 – Thane', 'KA01 – Bengaluru Central'];
 const INSURERS = ['Orion General Insurance', 'Meridian General Insurance', 'Sahyadri General Insurance', 'Other insurer', 'No previous policy'];
+/* pincode master: pincode drives area, city, district and state (as in Easy PA Address Information) */
+const PINS = {
+  '411045': { areas: ['Baner', 'Balewadi', 'Sus'], city: 'Pune', district: 'Pune', state: 'Maharashtra' },
+  '411035': { areas: ['Akurdi', 'Nigdi Pradhikaran'], city: 'Pimpri-Chinchwad', district: 'Pune', state: 'Maharashtra' },
+  '400053': { areas: ['Andheri West', 'Lokhandwala'], city: 'Mumbai', district: 'Mumbai Suburban', state: 'Maharashtra' },
+  '502102': { areas: ['Bhumpally', 'Nizampet'], city: 'Nizampet', district: 'Siddipet', state: 'Telangana' },
+  '560038': { areas: ['Indiranagar', 'HAL 2nd Stage'], city: 'Bengaluru', district: 'Bengaluru Urban', state: 'Karnataka' }
+};
+const ADDR_KEYS = ['addr1', 'addr2', 'addr3', 'landmark', 'pin', 'area', 'city', 'district', 'state'];
+const OFFICE_STATE = 'Maharashtra'; // issuing office: Pune branch
+function composeAddr(o) { return [o.addr1, o.addr2, o.addr3, o.landmark && `Landmark: ${o.landmark}`, o.area, o.city, o.district, [o.state, o.pin].filter(Boolean).join(' ')].filter(Boolean).join(', '); }
+function withAddr(o) { o.addr = composeAddr(o); return o; }
 const CLAIMS = { '0': 'No claims', '1': '1 claim', '2+': '2 or more claims' };
 const REASONS = ['VAHAN record not updated after a change approved by the RTO', 'Data entry error in the VAHAN record', 'RC was reissued with corrected details', 'Other reason (explain in remarks)'];
 const CMP_DOCS = ['RC copy (front)', 'RC copy (back)', 'RTO endorsement letter', 'Vehicle invoice', 'Photo of chassis plate', 'Photo of engine number plate', 'Other proof'];
@@ -467,18 +488,21 @@ const QDOCS = { prevpol: 'Previous policy copy', pis: 'Pre-inspection photos', p
 const PARTNER = { name: 'Priya Nair', code: 'POSP000412', branch: 'Pune branch' };
 const UW = { name: 'Sanjay Rao', role: 'Branch Underwriter (Level 1), Pune', limit: 25000 };
 
-function vahanRecord(key) {
+function vahanRecord(key) { const r = vahanRaw(key); if (r) withAddr(r.owner); return r; }
+function vahanRaw(key) {
   const prevTo = isoD(addDays(TODAY, 3)), prevFrom = isoD(addDays(addDays(TODAY, 3), -364));
   if (key === 'MH12RK4521') return {
     ref: 'VAHAN-69A654BB', reg: { bh: false, b1: 'MH', b2: '12', b3: 'RK', b4: '4521' },
-    veh: { make: 'Hyundai', model: 'Creta', variant: '1.6 SX Petrol', fuel: 'Petrol', cc: 1591, seats: 5, colour: 'Pearl White', body: 'SUV', vclass: 'Motor Car (LMV)', chassis: 'MALC381CLPM267342', engine: 'G4NLPM104562', purchase: '2023-07-11', firstReg: '2023-07-11', rto: 'MH12 – Pune', zone: 'Zone A' },
-    owner: { name: 'Rohit Sharma', dob: '1988-03-14', dl: 'MH12 20080012345', addr: 'Flat 702, Lotus Residency, Baner Road, Pune 411045', mobile: '98765 43210', email: 'rohit.sharma@example.com', isOwner: 'Yes', pName: '', pRel: '' },
+    veh: { make: 'Hyundai', model: 'Creta', variant: '1.6 SX Petrol', fuel: 'Petrol', cc: 1591, seats: 5, colour: 'Pearl White', body: 'SUV', vclass: 'Motor Car (LMV)', chassis: 'MALC381CLPM267342', engine: 'G4NLPM104562', purchase: '2023-07-11', firstReg: '2023-07-11', rto: 'MH12 – Pune', zone: 'Zone A', category: 'Private Car', usage: 'Private/Own use', mfgYear: '2023', ownerSerial: 1, odometer: '', cngKit: 'No', puc: false, vintage: false },
+    owner: { name: 'Rohit Sharma', dob: '1988-03-14', dl: 'MH12 20080012345', addr1: 'Flat 702, Lotus Residency', addr2: 'Baner Road', addr3: '', landmark: 'Near Baner Gaon bus stop', pin: '411045', area: 'Baner', city: 'Pune', district: 'Pune', state: 'Maharashtra', mobile: '98765 43210', email: 'rohit.sharma@example.com', isOwner: 'Yes', pName: '', pRel: '' },
+    fin: { financed: 'Yes', financier: 'HDFC Bank Ltd', agreement: 'Hypothecation', branch: 'Baner, Pune' },
     prev: { insurer: 'Orion General Insurance', from: prevFrom, to: prevTo, claims: '0' }, iib: { claims: 0, totalLoss: false }
   };
   if (key === 'MH14LM9421') return {
     ref: 'VAHAN-7C21E0D4', reg: { bh: false, b1: 'MH', b2: '14', b3: 'LM', b4: '9421' },
-    veh: { make: 'Maruti Suzuki', model: 'Swift', variant: 'VXI Petrol', fuel: 'Petrol', cc: 1197, seats: 5, colour: 'Solid Fire Red', body: 'Hatchback', vclass: 'Motor Car (LMV)', chassis: 'MA3EWDE1S00872215', engine: 'K12MN4471902', purchase: '2022-03-18', firstReg: '2022-03-18', rto: 'MH14 – Pimpri-Chinchwad', zone: 'Zone A' },
-    owner: { name: 'Anita Kulkarni', dob: '1991-09-02', dl: 'MH14 20110054321', addr: '14 Shivneri Society, Akurdi, Pune 411035', mobile: '91234 56780', email: 'anita.k@example.com', isOwner: 'Yes', pName: '', pRel: '' },
+    veh: { make: 'Maruti Suzuki', model: 'Swift', variant: 'VXI Petrol', fuel: 'Petrol', cc: 1197, seats: 5, colour: 'Solid Fire Red', body: 'Hatchback', vclass: 'Motor Car (LMV)', chassis: 'MA3EWDE1S00872215', engine: 'K12MN4471902', purchase: '2022-03-18', firstReg: '2022-03-18', rto: 'MH14 – Pimpri-Chinchwad', zone: 'Zone A', category: 'Private Car', usage: 'Private/Own use', mfgYear: '2022', ownerSerial: 1, odometer: '', cngKit: 'No', puc: false, vintage: false },
+    owner: { name: 'Anita Kulkarni', dob: '1991-09-02', dl: 'MH14 20110054321', addr1: '14 Shivneri Society', addr2: 'Sector 26', addr3: '', landmark: '', pin: '411035', area: 'Akurdi', city: 'Pimpri-Chinchwad', district: 'Pune', state: 'Maharashtra', mobile: '91234 56780', email: 'anita.k@example.com', isOwner: 'Yes', pName: '', pRel: '' },
+    fin: { financed: 'No', financier: '', agreement: '', branch: '' },
     prev: { insurer: 'Meridian General Insurance', from: prevFrom, to: prevTo, claims: '0' }, iib: { claims: 0, totalLoss: false }
   };
   return null;
@@ -498,8 +522,9 @@ const TRACK = {
   'owner.name': { label: 'Owner name', tier: 2, src: 'VAHAN', why: 'The policy must be in the registered owner’s name' },
   'prev.claims': { label: 'Claim history (last 3 years)', tier: 2, src: 'IIB', why: 'Claim history drives underwriting referral' },
   'veh.colour': { label: 'Vehicle colour', tier: 1, src: 'VAHAN', why: 'No premium impact' },
+  'veh.mfgYear': { label: 'Manufacture year', tier: 1, src: 'VAHAN', why: 'No third-party premium impact' },
   'veh.purchase': { label: 'Vehicle purchase date', tier: 1, src: 'VAHAN', why: 'No premium impact' },
-  'owner.addr': { label: 'Communication address', tier: 1, src: 'VAHAN', why: 'No premium impact; used for policy delivery' }
+  'owner.addr': { label: 'Communication address', tier: 1, src: 'VAHAN', why: 'No premium impact; sets GST type (state) and policy delivery' }
 };
 const showVal = (p, v) => p === 'prev.claims' ? (CLAIMS[v] || v) : (/firstReg|purchase/.test(p) ? fmtD(v) : (p === 'veh.cc' ? v + ' cc' : v));
 
@@ -510,9 +535,10 @@ function fresh() {
     step: 1, maxStep: 1, skip3: false,
     reg: { bh: false, b1: '', b2: '', b3: '', b4: '' }, regErr: '', lookup: null,
     key: null, vahan: null, veh: null, owner: null, prev: null, iib: null, errs: {},
-    open: { reg: true, veh: true, owner: true, prev: true },
+    open: { reg: true, veh: true, owner: true, fin: true, prev: true },
     cmp: [], dec: {}, ver: {}, reason: '', remarks: '', declare: false, docs: [], cmpDocType: 'RC copy (front)',
     qdocs: { prevpol: [], pis: [], pform: [] },
+    fin: null, nom: { name: '', rel: '', age: '', mobile: '', email: '', addr: '', appName: '', appRel: '' },
     cov: { tppd: '750000', occ: { on: false, si: 100000, n: 1 }, aod: { on: false, si: 100000 }, named: { on: false, si: 100000, n: 1 } },
     view4: 'B', basis: 'B', consent: { status: 'none', amount: 0, at: null },
     proposal: null, createdAt: null,
@@ -544,7 +570,7 @@ const refCase = () => S.ref.snap.length > 0 || refNeeded();
 function prem(v, cov) {
   const cc = +v.cc || 0;
   const basic = cc <= 1000 ? 2094 : cc <= 1500 ? 3416 : 7897;
-  const cng = v.fuel === 'CNG' ? 60 : 0;
+  const cng = v.fuel === 'CNG' || v.cngKit === 'Yes' ? 60 : 0;
   const tppd = cov.tppd === '6000' ? -100 : 0;
   const netTP = basic + cng + tppd;
   const cpa = 443;
@@ -552,7 +578,7 @@ function prem(v, cov) {
   const aod = cov.aod.on ? Math.round((+cov.aod.si || 0) / 1000 * 0.5) : 0;
   const named = cov.named.on ? Math.round((+cov.named.si || 0) / 1000 * 0.5 * (+cov.named.n || 0)) : 0;
   const before = netTP + cpa + occ + aod + named;
-  const intra = /\b4[0-4]\d{4}\b/.test((S.owner && S.owner.addr) || '');
+  const intra = !S.owner || !S.owner.state || S.owner.state === OFFICE_STATE; // place of supply = customer's state
   const gst = Math.round(before * 0.18 * 100) / 100;
   return { basic, cng, tppd, netTP, cpa, occ, aod, named, before, gst, cgst: intra ? gst / 2 : 0, sgst: intra ? gst / 2 : 0, igst: intra ? 0 : gst, stamp: 0.5, total: Math.round(before + gst) };
 }
@@ -572,7 +598,7 @@ function revertTier2(list) {
 }
 function loadVahan(key) {
   const r = vahanRecord(key); S.key = key; S.vahan = JSON.parse(JSON.stringify(r));
-  S.veh = { ...r.veh }; S.owner = { ...r.owner }; S.prev = { ...r.prev }; S.iib = { ...r.iib }; S.reg = { ...r.reg };
+  S.veh = { ...r.veh }; S.owner = { ...r.owner }; S.fin = { ...r.fin }; S.prev = { ...r.prev }; S.iib = { ...r.iib }; S.reg = { ...r.reg };
 }
 function resetQuote() {
   const keep = { view: S.view, device: S.device, simOffline: S.simOffline, audit: S.audit, notif: S.notif, seq: S.seq };
@@ -646,7 +672,7 @@ function diffNote(path) {
   return `${tierTag(d.tier)} <span>${d.src}: <b>${esc(showVal(path, d.vahan))}</b></span> <button class="link" data-act="undo" data-p="${path}">Use ${d.src} value</button>`;
 }
 function fld(path, label, o = {}) {
-  const id = path.replace(/\./g, '-'); const v = getP(S, path); const t = TRACK[path]; const d = t ? diffOf(path) : null; const err = S.errs[path];
+  const id = path.replace(/\./g, '-'); const v = getP(S, path); const t = TRACK[path]; const d = t ? diffOf(path) : (o.vs && S.vahan && norm(v) !== norm(vahanVal(path)) ? true : null); const err = S.errs[path];
   let ctl;
   const common = `id="i-${id}" data-bind="${path}" ${o.rr ? 'data-rr="1"' : ''} ${o.num ? 'data-type="num"' : ''} ${o.ro ? 'readonly' : ''} ${o.dis ? 'disabled' : ''}`;
   if (o.opts) ctl = `<select class="inp" ${common}>${o.opts.map(x => { const [val, lab] = Array.isArray(x) ? x : [x, x]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
@@ -758,18 +784,36 @@ function pHome() {
 }
 const STEPS = ['Vehicle search', 'Vehicle details', 'Compare vehicle details', 'Coverage & premium', 'Quotation details', 'Underwriting approval', 'Payment & issuance'];
 function locked() { return !!S.proposal; }
+const regKey = () => [S.reg.b1, S.reg.b2, S.reg.b3, S.reg.b4].join('');
+function workBody() {
+  const body = [s1, s2, s3, s4, s5, s6, s7][S.step - 1]();
+  const ro = S.proposal && S.step < 6;
+  return (ro ? `<div class="box info robar">Proposal ${esc(S.proposal)} is created in Easy PA, so this step is view only. To change the details, start a new quote.</div><fieldset class="ro" disabled>${body}</fieldset>` : body) + navBar();
+}
+function navBar() {
+  const n = S.step, ro = S.proposal && n < 6, off = offline(), busy = !!(S.busy || S.lookup);
+  const back = n === 1 ? `<button class="btn quiet" data-act="home" ${busy ? 'disabled' : ''}>Back to home</button>` : `<button class="btn quiet" data-act="back" ${busy ? 'disabled' : ''}>Back</button>`;
+  let next = '';
+  if (ro) next = `<button class="btn primary" data-act="next">Next</button>`;
+  else if (n === 1) next = S.vahan && S.key === regKey() ? `<button class="btn primary" data-act="next">Next</button>` : `<button class="btn primary" data-act="search" ${busy || off ? 'disabled' : ''}>Search vehicle</button>`;
+  else if (n <= 4) next = `<button class="btn primary" data-act="next">Next</button>`;
+  else if (n === 5) next = `<button class="btn primary" data-act="next" ${off ? 'disabled' : ''}>Create proposal in Easy PA</button>`;
+  else if (n === 6) next = S.closed ? '' : `<button class="btn primary" data-act="next" ${canPay() ? '' : 'disabled'} title="${canPay() ? '' : 'Available once the decision and customer consent are complete'}">Next: payment</button>`;
+  else if (n === 7) next = S.policy ? '' : `<button class="btn primary" data-act="pay" ${busy || off ? 'disabled' : ''}>Pay ${inr(curPrem().total)}</button>`;
+  return `<div class="actions navbar">${back}<span class="grow"></span>${next}</div>`;
+}
 function pWizard() {
   const title = S.proposal ? `Proposal ${esc(S.proposal)} · ${esc(S.owner.name)}` : 'New motor quote';
   const stepper = `<nav class="card stepper" aria-label="Quote steps"><ol>${STEPS.map((t, i) => {
     const n = i + 1; const skipped = n === 3 && S.skip3 && S.step > 3; const done = n < S.step || (S.policy && n === 7);
-    const cls = n === S.step && !S.policy ? 'cur' : done ? 'done' : ''; const can = n <= S.maxStep && n !== S.step && !(locked() && n < 6) && !skipped;
+    const cls = n === S.step && !S.policy ? 'cur' : done ? 'done' : ''; const can = n <= S.maxStep && n !== S.step && !skipped;
     return `<li class="${cls} ${skipped ? 'skipped' : ''}"><button data-act="gostep" data-n="${n}" ${can ? '' : 'disabled'} ${n === S.step ? 'aria-current="step"' : ''}><span class="dot">${done && !skipped ? '✓' : n}</span><span>${t}${skipped ? '<span class="sub">Not needed: values match VAHAN</span>' : ''}${n === 6 && S.ref.status !== 'none' ? `<span class="sub">${refStatusShort()}</span>` : ''}</span></button></li>`;
   }).join('')}</ol></nav>`;
   const pct = Math.round(((S.policy ? 7 : S.step - 1) / 7) * 100);
   return `<div class="titlebar"><span><span class="eyebrow">Motor insurance</span></span><h1>${title}</h1></div>
   <div class="card mprog"><b>Step ${S.step} of 7 · ${STEPS[S.step - 1]}</b><div class="bar"><i style="width:${pct}%"></i></div></div>
   <div class="wiz">${stepper}
-    <section class="card work" id="work">${[s1, s2, s3, s4, s5, s6, s7][S.step - 1]()}</section>
+    <section class="card work" id="work">${workBody()}</section>
     <aside class="rail" id="rail">${railInner()}</aside>
   </div>`;
 }
@@ -834,11 +878,7 @@ function s1() {
   </div>
   ${checks}
   <p class="muted small" style="margin-top:16px">The car has no registration number yet? Use <b>Insure brand new car</b> to enter the details from the invoice.</p>
-  <div class="actions">
-    <button class="btn primary" data-act="search" ${L || off ? 'disabled' : ''}>Search vehicle</button>
-    <button class="btn ghost" data-act="brandnew">Insure brand new car</button>
-    ${off ? '<span class="muted small" style="align-self:center">Vehicle search needs a connection.</span>' : ''}
-  </div>`;
+  <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="brandnew">Insure brand new car</button>${off ? '<span class="muted small">Vehicle search needs a connection.</span>' : ''}</div>`;
 }
 function regInput(t) {
   const n = +t.dataset.reg; let v = t.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); const r = S.reg;
@@ -909,16 +949,23 @@ function s2() {
       ${fld('veh.seats', 'Seating capacity', { type: 'number', num: 1, req: 1, min: 2, inputmode: 'numeric' })}
       ${fld('veh.colour', 'Vehicle colour')}
       ${roFld('Body type', v.body, { src: 'VAHAN' })}
+      ${roFld('Vehicle category', v.category, { src: 'VAHAN' })}
+      ${roFld('Vehicle usage', v.usage)}
+      ${fld('veh.mfgYear', 'Manufacture year', { type: 'number', req: 1, inputmode: 'numeric', min: 1950, max: TODAY.getFullYear() })}
+      ${fld('veh.odometer', 'Odometer reading (km)', { type: 'number', num: 1, min: 0, inputmode: 'numeric', ph: 'Optional' })}
+      ${fld('veh.cngKit', 'CNG/LPG kit applicable', { opts: ['No', 'Yes'], rr: 1 })}
+      <div class="fld"><span class="lab">Pollution certificate <span class="req">*</span></span><label class="check" style="min-height:42px"><input type="checkbox" data-bind="veh.puc" data-rr="1" ${v.puc ? 'checked' : ''}> Is PUC certificate valid</label>${S.errs['veh.puc'] ? `<div class="ferr">${esc(S.errs['veh.puc'])}</div>` : ''}</div>
+      <div class="fld"><span class="lab">Vintage car</span><label class="check" style="min-height:42px"><input type="checkbox" data-bind="veh.vintage" data-rr="1" ${v.vintage ? 'checked' : ''}> Vintage car</label></div>
       ${roFld('Vehicle class', v.vclass, { lock: 1, src: 'VAHAN' })}
       ${roFld('Chassis number', v.chassis.slice(0, 6) + '•••••' + v.chassis.slice(-6), { lock: 1, src: 'VAHAN' })}
       ${roFld('Engine number', v.engine.slice(0, 4) + '••••' + v.engine.slice(-5), { lock: 1, src: 'VAHAN' })}
-      <p class="muted small fld wide" style="margin:0">${I.lock} Vehicle class, chassis and engine number must match VAHAN and cannot be changed here. If the RC shows different values, stop the quote and ask the customer to get the record corrected at the RTO.</p>
+      <p class="muted small" style="margin:0;grid-column:1/-1">Vehicle class, chassis and engine number must match VAHAN and cannot be changed here. If the RC shows different values, stop the quote and ask the customer to get the record corrected at the RTO.</p>
     </div>`;
   const owner = `<div class="grid">
       ${fld('owner.name', 'Owner name', { req: 1 })}
       ${fld('owner.dob', 'Date of birth', { type: 'date', req: 1, src: 'CKYC', max: isoD(TODAY) })}
       ${fld('owner.dl', 'Driving licence number', { req: 1, src: 'CKYC' })}
-      ${fld('owner.addr', 'Communication address', { req: 1, wide: 1, area: 1 })}
+      ${addrBlock()}
       ${fld('owner.mobile', 'Mobile number', { req: 1, type: 'tel', inputmode: 'tel', src: 'CKYC' })}
       ${fld('owner.email', 'Email ID', { req: 1, type: 'email', src: 'CKYC' })}
       <div class="fld wide"><span class="lab">Is the proposer the registered owner? <span class="req">*</span></span>
@@ -937,9 +984,35 @@ function s2() {
   ${acc('reg', 'Registration details', 'Number, dates and registering office', reg)}
   ${acc('veh', 'Vehicle', 'Make, model and technical details', veh, nd ? `<span class="chip warn">${nd} changed</span>` : '')}
   ${acc('owner', 'Owner details', 'Confirm owner information fetched from VAHAN and capture KYC details', owner)}
+  ${acc('fin', 'Finance details', 'Hypothecation, hire purchase or lease recorded on the RC', finBlock())}
   ${acc('prev', 'Previous policy and claims', 'Previous insurer, policy period and claim history', prev)}
-  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next">Continue</button></div>`;
+`;
 }
+function finBlock() {
+  const f = S.fin || {};
+  return `<div class="grid">
+    ${fld('fin.financed', 'Is financed', { opts: ['No', 'Yes'], req: 1, rr: 1, src: 'VAHAN' })}
+    ${f.financed === 'Yes' ? `${fld('fin.financier', 'Financier name', { req: 1, src: 'VAHAN' })}${fld('fin.agreement', 'Agreement type', { opts: [['', 'Please select'], 'Hypothecation', 'Hire Purchase', 'Lease'], req: 1 })}${fld('fin.branch', 'Financier branch location', { req: 1 })}` : ''}
+  </div>`;
+}
+function addrBlock() {
+  const o = S.owner; const pm = PINS[o.pin]; const areas = pm ? pm.areas : (o.area ? [o.area] : []);
+  const pins = Object.keys(PINS); if (o.pin && !pins.includes(o.pin)) pins.push(o.pin);
+  const one = v => [v || ''].map(x => [x, x || 'Auto-filled from pincode']);
+  return `<div class="fld wide addrhead"><span class="lab"><b>Address information</b> ${srcTag('VAHAN')}<span class="muted">Communication address. Pincode fills area, city, district and state.</span></span></div>
+    ${fld('owner.addr1', 'Address line 1', { req: 1, vs: 1, ph: 'Address Line 1' })}
+    ${fld('owner.addr2', 'Address line 2', { vs: 1, ph: 'Address Line 2' })}
+    ${fld('owner.addr3', 'Address line 3', { vs: 1, ph: 'Address Line 3' })}
+    ${fld('owner.landmark', 'Landmark', { vs: 1 })}
+    ${fld('owner.pin', 'Pincode', { opts: [['', 'Select'], ...pins.map(x => [x, x])], req: 1, vs: 1, rr: 1 })}
+    ${fld('owner.area', 'Area', { opts: [['', 'Select'], ...areas.map(x => [x, x])], req: 1, vs: 1, rr: 1 })}
+    ${fld('owner.city', 'City', { opts: one(o.city), dis: 1, vs: 1 })}
+    ${fld('owner.district', 'District', { opts: one(o.district), dis: 1, vs: 1 })}
+    ${fld('owner.state', 'State', { opts: one(o.state), dis: 1, vs: 1 })}
+    <div class="fld wide ${diffOf('owner.addr') ? 'chg' : ''}" id="f-owner-addr"><div class="diff" id="d-owner-addr">${diffNote('owner.addr')}</div>${o.state && o.state !== OFFICE_STATE ? `<div class="box info small" style="margin-top:6px">Customer state is ${esc(o.state)}, so IGST 18% applies instead of CGST + SGST.</div>` : ''}</div>`;
+}
+function setAddrFrom(src) { ADDR_KEYS.forEach(k => { S.owner[k] = src[k] || ''; }); withAddr(S.owner); }
+function setTracked(path, val) { if (path === 'owner.addr' && S.vahan) setAddrFrom(S.vahan.owner); else setP(S, path, val); }
 function validate2() {
   const e = {}; const v = S.veh, o = S.owner;
   if (!(+v.cc > 0)) e['veh.cc'] = 'Enter the cubic capacity from the RC.';
@@ -949,11 +1022,16 @@ function validate2() {
   if (!o.name.trim()) e['owner.name'] = 'Enter the owner name as on the RC.';
   if (!o.dob) e['owner.dob'] = 'Enter the date of birth.';
   if (!o.dl.trim()) e['owner.dl'] = 'Enter the driving licence number.';
-  if (!o.addr.trim()) e['owner.addr'] = 'Enter the communication address.';
+  if (!o.addr1.trim()) e['owner.addr1'] = 'Enter address line 1.';
+  if (!o.pin) e['owner.pin'] = 'Select the pincode.';
+  if (!o.area) e['owner.area'] = 'Select the area.';
   if (!/^[6-9]\d{9}$/.test(o.mobile.replace(/\D/g, '').slice(-10)) || o.mobile.replace(/\D/g, '').length < 10) e['owner.mobile'] = 'Enter a 10-digit Indian mobile number.';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)) e['owner.email'] = 'Enter a valid email address.';
   if (o.isOwner === 'No' && !o.pName.trim()) e['owner.pName'] = 'Enter the proposer name.';
-  S.errs = e; if (Object.keys(e).length) { S.open = { reg: true, veh: true, owner: true, prev: true }; }
+  const yr = +v.mfgYear; if (!(yr >= 1950 && yr <= TODAY.getFullYear()) || (v.firstReg && yr > +v.firstReg.slice(0, 4))) e['veh.mfgYear'] = 'Enter a year that is not after the first registration.';
+  if (!v.puc) e['veh.puc'] = 'A valid PUC certificate is required before the policy can be issued.';
+  const f = S.fin || {}; if (f.financed === 'Yes') { if (!f.financier.trim()) e['fin.financier'] = 'Enter the financier name from the RC.'; if (!f.agreement) e['fin.agreement'] = 'Select the agreement type.'; if (!f.branch.trim()) e['fin.branch'] = 'Enter the financier branch.'; }
+  S.errs = e; if (Object.keys(e).length) { S.open = { reg: true, veh: true, owner: true, fin: true, prev: true }; }
   return !Object.keys(e).length;
 }
 
@@ -989,7 +1067,7 @@ function s3() {
   <div class="box warn" style="margin-bottom:16px"><b>Check these values against the RC before you continue.</b> ${list.length} value${list.length > 1 ? 's differ' : ' differs'} from the external record: ${t2.length} affect${t2.length === 1 ? 's' : ''} the premium or risk, ${t1.length} ${t1.length === 1 ? 'is' : 'are'} cosmetic.</div>
   <div class="cmp"><div class="cmprow head"><div>Field</div><div>Your value</div><div>VAHAN / IIB value</div><div>Impact</div><div>Decision</div></div>${rows}</div>
   ${reasonBlock}${outcome}
-  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next">Continue</button></div>`;
+`;
 }
 function validate3() {
   const e = {};
@@ -1025,15 +1103,21 @@ function s4() {
   return `<h2>4. Coverage &amp; premium</h2>
   ${both ? `<div class="covttl"><span class="muted">You kept values that change the premium. Show the premium on:</span><span class="basis" role="group"><button data-act="view4" data-v="B" aria-pressed="${S.view4 !== 'A'}">Your values · ${inr(quoteB().total)}</button><button data-act="view4" data-v="A" aria-pressed="${S.view4 === 'A'}">VAHAN values · ${inr(quoteA().total)}</button></span></div>` : ''}
   <div class="covgrid"><div>
+    ${motorTerms()}
     <div class="covttl"><h3>Section I · Third-party liability</h3><span class="chip info">Mandatory</span></div>
     <div class="cov"><div class="ch">${cb(true, 'Liability to third parties')}</div><div class="cb" id="tpbox">${tpInner()}</div></div>
     <div class="cov"><div class="ch">${cb(true, 'Third party bodily injury')}<span class="muted small">As required by law</span></div></div>
     <div class="cov"><div class="ch">${cb(true, 'Third party property damage')}</div><div class="cb"><div class="grid">${fld('cov.tppd', 'TPPD limit', { opts: [['750000', '₹7,50,000'], ['6000', '₹6,000 (statutory minimum, ₹100 discount)']], rr: 1, req: 1 })}</div></div></div>
-    ${S.veh.fuel === 'CNG' ? `<div class="cov"><div class="ch">${cb(true, 'IMT.25 CNG/LPG kit · third party')}<span class="chip">₹60 added</span></div></div>` : ''}
+    ${S.veh.fuel === 'CNG' || S.veh.cngKit === 'Yes' ? `<div class="cov"><div class="ch">${cb(true, 'IMT.25 CNG/LPG kit · third party')}<span class="chip">₹60 added</span></div></div>` : ''}
     <div class="covttl"><h3>Personal accident covers</h3></div>
     <div class="cov"><div class="ch">${cb(true, 'Personal accident cover for owner-driver')}<span class="chip info">Mandatory</span></div><div class="cb"><div class="grid">
       <div class="fld"><span class="lab">PA cover sum insured <span class="req">*</span></span><input class="inp tab" readonly value="15,00,000.00" aria-label="PA cover sum insured"></div>
-      <div class="fld"><span class="lab">CPA premium (PACOD)</span><input class="inp tab" readonly value="${p.cpa.toFixed(2)}" aria-label="CPA premium"></div></div></div></div>
+      <div class="fld"><span class="lab">CPA premium (PACOD)</span><input class="inp tab" readonly value="${p.cpa.toFixed(2)}" aria-label="CPA premium"></div></div>
+      <h4 class="subh">Nominee for owner-driver PA</h4>
+      <div class="grid">${fld('nom.name', 'Nominee name', { req: 1 })}${fld('nom.rel', 'Nominee relationship', { opts: [['', 'Select'], 'Spouse', 'Father', 'Mother', 'Son', 'Daughter', 'Brother', 'Sister', 'Other'], req: 1 })}${fld('nom.age', 'Age of nominee', { type: 'number', min: 0, max: 120, req: 1, inputmode: 'numeric', rr: 1 })}${roFld('% share', '100.00')}
+      ${fld('nom.mobile', 'Mobile no. of nominee', { type: 'tel', inputmode: 'tel' })}${fld('nom.email', 'Email id of nominee', { type: 'email' })}${fld('nom.addr', 'Present & permanent address', { wide: 1 })}
+      ${S.nom.age !== '' && +S.nom.age < 18 ? `${fld('nom.appName', 'Appointee name', { req: 1 })}${fld('nom.appRel', 'Appointee relationship', { opts: [['', 'Select'], 'Father', 'Mother', 'Guardian', 'Other'], req: 1 })}<p class="muted small fld wide" style="margin:0">The nominee is a minor, so an appointee receives the claim amount on their behalf.</p>` : ''}</div>
+    </div></div>
     <div class="cov"><div class="ch">${cb(c.occ.on, 'Personal accident cover for occupants (IMT.16)', 'cov.occ.on')}</div>${c.occ.on ? `<div class="cb"><div class="grid">${fld('cov.occ.si', 'Capital sum insured per person', { opts: [[10000, '₹10,000'], [25000, '₹25,000'], [50000, '₹50,000'], [100000, '₹1,00,000']], num: 1, req: 1 })}${fld('cov.occ.n', `Number of persons (max ${seats})`, { type: 'number', num: 1, min: 1, max: seats, req: 1 })}</div></div>` : ''}</div>
     <div class="cov"><div class="ch">${cb(c.aod.on, 'Additional PA cover for owner-driver', 'cov.aod.on')}</div>${c.aod.on ? `<div class="cb"><div class="grid">${fld('cov.aod.si', 'Additional PA cover for owner-driver · SI', { type: 'number', num: 1, min: 0, req: 1 })}</div></div>` : ''}</div>
     <div class="cov"><div class="ch">${cb(c.named.on, 'Additional PA cover for named passengers', 'cov.named.on')}</div>${c.named.on ? `<div class="cb"><div class="grid">${fld('cov.named.si', 'Sum insured', { type: 'number', num: 1, min: 0, req: 1 })}${fld('cov.named.n', `Number of persons (max ${seats - 1})`, { type: 'number', num: 1, min: 1, max: seats - 1, req: 1 })}</div></div>` : ''}</div>
@@ -1041,15 +1125,27 @@ function s4() {
   </div>
   <div><div class="covttl"><h3>Total premium</h3></div><div class="tot" id="totcard">${totInner()}</div>
   <p class="muted small">Rates are illustrative for the demo. Basic TP follows the IRDAI 1-year private car slabs: up to 1000 cc ₹2,094; 1000–1500 cc ₹3,416; above 1500 cc ₹7,897.</p></div></div>
-  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next">Continue</button></div>`;
+`;
+}
+function motorTerms() {
+  const pd = polDates();
+  return `<div class="covttl"><h3>Motor details</h3><span class="muted small">Set by the product; sent to Easy PA</span></div>
+  <div class="kv terms"><div><small>Motor policy type</small><b>ThirdParty Only</b></div><div><small>New vehicle?</small><b>No</b></div><div><small>Type of cover opted</small><b>Annual</b></div><div><small>Policy term for TP</small><b>1 Year</b></div>
+    <div><small>Policy TP start date</small><b>${fmtD(pd.start)}</b></div><div><small>Policy TP end date</small><b>${fmtD(pd.end)}</b></div><div><small>CPA term</small><b>1 Year</b></div><div><small>CPA start – end date</small><b>${fmtD(pd.start)} – ${fmtD(pd.end)}</b></div></div>`;
 }
 function validate4() {
-  const c = S.cov; const seats = +S.veh.seats || 5; let m = '';
+  const c = S.cov; const seats = +S.veh.seats || 5; let m = ''; const e = {}; const nm = S.nom;
+  if (!nm.name.trim()) e['nom.name'] = 'Enter the nominee name.';
+  if (!nm.rel) e['nom.rel'] = 'Select the relationship.';
+  if (nm.age === '' || !(+nm.age >= 0 && +nm.age <= 120)) e['nom.age'] = 'Enter the nominee age.';
+  if (nm.age !== '' && +nm.age < 18) { if (!nm.appName.trim()) e['nom.appName'] = 'Enter the appointee name.'; if (!nm.appRel) e['nom.appRel'] = 'Select the appointee relationship.'; }
+  if (nm.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nm.email)) e['nom.email'] = 'Enter a valid email address.';
   if (c.occ.on && !(+c.occ.n >= 1 && +c.occ.n <= seats)) m = `PA for occupants: number of persons must be 1 to ${seats}.`;
   if (c.named.on && !(+c.named.n >= 1 && +c.named.n <= seats - 1)) m = `PA for named passengers: number of persons must be 1 to ${seats - 1}.`;
   if (c.aod.on && !(+c.aod.si > 0)) m = 'Enter the additional PA sum insured for the owner-driver.';
   if (c.named.on && !(+c.named.si > 0)) m = 'Enter the sum insured for named passengers.';
-  S.errs = m ? { cov: m } : {}; return !m;
+  if (m) e.cov = m; else if (Object.keys(e).length) e.cov = 'Complete the nominee details for the owner-driver PA cover.';
+  S.errs = e; return !Object.keys(e).length;
 }
 
 /* ---- step 5 ---- */
@@ -1082,7 +1178,7 @@ function s5() {
   <details class="sum" open><summary>Vehicle details</summary><div class="sb"><div class="kv">
     <div><small>Registration</small><b>${esc(regStr())}</b></div><div><small>Make / model</small><b class="${fl('veh.make') || fl('veh.model')}">${esc(v.make)} ${esc(v.model)}</b></div><div><small>Variant</small><b class="${fl('veh.variant')}">${esc(v.variant)}</b></div>
     <div><small>Cubic capacity</small><b class="${fl('veh.cc')}">${esc(v.cc)} cc</b></div><div><small>Fuel</small><b class="${fl('veh.fuel')}">${esc(v.fuel)}</b></div><div><small>Seating</small><b>${esc(v.seats)}</b></div>
-    <div><small>Colour</small><b class="${fl('veh.colour')}">${esc(v.colour)}</b></div><div><small>First registration</small><b>${fmtD(v.firstReg)} (${vehAge()})</b></div><div><small>RTO / zone</small><b>${esc(v.rto)} · ${esc(v.zone)}</b></div>
+    <div><small>Colour</small><b class="${fl('veh.colour')}">${esc(v.colour)}</b></div><div><small>Manufacture year</small><b class="${fl('veh.mfgYear')}">${esc(v.mfgYear)}</b></div><div><small>CNG/LPG kit · PUC valid</small><b>${esc(v.cngKit)} · ${v.puc ? 'Yes' : 'No'}</b></div><div><small>Financed</small><b>${S.fin && S.fin.financed === 'Yes' ? `${esc(S.fin.agreement)} · ${esc(S.fin.financier)}` : 'No'}</b></div><div><small>First registration</small><b>${fmtD(v.firstReg)} (${vehAge()})</b></div><div><small>RTO / zone</small><b>${esc(v.rto)} · ${esc(v.zone)}</b></div>
   </div>${ds.length ? '<p class="muted small" style="margin:10px 0 0">Values in amber differ from VAHAN.</p>' : ''}</div></details>
   <details class="sum"><summary>Owner and previous policy</summary><div class="sb"><div class="kv">
     <div><small>Owner</small><b>${esc(o.name)}</b></div><div><small>Date of birth</small><b>${fmtD(o.dob)}</b></div><div><small>Driving licence</small><b>${esc(o.dl)}</b></div>
@@ -1091,7 +1187,7 @@ function s5() {
   </div></div></details>
   <details class="sum"><summary>Coverage</summary><div class="sb"><div class="kv">
     <div><small>Product</small><b>1005 · Private car liability only</b></div><div><small>Policy period</small><b>${fmtD(pd.start)} to ${fmtD(pd.end)}</b></div><div><small>Business type</small><b>Rollover</b></div>
-    <div><small>Third-party liability</small><b>Bodily injury as per law · TPPD ${S.cov.tppd === '6000' ? '₹6,000' : '₹7,50,000'}</b></div><div><small>Owner-driver PA</small><b>₹15,00,000</b></div>
+    <div><small>Third-party liability</small><b>Bodily injury as per law · TPPD ${S.cov.tppd === '6000' ? '₹6,000' : '₹7,50,000'}</b></div><div><small>Owner-driver PA</small><b>₹15,00,000 · nominee ${esc(S.nom.name || '—')} (${esc(S.nom.rel || '—')})</b></div>
     <div><small>Optional PA</small><b>${[S.cov.occ.on && `Occupants ${inr(S.cov.occ.si)} × ${S.cov.occ.n}`, S.cov.aod.on && `Owner-driver ${inr(S.cov.aod.si)}`, S.cov.named.on && `Named ${inr(S.cov.named.si)} × ${S.cov.named.n}`].filter(Boolean).join(' · ') || 'None'}</b></div>
   </div></div></details>
   <details class="sum" open><summary>Premium breakup${two ? ` · Quote ${sel}` : ''}</summary><div class="sb">${breakup}</div></details>
@@ -1101,7 +1197,7 @@ function s5() {
   <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 10px">Customer consent</h3>
   ${ok ? `<div class="box ok"><b>${esc(o.name)} accepted ${inr(amt, 2)} by OTP</b> at ${hhmm(S.consent.at)}.</div>` : `<div class="box info">Send the quote to ${esc(o.name)} on ${esc(o.mobile)}. The customer reads the summary and accepts with an OTP. ${S.consent.status === 'done' ? '<b>The amount changed after the last consent, so send it again.</b>' : ''}</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="consent">Send quote to customer</button></div>`}
   ${S.errs.consent ? `<div class="ferr" style="margin-top:8px">${esc(S.errs.consent)}</div>` : ''}
-  <div class="actions"><button class="btn quiet" data-act="back">Back</button><span class="grow"></span><button class="btn primary" data-act="next" ${offline() ? 'disabled' : ''}>Create proposal in Easy PA</button></div>`;
+`;
 }
 function createProposal(silent, t) {
   if (S.basis === 'A' && refNeeded()) { revertTier2(); log(`Partner · ${PARTNER.name}`, 'Chose Quote A: proposal uses VAHAN values, no referral needed', t); }
@@ -1165,7 +1261,7 @@ function s6() {
   <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 10px">Loaded from Easy PA</h3>
   <div class="kv"><div><small>Proposal</small><b>${esc(S.proposal)}</b></div><div><small>Proposal status</small><b>${ps[0]}</b></div><div><small>Policy status</small><b>${ps[1]}</b></div>
     <div><small>Policy number</small><b>—</b></div><div><small>Due premium</small><b>${inr(B.total, 2)}</b></div><div><small>Quote hold</small><b>${holdLeft()}</b></div></div>
-  ${S.closed ? '' : `<div class="actions"><span class="grow"></span><button class="btn primary" data-act="next" ${canPay() ? '' : 'disabled'}>Continue to payment</button></div>`}`;
+`;
 }
 const last = () => S.ref.decisions[S.ref.decisions.length - 1] || {};
 
@@ -1180,7 +1276,7 @@ function s7() {
       <div><small>Period</small><b>${fmtD(pol.start)} 00:00 to ${fmtD(pol.end)} 23:59</b></div><div><small>Insured</small><b>${esc(S.owner.name)}</b></div><div><small>Vehicle</small><b>${esc(regStr())} · ${esc(S.veh.make)} ${esc(S.veh.model)} ${esc(S.veh.variant)} · ${esc(S.veh.cc)} cc</b></div></div>
     ${snapNote ? `<div class="box info" style="margin-top:14px"><b>Underwriting remark on the policy:</b> ${S.ref.status === 'approved' ? `Vehicle details verified by underwriter against the RC on ${fmtD(isoD(new Date(snapNote.at)))}. VAHAN record differs; the customer is advised to get it corrected at the RTO.` : `Policy issued on VAHAN-recorded vehicle details after underwriter review on ${fmtD(isoD(new Date(snapNote.at)))}.`}</div>` : ''}
     <h3 style="font-size:15px;color:var(--brand-ink);margin:22px 0 6px">Audit trail</h3>${timeline()}
-    <div class="actions"><button class="btn ghost" data-act="share">Share policy with customer</button><span class="grow"></span><button class="btn primary" data-act="startnew">Start a new quote</button></div>`;
+    <div class="row" style="margin-top:18px"><button class="btn ghost" data-act="share">Share policy with customer</button><button class="btn ghost" data-act="startnew">Start a new quote</button></div>`;
   }
   let fields = '';
   if (P.mode === 'Cash') fields = `<div class="grid">${roFld('Amount received', inr(p.total, 2))}${fld('pay.cashDate', 'Received on', { type: 'date', req: 1, max: isoD(TODAY) })}${roFld('Collected by', `${PARTNER.name} · ${PARTNER.code}`)}</div>`;
@@ -1195,7 +1291,7 @@ function s7() {
   <div style="margin-top:14px">${fields}</div>
   ${S.errs.pay ? `<div class="ferr" style="margin-top:8px">${esc(S.errs.pay)}</div>` : ''}
   ${S.busy ? `<div class="checks">${S.busy.steps.map((t, i) => `<div>${S.busy.phase > i ? '<span class="tick">✓</span>' : S.busy.phase === i ? '<span class="spin"></span>' : '<span class="tick" style="opacity:.2">·</span>'}<span>${t}</span></div>`).join('')}</div>` : ''}
-  <div class="actions"><span class="grow"></span><button class="btn primary" data-act="pay" ${S.busy || off ? 'disabled' : ''}>Pay ${inr(p.total)}</button></div>`;
+`;
 }
 function timeline() {
   return `<div class="timeline">${S.audit.slice().reverse().map(a => `<div><time>${hhmm(a.t)}</time><span>${esc(a.what)}<small>${esc(a.who)}</small></span></div>`).join('')}</div>`;
@@ -1278,7 +1374,26 @@ function paCase() {
     <div class="row" style="margin-top:14px"><button class="pbtn" data-act="uwsubmit">Submit decision</button><button class="pbtn sec" data-act="palist">Back to worklist</button></div>`
     : `<div class="box ${s === 'approved' ? 'ok' : s === 'declined' ? 'bad' : 'warn'}"><b>${({ approved: 'Approved on partner values', counter: 'Approved on VAHAN values (counter-offer)', info: 'More information requested from the partner', declined: 'Declined' })[s] || 'Decision recorded'}</b> · ${esc(UW.name)}, ${last().at ? fmtT(last().at) : ''}<br>“${esc(last().comment || '')}”${s === 'info' ? '<br>Waiting for the partner to upload the document.' : ''}</div>
       <div class="row" style="margin-top:12px"><button class="pbtn" data-act="setview" data-v="agent">Go to partner portal</button><button class="pbtn sec" data-act="palist">Back to worklist</button></div>`;
-  const vehSec = `<div class="pgrid">${paF('Registration No', regStr())}${paF('Make', v.make, flagOf('veh.make'))}${paF('Model', v.model, flagOf('veh.model'))}${paF('Variant', v.variant, flagOf('veh.variant'))}${paF('Fuel Type', v.fuel, flagOf('veh.fuel'))}${paF('Cubic Capacity (CC)', v.cc, flagOf('veh.cc'))}${paF('Seating Capacity', v.seats, flagOf('veh.seats'))}${paF('Vehicle Color', v.colour)}${paF('Registration Authority (RTO)', v.rto, flagOf('veh.rto'))}${paF('Date of First Registration', fmtD(v.firstReg), flagOf('veh.firstReg'))}${paF('Chassis No', v.chassis)}${paF('Engine No', v.engine)}</div>`;
+  const f = S.fin || {}; const nm = S.nom; const c = S.cov; const pq = curPrem();
+  const vehSec = `<div class="pgrid">${paF('BH Series', S.reg.bh ? 'Yes' : 'No')}${paF('Registration Number', [S.reg.b1, S.reg.b2, S.reg.b3, S.reg.b4].join(' - '))}${paF('Vehicle Purchase Date', fmtD(v.purchase))}${paF('Date of First Registration', fmtD(v.firstReg), flagOf('veh.firstReg'))}
+    ${paF('Vehicle Age', vehAge())}${paF('Registration Authority (RTO)', v.rto, flagOf('veh.rto'))}${paF('RTO Zone / Rating Zone', v.zone, flagOf('veh.zone'))}${paF('Vehicle Category', v.category)}
+    ${paF('Vehicle Body Type', v.body)}${paF('Vehicle Usage', v.usage)}${paF('Make', v.make, flagOf('veh.make'))}${paF('Model', v.model, flagOf('veh.model'))}
+    ${paF('Variant', v.variant, flagOf('veh.variant'))}${paF('Fuel Type', v.fuel, flagOf('veh.fuel'))}${paF('Engine Number/Motor No', v.engine)}${paF('Chassis Number', v.chassis)}
+    ${paF('Seating Capacity', v.seats, flagOf('veh.seats'))}${paF('Cubic Capacity (CC)/ KW', v.cc, flagOf('veh.cc'))}${paF('Owner Serial Number', v.ownerSerial)}${paF('Vehicle Color', v.colour)}
+    ${paF('Manufacture Year', '01/01/' + v.mfgYear)}${paF('Odometer Reading', v.odometer)}${paF('CNG/LPG Kit Applicable', v.cngKit)}${paF('Is PUC Certificate Valid', v.puc ? '☑ Yes' : '☐ No')}</div>`;
+  const pd2 = polDates();
+  const finSec = `<div class="pgrid">${paF('Is Financed', f.financed || 'No')}${paF('Financier Name', f.financed === 'Yes' ? f.financier : '')}${paF('Agreement Type', f.financed === 'Yes' ? f.agreement : '')}${paF('Financier Branch Location', f.financed === 'Yes' ? f.branch : '')}</div>`;
+  const motorSec = `<div class="pgrid">${paF('Motor Policy Type', 'ThirdParty Only')}${paF('New Vehicle?', 'No')}${paF('Type of cover opted', 'Annual')}${paF('Policy Term for TP', '1 Year')}${paF('Policy TP Start Date', fmtD(pd2.start))}${paF('Policy TP End Date', fmtD(pd2.end))}${paF('CPA Term', '1 Year')}${paF('CPA Start Date', fmtD(pd2.start))}${paF('CPA End Date', fmtD(pd2.end))}</div>`;
+  const ck = (on, l) => `<div class="pck">${on ? '☑' : '☐'} ${l}</div>`;
+  const covSec = `<div class="stack">${ck(true, 'Liability to Third Parties')}<div class="pgrid">${paF('Basic TP Premium', pq.basic.toFixed(2))}${paF('Net TP Premium', pq.netTP.toFixed(2))}</div>${ck(true, 'Third Party Bodily Injury')}${ck(true, 'Third Party Property Damage')}<div class="pgrid">${paF('TPPD Limit', c.tppd === '6000' ? 'Rs.6,000' : 'Rs.7,50,000')}</div>
+    ${ck(v.cngKit === 'Yes' || v.fuel === 'CNG', 'IMT.25 CNG/LPG Kit')}${ck(true, 'Personal Accident Cover for Owner Driver')}<div class="pgrid">${paF('PA Cover Sum Insured', '1,500,000.00')}${paF('CPA Premium (PACOD)', pq.cpa.toFixed(2))}</div>
+    ${ck(c.occ.on, 'Personal Accident Cover for Occupants')}${c.occ.on ? `<div class="pgrid">${paF('Capital Sum Insured', Number(c.occ.si).toLocaleString('en-IN'))}${paF('Number of Persons', c.occ.n)}</div>` : ''}
+    ${ck(c.aod.on, 'Additional PA Cover for Owner-Driver')}${c.aod.on ? `<div class="pgrid">${paF('Additional PA Cover for Owner-Driver - SI', Number(c.aod.si).toLocaleString('en-IN'))}</div>` : ''}
+    ${ck(c.named.on, 'Additional PA Cover for Named Passengers')}${c.named.on ? `<div class="pgrid">${paF('Sum Insured', Number(c.named.si).toLocaleString('en-IN'))}${paF('Number of Persons', c.named.n)}</div>` : ''}
+    ${ck(true, 'CPA owner driver cover')}${ck(v.vintage, 'Vintage Car')}</div>`;
+  const nomSec = `<div class="pgrid" style="margin-bottom:10px">${paF('Total % Share', '100%')}</div><div class="scroll"><table class="ptbl"><thead><tr><th>Nominee Name</th><th>Nominee Relationship</th><th>Age Of Nominee</th><th>% Share</th><th>Mobile no. of Nominee</th><th>Email id of Nominee</th><th>Present &amp; Permanent Address</th><th>Beneficiary Name</th><th>Appointee Name</th><th>Appointee Relationship</th></tr></thead><tbody><tr><td>${esc(nm.name)}</td><td>${esc(nm.rel)}</td><td>${esc(nm.age)}</td><td>100.00</td><td>${esc(nm.mobile)}</td><td>${esc(nm.email)}</td><td>${esc(nm.addr)}</td><td></td><td>${esc(nm.appName)}</td><td>${esc(nm.appRel)}</td></tr></tbody></table></div>`;
+  const addrSec = `<div class="pgrid">${['Address Line 1:addr1', 'Address Line 2:addr2', 'Address Line 3:addr3', 'Landmark:landmark', 'Pincode:pin', 'Area:area', 'City:city', 'District:district', 'State:state'].map(x => { const [l, k] = x.split(':'); return paF(l, S.owner[k] || ''); }).join('')}</div>`;
+  const premSec = `<table class="ptbl" style="max-width:460px"><tbody>${[['Premium Before Tax', pq.before], ['Stamp Duty Non Recoverable', pq.stamp], ['IGST', pq.igst], ['CGST', pq.cgst], ['SGST', pq.sgst], ['Due Premium', pq.total], ['Total Premium', pq.total]].map(([l, a]) => `<tr><td>${l}</td><td style="text-align:right"><b>${inr(a, a % 1 ? 2 : 0)}</b></td></tr>`).join('')}</tbody></table>`;
   const cnt = t => allDocs().filter(d => d.type === t || (t === 'RC' && /^RC/.test(d.type))).length;
   const docs = `<div class="tree"><b>📁 (${allDocs().length}) PolicyAdmin_${esc(S.proposal)}</b>
     <div>(${cnt('RC')}) RC Copy Upload</div><div>(${S.qdocs.prevpol.length}) Previous Policy Copy Upload</div><div>(${S.qdocs.pis.length}) Pre-inspection Photos Upload</div><div>(${S.qdocs.pform.length}) Proposal Form Signed Copy</div><div>(${allDocs().filter(d => !/^RC/.test(d.type) && !Object.values(QDOCS).includes(d.type)).length}) Proof for Changed Values</div></div>`;
@@ -1288,8 +1403,14 @@ function paCase() {
   ${paSec('dec', 'Underwriting Decision', decide, open)}
   ${paSec('pol', 'Policy Information', `<div class="pgrid">${paF('Product', 'PCAR - Motor Private Car')}${paF('Business Product Code', '1005 - Motor Private Car – Liability (TP) Only')}${paF('Business Category', 'Direct Business & Coinsurance Outwards')}${paF('Channel Type', 'Agency – POSP (Partner portal)')}${paF('Proposal No', S.proposal)}${paF('Policy No', S.policy ? S.policy.no : '')}${paF('Proposal Status', ps[0])}${paF('Policy Status', ps[1])}${paF('Business From', 'Rollover')}${paF('Proposal Date', fmtT(S.createdAt))}${paF('Effective Date', fmtD(pd.start) + ' 00:00:00')}${paF('Expiry Date', fmtD(pd.end) + ' 23:59:59')}${paF('Organization', 'West Zone')}${paF('Premium Currency', 'INR')}</div>`)}
   ${paSec('ch', 'Sales Channel Information', `<div class="pgrid">${paF('Sales Channel Code/Name', `${PARTNER.code} - ${PARTNER.name}`)}${paF('Parent Sales Channel', 'Pune Branch – Agency')}${paF('Channel Type', 'POSP')}</div>`)}
-  ${paSec('cust', 'Customer Information', `<div class="scroll"><table class="ptbl"><thead><tr><th>Customer Number</th><th>Customer Type</th><th>Customer Name</th><th>Mobile</th></tr></thead><tbody><tr><td>PI-26-00000418</td><td>IndiCustomer</td><td>${esc(S.owner.name)}</td><td>${esc(S.owner.mobile)}</td></tr></tbody></table></div>`)}
+  ${paSec('cust', 'Customer Information', `<div class="scroll"><table class="ptbl"><thead><tr><th>Customer Number</th><th>Customer Type</th><th>Customer Name</th><th>Date of Birth</th><th>Mobile</th><th>Email</th><th>Driving Licence</th></tr></thead><tbody><tr><td>PI-26-00000418</td><td>IndiCustomer</td><td>${esc(S.owner.name)}</td><td>${fmtD(S.owner.dob)}</td><td>${esc(S.owner.mobile)}</td><td>${esc(S.owner.email)}</td><td>${esc(S.owner.dl)}</td></tr></tbody></table></div>`)}
+  ${paSec('addr', 'Address Information', addrSec)}
+  ${paSec('fin', 'Finance Information', finSec)}
+  ${paSec('motor', 'Motor Details', motorSec)}
   ${paSec('veh', 'Vehicle Details', vehSec)}
+  ${paSec('cov', 'Coverage Details', covSec)}
+  ${paSec('nom', 'Nominee Details', nomSec)}
+  ${paSec('prem', 'Premium', premSec)}
   ${paSec('docs', 'Documents', docs)}
   ${paSec('hist', 'History', timeline())}`;
 }
@@ -1372,6 +1493,11 @@ function toast(msg, actLabel, fn) {
 }
 function live(path) {
   if (TRACK[path]) { const id = path.replace(/\./g, '-'); const f = document.getElementById('f-' + id); if (f) { f.classList.toggle('chg', !!diffOf(path)); const dn = document.getElementById('d-' + id); if (dn) dn.innerHTML = diffNote(path); } }
+  if (path.startsWith('owner.') && ADDR_KEYS.includes(path.slice(6)) && S.vahan) {
+    const f = document.getElementById('f-' + path.replace(/\./g, '-')); if (f) f.classList.toggle('chg', norm(getP(S, path)) !== norm(vahanVal(path)));
+    const fa = document.getElementById('f-owner-addr'); if (fa) fa.classList.toggle('chg', !!diffOf('owner.addr'));
+    const da = document.getElementById('d-owner-addr'); if (da) da.innerHTML = diffNote('owner.addr');
+  }
   const patch = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
   if (S.vahan) { patch('rail', railInner()); patch('totcard', totInner()); patch('tpbox', tpInner()); }
   save();
@@ -1384,6 +1510,8 @@ function bindVal(t) {
   if (path === 'veh.make') { const m = Object.keys(MAKES[v])[0]; S.veh.model = m; applyVariant(MAKES[v][m][0]); }
   if (path === 'veh.model') applyVariant(MAKES[S.veh.make][v][0]);
   if (path === 'veh.variant') { const r = ((MAKES[S.veh.make] || {})[S.veh.model] || []).find(x => x[0] === v); if (r) applyVariant(r); }
+  if (path === 'owner.pin') { const pm = PINS[v]; S.owner.area = pm ? pm.areas[0] : ''; S.owner.city = pm ? pm.city : ''; S.owner.district = pm ? pm.district : ''; S.owner.state = pm ? pm.state : ''; }
+  if (path.startsWith('owner.') && ADDR_KEYS.includes(path.slice(6))) withAddr(S.owner);
   if (path === 'reg.bh') { S.reg.b2 = v ? 'BH' : ''; S.reg.b1 = ''; S.reg.b3 = ''; S.reg.b4 = ''; S.regErr = ''; }
   if (path === 'uw.choice' && (!S.uw.comment || Object.values(UW_SUGGEST).includes(S.uw.comment))) { S.uw.comment = UW_SUGGEST[v]; if (v === 'info' && !S.uw.infoMsg) S.uw.infoMsg = UW_SUGGEST.info; }
   if (path === 'pay.mode') { S.errs = {}; }
@@ -1403,16 +1531,18 @@ const ACT = {
   newquote: () => { if (!S.vahan || S.policy || S.closed) resetQuote(); S.screen = 'quote'; render(); },
   startnew: () => { resetQuote(); S.screen = 'quote'; render(); scrollTopWork(); },
   pending: () => { if (S.proposal && S.ref.status !== 'none') goStep(6); else { S.screen = 'home'; render(); } },
-  gostep: t => { const n = +t.dataset.n; if (S.proposal && n < 6) { toast('The proposal is created, so the details are locked. Start a new quote to change them.'); return; } S.view = 'agent'; goStep(n); },
+  gostep: t => { const n = +t.dataset.n; S.view = 'agent'; goStep(n); },
   gostep1: () => goStep(1),
   search: () => doSearch(),
   brandnew: () => { S.modal = { type: 'brandnew' }; render(); },
   acc: t => { S.open[t.dataset.k] = !S.open[t.dataset.k]; render(); },
-  undo: t => { const p = t.dataset.p; setP(S, p, vahanVal(p)); if (p === 'veh.variant') { const r = ((MAKES[S.veh.make] || {})[S.veh.model] || []).find(x => x[0] === S.veh.variant); if (r) applyVariant(r); } render(); },
+  undo: t => { const p = t.dataset.p; setTracked(p, vahanVal(p)); if (p === 'veh.variant') { const r = ((MAKES[S.veh.make] || {})[S.veh.model] || []).find(x => x[0] === S.veh.variant); if (r) applyVariant(r); } render(); },
   back: () => { let n = S.step - 1; if (n === 3 && S.skip3) n = 2; goStep(Math.max(1, n)); },
   next: () => {
+    if (S.proposal && S.step < 6) { let n = S.step + 1; if (n === 3 && S.skip3) n = 4; goStep(n); return; }
+    if (S.step === 1) { if (S.vahan && S.key === regKey()) goStep(2); else doSearch(); return; }
     if (S.step === 2) { if (!validate2()) { render(); return; } const d = diffs(); if (d.length) { S.cmp = d; S.cmp.forEach(x => { if (S.dec[x.path] && !['mine', 'vahan'].includes(S.dec[x.path])) delete S.dec[x.path]; }); S.skip3 = false; goStep(3); } else { S.cmp = []; S.skip3 = true; goStep(4); toast('All values match VAHAN. No comparison is needed.'); } return; }
-    if (S.step === 3) { if (!validate3()) { render(); return; } S.cmp.filter(d => S.dec[d.path] === 'vahan').forEach(d => setP(S, d.path, d.vahan)); const kept = S.cmp.filter(d => S.dec[d.path] === 'mine'); if (kept.length) log(`Partner · ${PARTNER.name}`, `Kept ${kept.map(d => `${d.label} ${showVal(d.path, d.mine)} (VAHAN ${showVal(d.path, d.vahan)})`).join('; ')}. Reason: ${S.reason || 'cosmetic, verified against RC'}`); S.view4 = 'B'; S.basis = refNeeded() ? S.basis : 'B'; goStep(4); return; }
+    if (S.step === 3) { if (!validate3()) { render(); return; } S.cmp.filter(d => S.dec[d.path] === 'vahan').forEach(d => setTracked(d.path, d.vahan)); const kept = S.cmp.filter(d => S.dec[d.path] === 'mine'); if (kept.length) log(`Partner · ${PARTNER.name}`, `Kept ${kept.map(d => `${d.label} ${showVal(d.path, d.mine)} (VAHAN ${showVal(d.path, d.vahan)})`).join('; ')}. Reason: ${S.reason || 'cosmetic, verified against RC'}`); S.view4 = 'B'; S.basis = refNeeded() ? S.basis : 'B'; goStep(4); return; }
     if (S.step === 4) { if (!validate4()) { render(); return; } goStep(5); return; }
     if (S.step === 5) {
       const amt = refNeeded() && S.basis === 'A' ? quoteA().total : quoteB().total;
@@ -1481,6 +1611,7 @@ function presetCase4() {
   log('System · VAHAN', `Vehicle record ${S.vahan.ref} fetched for MH 12 RK 4521`, t0); log('System · IIB', 'Claim history checked: 0 claims, total loss: No', t0 + 2000);
   applyVariant(MAKES.Hyundai.Creta[1]); S.veh.colour = 'White';
   S.cmp = diffs(); S.cmp.forEach(x => S.dec[x.path] = 'mine'); S.ver['veh-colour'] = true;
+  S.veh.puc = true; S.nom = { name: 'Neha Sharma', rel: 'Spouse', age: 35, mobile: '98220 11223', email: '', addr: 'Same as owner', appName: '', appRel: '' };
   S.reason = REASONS[0]; S.remarks = 'Customer owns a 2023 Creta 1.5 SX (1497 cc). The RC shows 1497 cc. VAHAN still shows the older 1.6 variant.'; S.declare = true;
   S.docs = [mkDoc('RC copy (front)', sampleRC(), 'RC_MH12RK4521_front.svg', true)];
   log(`Partner · ${PARTNER.name}`, 'Kept Variant 1.5 SX Petrol (VAHAN 1.6 SX Petrol); Cubic capacity 1497 cc (VAHAN 1591 cc); Vehicle colour White (VAHAN Pearl White). Reason: ' + S.reason, t0 + 4 * 60000);

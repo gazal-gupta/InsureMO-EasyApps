@@ -66,11 +66,16 @@ Payment happens only after the underwriter's decision and the customer's consent
 - Motor Underwriting change list: 4-box registration number with BH series rules, renamed buttons, owner details, previous policy and claims, comparison with proof upload, coverage and PA sections, premium breakup, extra document types, payment modes, proposal number shown in the title once Easy PA creates it.
 - Motor Private Car BSD V0.1 and Product Memo V1.5: product 1005, field list, validation and referral rules, VAHAN and IIB integrations.
 
+## Easy PA field mapping
+
+`FIELD-MAPPING.md` maps every portal field to the shared Easy PA Motor screens: Policy Information, Sales Channel, Customer, Address Information, Finance Information, Motor Details, Vehicle Details, Coverage Details, Nominee Details, Premium and Documents. It also lists the gaps that need a decision. The simulated Easy PA case screen shows the same sections, so the mapping is visible in the demo.
+
 ## Files
 
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app: HTML, CSS and JavaScript, no build step |
+| `FIELD-MAPPING.md` | Portal field to Easy PA screen mapping, with gaps |
 | `manifest.webmanifest` | PWA name, colours and icons |
 | `sw.js` | Service worker: caches the app shell so it opens offline |
 | `icons/` | App icons (192, 512 and maskable 512) |
