@@ -88,6 +88,7 @@ A separate page for the scenario "a customer asks to change an active motor poli
 |---|---|
 | `motor-new-business.html` | Motor new business (Case 4): HTML, CSS and JavaScript, no build step |
 | `FIELD-MAPPING.md` | Portal field to Easy PA screen mapping, with gaps |
+| `EASYPA-SCREEN-AND-RULE-MAPPING.md` | Each portal step (new business and endorsement) linked to its Easy PA screen and the business rules applied, with rule sources and gaps |
 | `motor-endorsement.html` | Mid-term policy change (endorsement) demo with open claim; separate from new business |
 | `manifest.webmanifest` | PWA name, colours and icons |
 | `sw.js` | Service worker: caches the app shell so it opens offline |
