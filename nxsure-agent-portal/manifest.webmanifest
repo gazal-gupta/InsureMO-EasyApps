@@ -3,7 +3,7 @@
   "short_name": "NxSure Partner",
   "description": "Motor private car quote and issuance for NxSure partners, linked to InsureMO Easy PA. Demo prototype with simulated data.",
   "id": "./",
-  "start_url": "./index.html",
+  "start_url": "./motor-new-business.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",

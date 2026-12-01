@@ -1,10 +1,10 @@
 // Service worker for the NxSure Partner Portal demo.
 // App shell: cache first, so the portal opens without a network connection.
 // Google Fonts: stale-while-revalidate, so the typeface also works offline after the first visit.
-const VERSION = 'nxsure-partner-v1';
+const VERSION = 'nxsure-partner-v2';
 const SHELL = [
-  './',
-  './index.html',
+  './motor-new-business.html',
+  './motor-endorsement.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
         const copy = res.clone();
         caches.open(VERSION).then((c) => c.put(req, copy));
         return res;
-      }).catch(() => caches.match('./index.html')))
+      }).catch(() => caches.match('./motor-new-business.html')))
     );
   }
 });

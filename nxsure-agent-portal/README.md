@@ -16,9 +16,9 @@ cd nxsure-agent-portal
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080. To install it on a phone or tablet, host the folder on any HTTPS static host (for example GitHub Pages) and use **Install app** in the header.
+Open http://localhost:8080/motor-new-business.html (new business) or http://localhost:8080/motor-endorsement.html (endorsement). To install it on a phone or tablet, host the folder on any HTTPS static host (for example GitHub Pages) and use **Install app** in the header.
 
-Opening `index.html` directly from disk also works, without install or offline support.
+Opening `motor-new-business.html` directly from disk also works, without install or offline support.
 
 ## Demo controls (dark bar at the top)
 
@@ -70,7 +70,7 @@ Payment happens only after the underwriter's decision and the customer's consent
 
 `FIELD-MAPPING.md` maps every portal field to the shared Easy PA Motor screens: Policy Information, Sales Channel, Customer, Address Information, Finance Information, Motor Details, Vehicle Details, Coverage Details, Nominee Details, Premium and Documents. It also lists the gaps that need a decision.
 
-## Second scenario: mid-term policy change (`endorsement.html`)
+## Second scenario: mid-term policy change (`motor-endorsement.html`)
 
 A separate page for the scenario "a customer asks to change an active motor policy that has an open claim". It does not change the new business flow; it only links to it.
 
@@ -86,9 +86,9 @@ A separate page for the scenario "a customer asks to change an active motor poli
 
 | File | Purpose |
 |---|---|
-| `index.html` | The whole app: HTML, CSS and JavaScript, no build step |
+| `motor-new-business.html` | Motor new business (Case 4): HTML, CSS and JavaScript, no build step |
 | `FIELD-MAPPING.md` | Portal field to Easy PA screen mapping, with gaps |
-| `endorsement.html` | Mid-term policy change (endorsement) demo with open claim; separate from new business |
+| `motor-endorsement.html` | Mid-term policy change (endorsement) demo with open claim; separate from new business |
 | `manifest.webmanifest` | PWA name, colours and icons |
 | `sw.js` | Service worker: caches the app shell so it opens offline |
 | `icons/` | App icons (192, 512 and maskable 512) |

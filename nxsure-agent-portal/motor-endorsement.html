@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NxSure Policy Changes</title>
+<title>Motor Endorsement</title>
 <meta name="description" content="Mid-term motor policy change (endorsement) for NxSure partners, linked to InsureMO Easy PA underwriting. Demo prototype with simulated data.">
 <meta name="theme-color" content="#0E7A55">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -716,7 +716,7 @@ function demoBar() {
     <span class="lbl">Demo</span>
     <span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'device', 'desktop', 'Desktop')}${seg('setdevice', 'device', 'tablet', 'Tablet')}${seg('setdevice', 'device', 'phone', 'Phone')}</span>
     <span class="spacer"></span>
-    <a class="dbtn" href="index.html" style="text-decoration:none">New business demo</a>
+    <a class="dbtn" href="motor-new-business.html" style="text-decoration:none">New business demo</a>
     <button class="dbtn" data-act="preset">Jump to CNG kit referral</button>
     <button class="dbtn" data-act="notes" aria-pressed="${S.notes}">Presenter notes</button>
     <button class="dbtn" data-act="reset">Reset demo</button>
@@ -727,8 +727,8 @@ function demoBar() {
 function pHeader() {
   const unread = S.notif.filter(n => n.unread).length;
   return `<header class="phead">
-    <a class="brand" href="index.html" aria-label="NxSure Partner home" style="text-decoration:none">${I.shield}<span>NxSure<small>Partner · Motor</small></span></a>
-    <nav class="pnav" aria-label="Main"><a class="navlink" href="index.html">New business</a><button aria-current="page" data-act="restart">Policy changes</button></nav>
+    <a class="brand" href="motor-new-business.html" aria-label="NxSure Partner home" style="text-decoration:none">${I.shield}<span>NxSure<small>Partner · Motor</small></span></a>
+    <nav class="pnav" aria-label="Main"><a class="navlink" href="motor-new-business.html">New business</a><button aria-current="page" data-act="restart">Policy changes</button></nav>
     <div class="right">
       <span class="netchip"><i></i><span>Online</span></span>
       <div class="bellwrap"><button class="iconbtn" data-act="bell" aria-label="Notifications${unread ? `, ${unread} unread` : ''}">${I.bell}${unread ? `<span class="badge">${unread}</span>` : ''}</button>
@@ -1051,7 +1051,7 @@ function e7() {
 /* ---------------- nav bar ---------------- */
 function navBar() {
   const n = S.step; const busy = !!(S.busy || S.searching); const s = sub();
-  const back = n === 1 ? '<a class="btn quiet" href="index.html">Back to home</a>' : `<button class="btn quiet" data-act="back" ${busy ? 'disabled' : ''}>Back</button>`;
+  const back = n === 1 ? '<a class="btn quiet" href="motor-new-business.html">Back to home</a>' : `<button class="btn quiet" data-act="back" ${busy ? 'disabled' : ''}>Back</button>`;
   let next = '';
   if (n === 1) next = S.pol ? '<button class="btn primary" data-act="next">Continue with this policy</button>' : '';
   else if (n === 2) next = S.endt ? '<button class="btn primary" data-act="next">Next</button>' : `<button class="btn primary" data-act="next" ${s && s.na ? 'disabled' : ''}>Create endorsement and calculate</button>`;
