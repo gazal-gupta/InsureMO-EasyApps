@@ -14,7 +14,7 @@
 
 /* Layout: demo control bar on top; below it either the partner PWA (stepper | work card | quote rail,
    driven by container queries so the Phone and Tablet frames reflow like a real device)
-   or the simulated Easy PA back office (navy bar, grey field grid). Palette from the NxSure
+   Underwriter decisions are recorded from the Presenter notes panel. Palette from the NxSure
    Motor Underwriting screens: deep green actions, amber current step, cool grey ground. */
 :root{
   --bg:#F2F5F3; --surface:#FFFFFF; --surface-2:#F6F8F7; --line:#DCE4E0; --ink:#15211C; --muted:#5A6962;
@@ -341,59 +341,6 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .drawer li small{display:block;color:var(--muted)}
 .drawer code{background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
 
-/* ---------- Easy PA back office ---------- */
-.pa{background:var(--pa-bg);color:var(--pa-head);min-height:calc(100vh - 46px)}
-.pabar{background:var(--pa-bar);color:var(--pa-bar-ink);display:flex;align-items:center;gap:20px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap}
-.pabar .logo{font-weight:700;font-size:16px;letter-spacing:.01em}
-.pabar .logo span{opacity:.65;font-weight:500;margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3)}
-.pabar nav{display:flex;gap:4px;flex-wrap:wrap}
-.pabar nav button{background:transparent;border:0;color:var(--pa-bar-ink);opacity:.75;padding:6px 10px;border-radius:6px;cursor:pointer}
-.pabar nav button[aria-current="page"]{opacity:1;background:rgba(255,255,255,.14);font-weight:600}
-.pabar .who{margin-left:auto;font-size:12.5px;opacity:.85}
-.pawrap{max-width:1380px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.crumb{font-size:12.5px;color:var(--pa-muted);margin-bottom:10px}
-.crumb button{background:none;border:0;color:var(--pa-accent);cursor:pointer;padding:0;font:inherit}
-.pahead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.pahead h1{font-size:20px;color:var(--pa-head)}
-.psec{background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:6px;margin-bottom:12px}
-.psec>button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:14px 16px;cursor:pointer;text-align:left;color:var(--pa-head)}
-.psec>button h2{font-size:16px;font-weight:600;border-left:4px solid var(--pa-bar);padding-left:10px}
-.psec.hot>button h2{border-left-color:var(--amber)}
-.psec>button svg{margin-left:auto;color:var(--pa-muted);transition:transform .2s}
-.psec.closed>button svg{transform:rotate(180deg)}
-.psec .pb{padding:0 16px 16px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 18px}
-.paf{display:flex;flex-direction:column;gap:5px;min-width:0}
-.paf label{font-size:13px;color:var(--pa-muted)}
-.pain{background:var(--pa-field);border:1px solid var(--pa-line);border-radius:4px;padding:8px 10px;min-height:38px;color:var(--pa-head);overflow-wrap:anywhere}
-.pain.flag{border-color:var(--amber);background:var(--amber-soft)}
-.paf small{font-size:12px;color:var(--amber-ink);font-weight:600}
-.ptbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.ptbl th{background:var(--pa-field);text-align:left;font-weight:600;padding:10px;border-bottom:1px solid var(--pa-line);font-size:13px;color:var(--pa-head)}
-.ptbl td{padding:10px;border-bottom:1px solid var(--pa-line);vertical-align:top}
-.ptbl td:first-child{white-space:nowrap}
-.ptbl tr.mine td{background:var(--amber-soft)}
-.ptbl tr.click{cursor:pointer}
-.ptbl tr.click:hover td{background:var(--pa-field)}
-.pbtn{background:var(--pa-accent);color:#fff;border:0;border-radius:4px;padding:9px 16px;font-weight:600;cursor:pointer}
-.pbtn.sec{background:transparent;color:var(--pa-accent);border:1px solid var(--pa-accent)}
-.pbtn[disabled]{opacity:.45;cursor:not-allowed}
-.pa .inp{border-radius:4px;border-color:var(--pa-line);background:var(--pa-surface)}
-.pa .inp:focus{border-color:var(--pa-accent);box-shadow:none}
-.decide{display:grid;gap:10px}
-.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--pa-line);border-radius:6px;padding:12px;cursor:pointer;background:var(--pa-surface)}
-.opt input{margin-top:3px;width:17px;height:17px;accent-color:var(--pa-accent)}
-.opt.sel{border-color:var(--pa-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--pa-accent) 25%,transparent)}
-.opt small{display:block;color:var(--pa-muted)}
-.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-.tree{font-size:13.5px;line-height:1.9}
-.tree div{padding-left:18px}
-.evid{display:flex;gap:10px;flex-wrap:wrap}
-.evid button{border:1px solid var(--pa-line);background:var(--pa-surface);border-radius:6px;padding:6px;cursor:pointer;width:150px;text-align:left;color:var(--pa-head)}
-.evid img{width:100%;height:84px;object-fit:cover;border-radius:4px;display:block;background:#fff}
-.evid small{display:block;font-size:11.5px;color:var(--pa-muted);margin-top:4px}
-.prop{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--info-soft);color:var(--info-ink);margin-left:6px}
-
 /* ---------- container queries: partner shell ---------- */
 @container pshell (max-width: 1120px){
   .wiz{grid-template-columns:220px minmax(0,1fr)}
@@ -474,15 +421,6 @@ a.btn{text-decoration:none}
 .vers{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .vers th,.vers td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .vers th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--surface-2)}
-.patabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--pa-line);margin-bottom:12px;background:var(--pa-surface);border-radius:6px 6px 0 0}
-.patabs button{border:0;background:transparent;padding:12px 14px;cursor:pointer;color:var(--pa-head);white-space:nowrap;font-weight:500;border-bottom:3px solid transparent}
-.patabs button[aria-current="page"]{color:var(--pa-accent);border-bottom-color:var(--pa-accent);font-weight:600}
-.pabottom{position:sticky;bottom:0;background:var(--pa-surface);border-top:1px solid var(--pa-line);padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5;box-shadow:0 -4px 14px rgba(0,0,0,.06);margin-top:12px;border-radius:6px}
-.pabottom .amt{font-size:22px;font-weight:700;margin-right:auto;font-variant-numeric:tabular-nums}
-.pbtn.ghost{background:transparent;color:var(--pa-head);border:1px solid var(--pa-line)}
-.pbtn.red{background:transparent;color:var(--danger);border:1px solid var(--danger)}
-.pbtn.on{outline:3px solid color-mix(in srgb,var(--pa-accent) 35%,transparent)}
-.pacontent{white-space:pre-wrap;background:var(--pa-field);border:1px solid var(--pa-line);border-radius:4px;padding:10px;min-height:60px}
 </style>
 </head>
 <body>
@@ -613,6 +551,7 @@ function fresh() {
 }
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.step) S = Object.assign(fresh(), o, { modal: null, busy: null, searching: false, bell: false }); } } catch (e) {}
+S.view = 'agent';
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function log(who, what, t) { S.audit.push({ t: t || Date.now(), who, what }); }
 function notify(text) { S.notif.unshift({ t: Date.now(), text, unread: true }); }
@@ -775,8 +714,7 @@ function demoBar() {
   const seg = (k, key, v, l) => `<button type="button" data-act="${k}" data-v="${v}" aria-pressed="${S[key] === v}">${l}</button>`;
   return `<div class="demobar"><div class="demobar-in">
     <span class="lbl">Demo</span>
-    <span class="seg" role="group" aria-label="Screen">${seg('setview', 'view', 'agent', 'Partner portal (PWA)')}${seg('setview', 'view', 'pa', 'Easy PA back office')}</span>
-    ${S.view === 'agent' ? `<span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'device', 'desktop', 'Desktop')}${seg('setdevice', 'device', 'tablet', 'Tablet')}${seg('setdevice', 'device', 'phone', 'Phone')}</span>` : ''}
+    <span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'device', 'desktop', 'Desktop')}${seg('setdevice', 'device', 'tablet', 'Tablet')}${seg('setdevice', 'device', 'phone', 'Phone')}</span>
     <span class="spacer"></span>
     <a class="dbtn" href="index.html" style="text-decoration:none">New business demo</a>
     <button class="dbtn" data-act="preset">Jump to CNG kit referral</button>
@@ -1035,7 +973,7 @@ function e5() {
   const track = st === 'stp' ? '' : `<div class="track">${tr('Endorsement created', 'd')}${tr('Customer consent', 'd')}${tr('Sent to underwriter', st !== 'none' ? 'd' : 'c')}${tr(st === 'escalated' ? 'Escalated to zonal' : 'Underwriter decision', ['approved', 'declined'].includes(st) ? 'd' : ['pending', 'escalated', 'requote'].includes(st) ? 'c' : '')}${tr('Issue', st === 'approved' ? 'c' : '')}</div>`;
   let body = '';
   if (st === 'stp') body = '<div class="box ok"><b>No underwriting referral.</b> Continue to issue the endorsement.</div>';
-  else if (st === 'pending' || st === 'escalated') body = `<div class="box info"><b>${st === 'escalated' ? `Escalated to ${UW2.name}, ${UW2.role}` : `With ${UW1.name}, ${UW1.role}`}</b> since ${hhmm(S.uw.sentAt)}. Reason category: ${esc(S.reasonCat)}. You get a notification when they decide. The policy stays on version 00 until then.</div><div class="row" style="margin-top:12px"><button class="btn primary" data-act="openpa">Open the endorsement in Easy PA (demo)</button><button class="btn ghost" data-act="withdraw">Withdraw the request</button></div>`;
+  else if (st === 'pending' || st === 'escalated') body = `<div class="box info"><b>${st === 'escalated' ? `Escalated to ${UW2.name}, ${UW2.role}` : `With ${UW1.name}, ${UW1.role}`}</b> since ${hhmm(S.uw.sentAt)}. Reason category: ${esc(S.reasonCat)}. You get a notification when they decide. The policy stays on version 00 until then.</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="withdraw">Withdraw the request</button></div>`;
   else if (st === 'requote') body = `<div class="box warn"><b>Requote from the underwriter.</b> ${esc(last.note || '')}<br>New effective date: <b>${fmtD(S.eff)}</b>. Endorsement premium: <b>${inr(calc().total, 2)}</b>.<br><span class="muted">“${esc(last.comment)}” · ${esc(last.by)}</span></div>
     ${consentOk() ? `<div class="box ok" style="margin-top:10px">Customer accepted the requote at ${hhmm(S.consent.at)}.</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="resubmit">Resubmit to underwriter</button></div>` : '<div class="row" style="margin-top:10px"><button class="btn primary" data-act="consent">Send requote to customer</button></div>'}`;
   else if (st === 'approved') body = `<div class="box ok"><b>Approved by ${esc(last.by)}.</b><br><span class="muted">“${esc(last.comment)}”</span></div>`;
@@ -1125,70 +1063,7 @@ function navBar() {
   return `<div class="actions navbar">${back}<span class="grow"></span>${next}</div>`;
 }
 
-/* ---------------- Easy PA back office ---------------- */
-const SAMPLE_ROWS = [
-  { task: 'UW-26-000315', ref: 'PP-1001-26-00000098-00-002', prod: '1001 · Comprehensive', cust: 'Meera Iyer', sub: 'IDV revision', recv: '3 h ago', st: 'Pending' },
-  { task: 'UW-26-000311', ref: 'PP-1005-26-00000117-00-001', prod: '1005 · Liability only', cust: 'Karan Malhotra', sub: 'Transfer of ownership', recv: 'Yesterday', st: 'Pending' }
-];
-function paApp() {
-  const lvl = S.uw.status === 'escalated' ? UW2 : UW1;
-  return `<div class="pa"><div class="pabar"><span class="logo">insureMO<span>Easy PA</span></span>
-    <nav aria-label="Easy PA menu"><button>Home</button><button>New Business</button><button aria-current="page" data-act="palist">Underwriting</button><button>Endorsement</button><button>Query</button></nav>
-    <span class="who">${lvl.name} · ${lvl.role}</span></div>
-    <div class="pawrap">${S.paScreen === 'case' && S.endt && S.uw.status !== 'none' && S.uw.status !== 'stp' ? paCase() : paList()}</div></div>`;
-}
-function paList() {
-  const mine = S.endt && !['none', 'stp'].includes(S.uw.status);
-  const stTxt = { pending: 'Pending', escalated: 'Escalated', requote: 'Requoted', approved: 'Approved', declined: 'Declined', withdrawn: 'Withdrawn' }[S.uw.status] || '';
-  return `<div class="crumb">Underwriting › Endorsement worklist</div><div class="pahead"><h1>Endorsement underwriting worklist</h1></div>
-  ${mine ? '' : '<div class="box info" style="margin-bottom:12px">No endorsement referral from the partner portal yet. Send one at step 4, or use <b>Jump to CNG kit referral</b> in the demo bar.</div>'}
-  <div class="psec"><div class="pb" style="padding-top:14px"><div class="scroll"><table class="ptbl"><thead><tr><th>Task</th><th>Endorsement No</th><th>Product</th><th>Customer</th><th>Sub type</th><th>Reason category</th><th>Open claim</th><th>Received</th><th>Status</th></tr></thead><tbody>
-  ${mine ? `<tr class="click mine" data-act="paopen"><td><b>UW-26-000318</b></td><td>${esc(S.endt.no)}</td><td>1005 · Liability only</td><td>${esc(S.pol.owner.name)}</td><td>${esc(sub().label)}</td><td>${esc(S.reasonCat)}</td><td>${claimOpen() ? esc(S.pol.claim.no) : 'No'}</td><td>${hhmm(S.uw.sentAt)}</td><td><b>${stTxt}</b></td></tr>` : ''}
-  ${SAMPLE_ROWS.map(r => `<tr class="click" data-act="pasample"><td>${r.task}</td><td>${r.ref}</td><td>${r.prod}</td><td>${r.cust}</td><td>${r.sub}</td><td>Risk Review</td><td>No</td><td>${r.recv}</td><td>${r.st}</td></tr>`).join('')}</tbody></table></div></div></div>`;
-}
-function paSec(title, body, hot) { return `<section class="psec ${hot ? 'hot' : ''}"><button tabindex="-1"><h2>${title}</h2>${I.up}</button><div class="pb">${body}</div></section>`; }
-function paF(label, val, flag) { return `<div class="paf"><label>${esc(label)}</label><div class="pain ${flag != null ? 'flag' : ''}">${esc(val)}</div>${flag != null ? `<small>Was: ${esc(flag)}</small>` : ''}</div>`; }
-function paCase() {
-  const p = S.pol, n = S.nv, c = calc(), s = sub(); const st = S.uw.status; const open = st === 'pending' || st === 'escalated';
-  const was = path => { const a = getP(p, path), b = getP(n, path); return norm(a) !== norm(b) ? show(a) : null; };
-  const tabs = [['new', 'New Endorsement'], ['prem', 'Premium Adjustment'], ['follow', 'Follow-up'], ['prev', 'Previous Policy'], ['notes', 'Notes'], ['hist', 'Historical Edition'], ['wf', 'Workflow History']];
-  const lvl = st === 'escalated' ? UW2 : UW1;
-  const deltas = [['Before Vat Premium Delta', c.pr], ['IGST Delta', c.g.i], ['CGST Delta', c.g.c], ['SGST Delta', c.g.s], ['Due Premium Delta', round2(c.pr + c.gst)], ['Transfer Fee', c.fee], ['IGST on Transfer Fee', c.fg.i], ['CGST on Transfer Fee', c.fg.c], ['SGST on Transfer Fee', c.fg.s], ['Transfer Fee with Tax', round2(c.fee + c.feeGst)], ['Endo Total Premium', c.total]];
-  const premTab = `<table class="ptbl" style="max-width:520px"><tbody>${deltas.map(([l, v]) => `<tr><td>${l}</td><td style="text-align:right"><b>${inr(v, 2)}</b></td></tr>`).join('')}</tbody></table>`;
-  let tabBody = '';
-  if (S.paTab === 'prem') tabBody = paSec('Premium Adjustment', premTab);
-  else if (S.paTab === 'hist') tabBody = paSec('Historical Edition', versions());
-  else if (S.paTab === 'wf') tabBody = paSec('Workflow History', timeline());
-  else if (S.paTab !== 'new') tabBody = paSec(tabs.find(t => t[0] === S.paTab)[1], '<p class="muted" style="margin:0">Not used in this demo.</p>');
-  else {
-    const ch = changes(); const rs = rules();
-    tabBody = `
-    ${paSec('Endorsement Information', `<div class="pgrid">${paF('Endorsement Number', S.endt.no)}${paF('Endorsement Type', TYPES[S.etype])}${paF('Endorsement Sub Type', s.label)}${paF('Endo Status', S.endt.status)}${paF('Endo Proposal Date', fmtD(isoD(new Date(S.endt.at))))}${paF('Endorsement Effective Date', fmtD(effDate()))}</div>`)}
-    ${paSec('Endorsement Content', `<div class="paf"><label>Auto Content</label><div class="pacontent">${ch.map((x, i) => `${i + 1}. ${esc(x.label)}: from ${esc(show(x.from))} to ${esc(show(x.to))}`).join('\n')}</div></div><label class="check" style="margin-top:10px"><input type="checkbox" disabled> Is Manually Modify Content</label>`)}
-    ${claimOpen() ? paSec('Open Claim on this Policy', `<div class="pgrid">${paF('Claim No', p.claim.no)}${paF('Claim Status', `${p.claim.status} · ${p.claim.stage}`)}${paF('Date of Loss', fmtT(p.claim.acc))}${paF('Outstanding Reserve', inr(p.claim.lines.reduce((a, l) => a + l.reserve, 0), 2))}${paF('Coverages Claimed', p.claim.lines.map(l => l.cov).join('; '))}${paF('Settles on Policy Version', '00 (terms on date of loss)')}</div>`, true) : ''}
-    ${paSec('Underwriting Referral', `<div class="pgrid" style="margin-bottom:10px">${paF('Reason Category', S.reasonCat)}${paF('Partner Remarks', S.remarks || '—')}${paF('Customer Consent', S.consent.at ? `OTP at ${fmtT(S.consent.at)}` : '—')}</div>
-      <table class="ptbl"><thead><tr><th>Rule</th><th>Type</th><th>Result</th><th>Message</th></tr></thead><tbody>${rs.map(r => `<tr><td>${esc(r.id)}<br><small>${esc(r.name)}</small></td><td>${r.type}</td><td>${r.status === 'refer' ? 'Referral' : r.status === 'pass' ? 'Passed' : r.status === 'fail' ? 'Failed' : 'Note'}</td><td>${esc(r.msg)}</td></tr>`).join('')}</tbody></table>
-      <div class="evid" style="margin-top:12px">${S.docs.map(d => `<button data-act="viewdoc" data-id="${d.id}">${/^data:image/.test(d.url || '') ? `<img src="${d.url}" alt="">` : '<span class="pain">PDF</span>'}<small>${esc(d.type)}</small></button>`).join('') || '<span class="muted">No documents</span>'}</div>`, true)}
-    ${paSec('Policy Information', `<div class="pgrid">${paF('Product', 'PCAR - Motor Private Car')}${paF('Business Product Code', '1005 - Motor Private Car – Liability (TP) Only')}${paF('Proposal No', p.proposal)}${paF('Policy No', p.no)}${paF('Proposal Status', 'Issued')}${paF('Policy Status', 'Effective')}${paF('Effective Date', fmtD(p.start) + ' 00:00:00')}${paF('Expiry Date', fmtD(p.end) + ' 23:59:59')}${paF('Organization', 'West Zone')}${paF('Premium Currency', 'INR')}</div>`)}
-    ${paSec('Customer Information', `<div class="pgrid">${paF('Customer Number', p.custNo)}${paF('Customer Type', 'IndiCustomer')}${paF('Customer Name', n.owner.name, was('owner.name'))}${paF('Mobile', n.owner.mobile, was('owner.mobile'))}${paF('Email', n.owner.email, was('owner.email'))}${paF('Pincode', n.owner.pin, was('owner.pin'))}${paF('State', n.owner.state, was('owner.state'))}</div>`)}
-    ${paSec('Vehicle Details', `<div class="pgrid">${paF('Registration Number', [n.reg.b1, n.reg.b2, n.reg.b3, n.reg.b4].join(' - '), norm(regStr(n.reg)) !== norm(regStr(p.reg)) ? regStr(p.reg) : null)}${paF('Make', n.veh.make, was('veh.make'))}${paF('Model', n.veh.model, was('veh.model'))}${paF('Variant', n.veh.variant, was('veh.variant'))}${paF('Fuel Type', n.veh.fuel, was('veh.fuel'))}${paF('Cubic Capacity (CC)/ KW', n.veh.cc, was('veh.cc'))}${paF('Seating Capacity', n.veh.seats, was('veh.seats'))}${paF('Engine Number/Motor No', n.veh.engine, was('veh.engine'))}${paF('Chassis Number', n.veh.chassis, was('veh.chassis'))}${paF('Registration Authority (RTO)', n.veh.rto, was('veh.rto'))}${paF('CNG/LPG Kit Applicable', n.veh.cngKit, was('veh.cngKit'))}</div>`)}
-    ${paSec('Finance Information', `<div class="pgrid">${paF('Is Financed', n.fin.financed, was('fin.financed'))}${paF('Financier Name', n.fin.financier, was('fin.financier'))}${paF('Agreement Type', n.fin.agreement, was('fin.agreement'))}${paF('Financier Branch Location', n.fin.branch, was('fin.branch'))}</div>`)}
-    ${paSec('Payment Information', `<div class="pgrid">${paF('Billing Type', 'Direct Billing')}${paF('Pay Mode', c.kind === 'refund' ? 'Refund to source' : 'Online Pay')}${paF('Installment Frequency', 'No Installment')}</div>${premTab}`)}`;
-  }
-  const u = S.uw;
-  const decide = open ? `<div class="psec hot" style="padding:14px 16px"><div class="pgrid">
-      <div class="paf"><label for="i-uw-comment">Underwriter comments <span class="req">*</span></label><textarea class="inp" id="i-uw-comment" data-bind="uw.comment" rows="2">${esc(u.comment)}</textarea></div>
-      ${u.choice === 'requote' ? `${fld('uw.requoteDate', 'Revised effective date', { type: 'date', min: TODAY, max: p.end, req: 1 })}${fld('uw.requoteNote', 'Revised terms for the partner', { area: 1 })}` : ''}
-      ${u.choice === 'decline' ? fld('uw.decline', 'Decline reason', { opts: ['Documents do not support the change', 'Change outside underwriting guidelines', 'Suspected misrepresentation linked to the open claim'] }) : ''}
-    </div>${S.errs.uw ? `<div class="ferr" style="margin-top:6px">${esc(S.errs.uw)}</div>` : ''}<p class="muted small" style="margin:8px 0 0">Choose an action in the bar below. ${u.choice ? `Selected: <b>${esc(u.choice)}</b>. Press it again to confirm.` : ''}</p></div>`
-    : `<div class="box ${st === 'approved' ? 'ok' : st === 'declined' ? 'bad' : 'warn'}"><b>${({ approved: 'Approved', declined: 'Declined', requote: 'Requoted to the partner', withdrawn: 'Withdrawn by the partner' })[st] || ''}</b>${u.history.length ? ` · ${esc(u.history[u.history.length - 1].by)}: “${esc(u.history[u.history.length - 1].comment)}”` : ''}</div><div class="row" style="margin-top:10px"><button class="pbtn" data-act="setview" data-v="agent">Go to partner portal</button></div>`;
-  const btn = (k, l, cls = '') => `<button class="pbtn ${cls} ${u.choice === k ? 'on' : ''}" data-act="uwact" data-k="${k}" ${open ? '' : 'disabled'}>${l}</button>`;
-  return `<div class="crumb"><button data-act="palist">Underwriting</button> › Task UW-26-000318</div>
-  <div class="pahead"><h1>Endorsement ${esc(S.endt.no)}</h1><span class="chip ${open ? 'warn' : st === 'approved' ? 'ok' : 'info'}">${esc(S.endt.status)}</span><span class="muted small">Simulated Easy PA screen · ${lvl.name}</span></div>
-  <div class="patabs" role="tablist">${tabs.map(([k, l]) => `<button data-act="patab" data-k="${k}" ${S.paTab === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</div>
-  ${decide}${tabBody}
-  <div class="pabottom"><span class="amt">${inr(c.total, 2)}</span><button class="pbtn ghost" data-act="pacalc">Calculate</button><button class="pbtn ghost" data-act="palist">Exit</button>${btn('approve', 'Approve')}${btn('requote', 'Requote')}${st === 'escalated' ? '' : btn('escalate', 'Escalate')}${btn('decline', 'Decline', 'red')}</div>`;
-}
+/* ---------------- underwriter decision (mock mode; replaced by the Easy PA status API when linked) ---------------- */
 const UW_SUGGEST = {
   approve: 'RTO-endorsed RC verified. Change applies from the effective date; open claim stays on version 00.',
   requote: 'Effective date moved to the RTO endorsement date on the RC; premium recalculated.',
@@ -1197,19 +1072,19 @@ const UW_SUGGEST = {
 };
 function uwAct(k) {
   const u = S.uw; const lvl = u.status === 'escalated' ? UW2 : UW1;
-  if (u.choice !== k) { u.choice = k; if (!u.comment || Object.values(UW_SUGGEST).includes(u.comment)) u.comment = UW_SUGGEST[k]; if (k === 'requote' && !u.requoteDate) { u.requoteDate = isoD(addDays(T0, 2)); u.requoteNote = 'Effective from the RTO endorsement date on the RC.'; } S.errs = {}; render(); return; }
-  if (!u.comment.trim()) { S.errs = { uw: 'Add a comment. It is shown to the partner and kept in Workflow History.' }; render(); return; }
-  const who = `${lvl.name} (${lvl.role.split(',')[0]})`; const h = { k, by: who, comment: u.comment.trim(), at: Date.now() };
+  const who = `${lvl.name} (${lvl.role.split(',')[0]})`; const h = { k, by: who, comment: UW_SUGGEST[k], at: Date.now() };
   if (k === 'approve') { u.status = 'approved'; S.endt.status = 'Approved'; log(`Underwriter · ${who}`, `Approved: “${h.comment}”`); notify(`${S.endt.no}: approved`); }
   if (k === 'decline') { h.decline = u.decline; u.status = 'declined'; S.endt.status = 'Declined'; log(`Underwriter · ${who}`, `Declined: ${u.decline}. “${h.comment}”`); notify(`${S.endt.no}: declined`); }
-  if (k === 'escalate') { u.status = 'escalated'; u.level = 2; log(`Underwriter · ${who}`, `Escalated to ${UW2.name}: “${h.comment}”`); }
-  if (k === 'requote') {
-    if (!u.requoteDate || u.requoteDate < TODAY || u.requoteDate > S.pol.end) { S.errs = { uw: 'Choose a revised effective date within the policy period, not before today.' }; render(); return; }
-    h.note = u.requoteNote; S.eff = u.requoteDate; u.status = 'requote'; S.endt.status = 'Quote'; log(`Underwriter · ${who}`, `Requoted: effective ${fmtD(u.requoteDate)}; ${u.requoteNote} “${h.comment}”`); notify(`${S.endt.no}: requote received`);
-  }
-  u.history.push(h); u.choice = ''; u.comment = ''; render(); window.scrollTo({ top: 0 });
-  if (k !== 'escalate') toast('Decision sent to the partner portal.', 'Go to partner portal', () => { S.view = 'agent'; S.step = 5; render(); });
-  else toast(`Escalated. You are now acting as ${UW2.name}, zonal underwriter.`);
+  if (k === 'escalate') { u.status = 'escalated'; u.level = 2; S.endt.status = 'Escalated'; log(`Underwriter · ${who}`, `Escalated to ${UW2.name}: “${h.comment}”`); }
+  if (k === 'requote') { const d = isoD(addDays(T0, 2)); h.note = 'Effective from the RTO endorsement date on the RC.'; S.eff = d > S.pol.end ? S.pol.end : d; u.status = 'requote'; S.endt.status = 'Quote'; log(`Underwriter · ${who}`, `Requoted: effective ${fmtD(S.eff)}; ${h.note} “${h.comment}”`); notify(`${S.endt.no}: requote received`); }
+  u.history.push(h); S.notes = false; S.step = 5; S.maxStep = Math.max(S.maxStep, 5); render(); window.scrollTo({ top: 0 });
+  toast(k === 'escalate' ? `Escalated to ${UW2.name}, zonal underwriter.` : 'Underwriter decision received.');
+}
+function decisionPanel() {
+  const st = S.uw.status; const open = st === 'pending' || st === 'escalated';
+  if (!open) return '<div class="box info small" style="margin:10px 0">Record underwriter decision (mock mode): available when the endorsement is with the underwriter (step 5).</div>';
+  const b = (k, l) => `<button class="btn sm ${k === 'decline' ? 'danger' : 'ghost'}" data-act="uwact" data-k="${k}">${l}</button>`;
+  return `<div class="box warn" style="margin:10px 0"><b>Record underwriter decision</b> <span class="small">(mock mode, until the Easy PA API link is live)</span><br><span class="small">${esc(S.endt.no)} is with ${st === 'escalated' ? UW2.name + ' (zonal)' : UW1.name}. Choose the outcome given in Easy PA.</span><div class="row" style="margin-top:8px">${b('approve', 'Approve')}${b('requote', 'Requote')}${st === 'escalated' ? '' : b('escalate', 'Escalate')}${b('decline', 'Decline')}</div></div>`;
 }
 
 /* ---------------- presenter notes ---------------- */
@@ -1218,6 +1093,7 @@ function drawer() {
   return `<aside class="drawer" aria-label="Presenter notes">
     <div class="row" style="justify-content:space-between"><h3>Presenter notes · Mid-term change</h3><button class="btn sm quiet" data-act="notes">Close</button></div>
     <p class="muted small">Scenario: change to an active motor policy that has an open claim. About 10 minutes.</p>
+    ${decisionPanel()}
     <p><b>Specimen policies</b><br><code>PP-1005-26-00000130-00</code> or <code>MH12KT3307</code> · Hyundai Creta, open claim (TP property + PA)<br><code>PP-1005-26-00000135-00</code> or <code>MH14LM9421</code> · Maruti Swift, no claim<br>Customer OTP: <code>4821</code></p>
     <ol>
       <li><b>Find the policy.</b> Search the Creta policy. Show the claim card: open, TP property reserve ₹5,000, PA line.<small>Message: the claim check runs before any change is accepted.</small></li>
@@ -1225,11 +1101,11 @@ function drawer() {
       <li><b>Vehicle change with premium.</b> Pick CNG / LPG kit addition. Set the kit, value ₹45,000, RTO date, add the specimen RC.<small>Effective date cannot be before today; the claim stays on version 00.</small></li>
       <li><b>Premium and referral.</b> Walk the 9-line calculation: ₹60 a year → pro rata → GST. Rules: BR-MTR-Endt-055 and the proposed open-claim rule refer it.</li>
       <li><b>Consent and send.</b> OTP 4821, reason category Risk Review, send to underwriter.</li>
-      <li><b>Easy PA.</b> Endorsement Information, Auto Content (from No to Yes), open claim section, Premium Adjustment tab, Historical Edition. Use Approve, Requote (moves the effective date, partner re-consents), Escalate (zonal) or Decline.</li>
+      <li><b>Underwriting.</b> Show the endorsement task in Easy PA in the other browser. Record the outcome in “Record underwriter decision” at the top of this panel: Approve, Requote (moves the effective date, partner re-consents), Escalate (zonal) or Decline.</li>
       <li><b>Issue.</b> Collect by Float, issue, version 001, claims note. Optional: reverse it in step 7.</li>
       <li><b>Contrast in 30 seconds.</b> Contact details update on the same policy: no premium, no referral even with the open claim.</li>
     </ol>
-    <p class="muted small"><b>Assumptions to state:</b> BR-MTR-Endt-064 (open-claim referral) is a proposed rule; today’s portal refers every change on a claimed policy. PA rates, transfer fee and refund SLA are illustrative. Easy PA, Easy Claim and BCP are simulated.</p>
+    <p class="muted small"><b>Assumptions to state:</b> BR-MTR-Endt-064 (open-claim referral) is a proposed rule; today’s portal refers every change on a claimed policy. PA rates, transfer fee and refund SLA are illustrative. Policy, claim and payment data are mock data until the Easy Apps API link is live.</p>
     <div class="row"><button class="btn sm ghost" data-act="preset">Jump to CNG kit referral</button><button class="btn sm quiet" data-act="reset">Reset demo</button></div>
   </aside>`;
 }
@@ -1253,7 +1129,7 @@ function modalHtml() {
 
 /* ---------------- render ---------------- */
 const app = document.getElementById('app');
-function render() { app.innerHTML = demoBar() + (S.view === 'agent' ? partnerApp() : paApp()) + drawer() + modalHtml(); if (S.modal && S.modal.type === 'consent') document.getElementById('otp')?.focus(); save(); }
+function render() { app.innerHTML = demoBar() + partnerApp() + drawer() + modalHtml(); if (S.modal && S.modal.type === 'consent') document.getElementById('otp')?.focus(); save(); }
 let toastTimer;
 function toast(msg, actLabel, fn) {
   const t = document.getElementById('toast'); t.innerHTML = esc(msg) + (actLabel ? ` <button class="link" style="color:inherit;margin-left:8px" id="toastact">${esc(actLabel)}</button>` : ''); t.hidden = false;
@@ -1283,7 +1159,6 @@ function sendUW() {
 }
 
 const ACT = {
-  setview: t => { S.view = t.dataset.v; S.bell = false; if (S.view === 'pa' && S.endt && !['none', 'stp'].includes(S.uw.status)) S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
   setdevice: t => { S.device = t.dataset.v; render(); },
   notes: () => { S.notes = !S.notes; render(); },
   reset: () => { try { localStorage.removeItem(KEY); } catch (e) {} const d = S.device; S = fresh(); S.device = d; render(); toast('Demo reset.'); },
@@ -1300,7 +1175,7 @@ const ACT = {
     if (n === 4) {
       if (S.uw.status !== 'none') { goStep(5); return; }
       if (!consentOk()) { S.errs = { consent: 'Get the customer’s OTP consent first.' }; render(); return; }
-      if (needsUW()) { sendUW(); goStep(5); toast(`Send Underwriting Success. Endorsement No: ${S.endt.no}`, 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); }); }
+      if (needsUW()) { sendUW(); goStep(5); toast(`Send Underwriting Success. Endorsement No: ${S.endt.no}`); }
       else { S.uw.status = 'stp'; log('System · Easy PA', 'No underwriting referral (platform result: straight through)'); goStep(5); }
       return;
     }
@@ -1320,9 +1195,8 @@ const ACT = {
     const c = calc(); S.consent = { status: 'done', amount: c.total, eff: effDate(), at: Date.now() }; S.modal = null; delete S.errs.consent;
     log(`Customer · ${S.pol.owner.name}`, `Accepted the change (${c.kind === 'refund' ? 'refund ' + inr(-c.total, 2) : 'premium ' + inr(c.total, 2)}) by OTP`); render(); toast('Customer consent recorded.');
   },
-  resubmit: () => { sendUW(); render(); toast('Resubmitted to the underwriter.', 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); }); },
+  resubmit: () => { sendUW(); render(); toast('Resubmitted to the underwriter.'); },
   withdraw: () => { S.uw.status = 'withdrawn'; S.endt.status = 'Withdrawn'; log(`Partner · ${PARTNER.name}`, 'Withdrew the endorsement request'); render(); },
-  openpa: () => { S.view = 'pa'; S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
   issue: () => doIssue(),
   cardlink: () => { S.pay.cardStatus = 'sent'; render(); },
   cardpaid: () => { S.pay.cardStatus = 'paid'; S.pay.txn = 'TXN' + Date.now().toString().slice(-9); delete S.errs.pay; render(); },
@@ -1335,11 +1209,6 @@ const ACT = {
   },
   bell: () => { S.bell = !S.bell; if (!S.bell) S.notif.forEach(n => n.unread = false); render(); },
   opennotif: () => { S.notif.forEach(n => n.unread = false); S.bell = false; if (S.endt) goStep(S.issued ? 6 : 5); else render(); },
-  palist: () => { S.paScreen = 'list'; render(); },
-  paopen: () => { S.paScreen = 'case'; S.paTab = 'new'; render(); window.scrollTo({ top: 0 }); },
-  pasample: () => toast('Sample row. Open the highlighted endorsement for the demo.'),
-  patab: t => { S.paTab = t.dataset.k; render(); },
-  pacalc: () => toast(`Recalculated: endorsement premium ${inr(calc().total, 2)}.`),
   uwact: t => uwAct(t.dataset.k),
   mclose: () => { S.modal = null; render(); },
   scrim: (t, e) => { if (e.target === t) { S.modal = null; render(); } }
@@ -1352,8 +1221,8 @@ function presetCNG() {
   S.remarks = 'Kit fitted at an authorised Pune dealer. RC endorsed by RTO Pune.'; S.docs = [mkDoc('RC endorsed by the RTO for the kit', sampleProof(), 'cngadd_proof_MH12KT3307.svg', true)];
   S.reasonCat = 'Risk Review'; createEndt(); const c = calc(); S.consent = { status: 'done', amount: c.total, eff: effDate(), at: t0 + 6 * 60000 };
   log(`Customer · ${p.owner.name}`, `Accepted the change (premium ${inr(c.total, 2)}) by OTP`, t0 + 6 * 60000);
-  sendUW(); S.step = 5; S.maxStep = 5; S.view = 'pa'; S.paScreen = 'case'; S.paTab = 'new';
-  render(); window.scrollTo({ top: 0 }); toast('CNG kit endorsement loaded and referred to the underwriter.');
+  sendUW(); S.step = 5; S.maxStep = 5; S.view = 'agent';
+  render(); window.scrollTo({ top: 0 }); toast('CNG kit endorsement loaded and referred to the underwriter. Record the decision from Presenter notes.');
 }
 
 /* ---------------- events ---------------- */

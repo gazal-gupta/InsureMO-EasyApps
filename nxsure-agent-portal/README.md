@@ -1,6 +1,6 @@
 # NxSure Partner Portal (demo prototype)
 
-A clickable progressive web app (PWA) for the NxSure demo. It shows a partner (agent) quoting and issuing a **private car liability-only policy (product 1005)**, linked to a simulated **InsureMO Easy PA** underwriting back office. It answers NxSure's **Case 4: conflicting information during a motor policy purchase**.
+A clickable progressive web app (PWA) for the NxSure demo. It shows a partner (agent) quoting and issuing a **private car liability-only policy (product 1005)**, to be linked to the real **InsureMO Easy Apps** application through its APIs. The underwriter works in the real Easy PA, shown in a separate browser; this prototype has no back office screens. It answers NxSure's **Case 4: conflicting information during a motor policy purchase**.
 
 Everything external is simulated in the browser: VAHAN, IIB, CKYC, Easy PA, BCP, SMS and the payment gateway. Amounts are illustrative. The basic third-party premium follows the IRDAI 1-year private car slabs.
 
@@ -24,9 +24,9 @@ Opening `index.html` directly from disk also works, without install or offline s
 
 | Control | What it does |
 |---|---|
-| Partner portal / Easy PA back office | Switches between the agent's PWA and the underwriter's Easy PA screen |
 | Desktop / Tablet / Phone | Shows the PWA in a device frame. The layout reflows like it would on the device |
 | Simulate offline | Shows how the PWA keeps the quote on the device and pauses Easy PA actions |
+| Record underwriter decision (in Presenter notes) | Mock mode only, until the Easy PA API link is live: records the outcome the underwriter gave in the real Easy PA (Approve, Counter-offer, More information, Decline) |
 | Jump to Case 4 referral | Loads the Case 4 proposal already referred to the underwriter. Use this when time is short |
 | Presenter notes | The click-by-click script, the specimen numbers and the assumptions to state |
 | Reset demo | Clears the saved state |
@@ -68,7 +68,7 @@ Payment happens only after the underwriter's decision and the customer's consent
 
 ## Easy PA field mapping
 
-`FIELD-MAPPING.md` maps every portal field to the shared Easy PA Motor screens: Policy Information, Sales Channel, Customer, Address Information, Finance Information, Motor Details, Vehicle Details, Coverage Details, Nominee Details, Premium and Documents. It also lists the gaps that need a decision. The simulated Easy PA case screen shows the same sections, so the mapping is visible in the demo.
+`FIELD-MAPPING.md` maps every portal field to the shared Easy PA Motor screens: Policy Information, Sales Channel, Customer, Address Information, Finance Information, Motor Details, Vehicle Details, Coverage Details, Nominee Details, Premium and Documents. It also lists the gaps that need a decision.
 
 ## Second scenario: mid-term policy change (`endorsement.html`)
 
@@ -79,7 +79,7 @@ A separate page for the scenario "a customer asks to change an active motor poli
 - **Effective date:** not before today (no backdating; Section 64VB) and not after policy end. Corrections of a recording error apply from policy start. The open claim is always settled on the policy as it stood on the date of loss (version 00).
 - **Premium:** Product Memo endorsement steps: full-term difference × remaining days ÷ 365, plus 18% GST; collect or refund.
 - **IDV:** product 1005 has no own-damage cover, so IDV and accessory requests show "not applicable" and route to a standalone OD policy (product 1004).
-- **Easy PA view:** Endorsement Information, Auto Content, open claim, referral rules, Premium Adjustment, Historical Edition and Workflow History tabs, and the Approve / Requote / Escalate / Decline bar.
+- **Underwriting:** done in the real Easy PA (Approve / Requote / Escalate / Decline). Until the API link is live, record the outcome from Presenter notes › Record underwriter decision (mock mode).
 - **Assumptions:** BR-MTR-Endt-064 OpenClaimEndorsementReferral is a proposed rule (today the portal refers every change on a claimed policy). PA rates, the ₹50 transfer fee and the refund SLA are illustrative.
 
 ## Files

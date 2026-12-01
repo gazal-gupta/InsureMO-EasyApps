@@ -15,7 +15,7 @@
 <style>
 /* Layout: demo control bar on top; below it either the partner PWA (stepper | work card | quote rail,
    driven by container queries so the Phone and Tablet frames reflow like a real device)
-   or the simulated Easy PA back office (navy bar, grey field grid). Palette from the NxSure
+   Underwriter decisions are recorded from the Presenter notes panel. Palette from the NxSure
    Motor Underwriting screens: deep green actions, amber current step, cool grey ground. */
 :root{
   --bg:#F2F5F3; --surface:#FFFFFF; --surface-2:#F6F8F7; --line:#DCE4E0; --ink:#15211C; --muted:#5A6962;
@@ -342,59 +342,6 @@ table.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .drawer li small{display:block;color:var(--muted)}
 .drawer code{background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:12.5px}
 
-/* ---------- Easy PA back office ---------- */
-.pa{background:var(--pa-bg);color:var(--pa-head);min-height:calc(100vh - 46px)}
-.pabar{background:var(--pa-bar);color:var(--pa-bar-ink);display:flex;align-items:center;gap:20px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));flex-wrap:wrap}
-.pabar .logo{font-weight:700;font-size:16px;letter-spacing:.01em}
-.pabar .logo span{opacity:.65;font-weight:500;margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.3)}
-.pabar nav{display:flex;gap:4px;flex-wrap:wrap}
-.pabar nav button{background:transparent;border:0;color:var(--pa-bar-ink);opacity:.75;padding:6px 10px;border-radius:6px;cursor:pointer}
-.pabar nav button[aria-current="page"]{opacity:1;background:rgba(255,255,255,.14);font-weight:600}
-.pabar .who{margin-left:auto;font-size:12.5px;opacity:.85}
-.pawrap{max-width:1380px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.crumb{font-size:12.5px;color:var(--pa-muted);margin-bottom:10px}
-.crumb button{background:none;border:0;color:var(--pa-accent);cursor:pointer;padding:0;font:inherit}
-.pahead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-.pahead h1{font-size:20px;color:var(--pa-head)}
-.psec{background:var(--pa-surface);border:1px solid var(--pa-line);border-radius:6px;margin-bottom:12px}
-.psec>button{display:flex;align-items:center;gap:10px;width:100%;background:transparent;border:0;padding:14px 16px;cursor:pointer;text-align:left;color:var(--pa-head)}
-.psec>button h2{font-size:16px;font-weight:600;border-left:4px solid var(--pa-bar);padding-left:10px}
-.psec.hot>button h2{border-left-color:var(--amber)}
-.psec>button svg{margin-left:auto;color:var(--pa-muted);transition:transform .2s}
-.psec.closed>button svg{transform:rotate(180deg)}
-.psec .pb{padding:0 16px 16px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 18px}
-.paf{display:flex;flex-direction:column;gap:5px;min-width:0}
-.paf label{font-size:13px;color:var(--pa-muted)}
-.pain{background:var(--pa-field);border:1px solid var(--pa-line);border-radius:4px;padding:8px 10px;min-height:38px;color:var(--pa-head);overflow-wrap:anywhere}
-.pain.flag{border-color:var(--amber);background:var(--amber-soft)}
-.paf small{font-size:12px;color:var(--amber-ink);font-weight:600}
-.ptbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.ptbl th{background:var(--pa-field);text-align:left;font-weight:600;padding:10px;border-bottom:1px solid var(--pa-line);font-size:13px;color:var(--pa-head)}
-.ptbl td{padding:10px;border-bottom:1px solid var(--pa-line);vertical-align:top}
-.ptbl td:first-child{white-space:nowrap}
-.ptbl tr.mine td{background:var(--amber-soft)}
-.ptbl tr.click{cursor:pointer}
-.ptbl tr.click:hover td{background:var(--pa-field)}
-.pbtn{background:var(--pa-accent);color:#fff;border:0;border-radius:4px;padding:9px 16px;font-weight:600;cursor:pointer}
-.pbtn.sec{background:transparent;color:var(--pa-accent);border:1px solid var(--pa-accent)}
-.pbtn[disabled]{opacity:.45;cursor:not-allowed}
-.pa .inp{border-radius:4px;border-color:var(--pa-line);background:var(--pa-surface)}
-.pa .inp:focus{border-color:var(--pa-accent);box-shadow:none}
-.decide{display:grid;gap:10px}
-.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--pa-line);border-radius:6px;padding:12px;cursor:pointer;background:var(--pa-surface)}
-.opt input{margin-top:3px;width:17px;height:17px;accent-color:var(--pa-accent)}
-.opt.sel{border-color:var(--pa-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--pa-accent) 25%,transparent)}
-.opt small{display:block;color:var(--pa-muted)}
-.cols2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
-.tree{font-size:13.5px;line-height:1.9}
-.tree div{padding-left:18px}
-.evid{display:flex;gap:10px;flex-wrap:wrap}
-.evid button{border:1px solid var(--pa-line);background:var(--pa-surface);border-radius:6px;padding:6px;cursor:pointer;width:150px;text-align:left;color:var(--pa-head)}
-.evid img{width:100%;height:84px;object-fit:cover;border-radius:4px;display:block;background:#fff}
-.evid small{display:block;font-size:11.5px;color:var(--pa-muted);margin-top:4px}
-.prop{font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:var(--info-soft);color:var(--info-ink);margin-left:6px}
-
 /* ---------- container queries: partner shell ---------- */
 @container pshell (max-width: 1120px){
   .wiz{grid-template-columns:220px minmax(0,1fr)}
@@ -551,6 +498,7 @@ function fresh() {
 }
 let S = fresh();
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.step) S = Object.assign(fresh(), o, { modal: null, busy: null, lookup: null, bell: false }); } } catch (e) { /* storage unavailable */ }
+S.view = 'agent';
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* quota or blocked */ } }
 
 /* ---------------- logic ---------------- */
@@ -700,11 +648,10 @@ function allDocs() { return [...S.docs, ...S.ref.resubDocs, ...Object.values(S.q
 
 /* ---------------- demo bar ---------------- */
 function demoBar() {
-  const seg = (k, v, l) => `<button type="button" data-act="${k}" data-v="${v}" aria-pressed="${S[k === 'setview' ? 'view' : 'device'] === v}">${l}</button>`;
+  const seg = (k, v, l) => `<button type="button" data-act="${k}" data-v="${v}" aria-pressed="${S.device === v}">${l}</button>`;
   return `<div class="demobar"><div class="demobar-in">
     <span class="lbl">Demo</span>
-    <span class="seg" role="group" aria-label="Screen">${seg('setview', 'agent', 'Partner portal (PWA)')}${seg('setview', 'pa', 'Easy PA back office')}</span>
-    ${S.view === 'agent' ? `<span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'desktop', 'Desktop')}${seg('setdevice', 'tablet', 'Tablet')}${seg('setdevice', 'phone', 'Phone')}</span>` : ''}
+    <span class="seg device-seg" role="group" aria-label="Device">${seg('setdevice', 'desktop', 'Desktop')}${seg('setdevice', 'tablet', 'Tablet')}${seg('setdevice', 'phone', 'Phone')}</span>
     <button class="dbtn" data-act="simoff" aria-pressed="${S.simOffline}">${S.simOffline ? 'Offline (simulated)' : 'Simulate offline'}</button>
     <span class="spacer"></span>
     <button class="dbtn" data-act="preset">Jump to Case 4 referral</button>
@@ -1235,7 +1182,7 @@ function s6() {
     <div class="actions" style="border:0;padding-top:4px"><button class="btn primary" data-act="refer" ${offline() ? 'disabled' : ''}>Send to underwriter</button><button class="btn ghost" data-act="withdraw">Issue now on VAHAN values · ${inr(A.total)}</button></div>`;
   } else if (s === 'referred' || s === 'resubmitted') {
     body = `<div class="box info"><b>With the underwriter since ${hhmm(S.ref.sentAt)}.</b> You get a notification here and the customer gets an SMS when the underwriter decides. The customer can leave; the quote is held (${holdLeft()}).</div>
-    <div class="actions" style="border:0;padding-top:4px"><button class="btn primary" data-act="openpa">Open the case in Easy PA (demo)</button><button class="btn ghost" data-act="withdraw">Withdraw and issue on VAHAN values · ${inr(A.total)}</button></div>`;
+    <div class="actions" style="border:0;padding-top:4px"><button class="btn ghost" data-act="withdraw">Withdraw and issue on VAHAN values · ${inr(A.total)}</button></div>`;
   } else if (s === 'info') {
     body = `<div class="box warn"><b>The underwriter needs more information.</b><br>Document requested: <b>${esc(S.ref.infoDoc)}</b><br>Message: “${esc(S.ref.infoMsg)}”</div>
     <div class="drop" style="margin-top:14px"><span style="flex:1;min-width:200px"><b>${esc(S.ref.infoDoc)}</b><br><span class="muted small">Take a clear photo and upload it.</span></span><button class="btn ghost" data-act="upload" data-t="info">Upload</button><button class="link small" data-act="sample" data-t="info">Add specimen photo (demo)</button></div>
@@ -1317,103 +1264,7 @@ function doPay() {
   setTimeout(tick, 700);
 }
 
-/* ---------------- Easy PA back office ---------------- */
-const UWROWS = [
-  { task: 'UW-26-000311', prop: 'PQ-1001-26-00000187', prod: '1001 · Pvt Car Comprehensive', cust: 'Meera Iyer', rule: 'HighIDVReferral', ch: 'Agency', recv: '2 h ago', sla: 'Due in 2 h', st: 'Pending' },
-  { task: 'UW-26-000309', prop: 'PQ-1005-26-00000180', prod: '1005 · Pvt Car Liability only', cust: 'Karan Malhotra', rule: 'RTOReferralCheck', ch: 'Bancassurance', recv: 'Yesterday', sla: 'Overdue 3 h', st: 'Pending' }
-];
-function paApp() {
-  return `<div class="pa"><div class="pabar"><span class="logo">insureMO<span>Easy PA</span></span>
-    <nav aria-label="Easy PA menu"><button>Home</button><button>New Business</button><button aria-current="page" data-act="palist">Underwriting</button><button>Query</button><button>Billing &amp; Collection</button></nav>
-    <span class="who">${UW.name} · ${UW.role}</span></div>
-    <div class="pawrap">${S.paScreen === 'case' && S.proposal && S.ref.status !== 'none' ? paCase() : paList()}</div></div>`;
-}
-function paList() {
-  const mine = S.proposal && S.ref.status !== 'none' && S.ref.status !== 'withdrawn';
-  const stTxt = { referred: 'Pending', resubmitted: 'Resubmitted', info: 'Pending partner', approved: 'Decided · Approved', counter: 'Decided · Counter-offer', declined: 'Decided · Declined' }[S.ref.status] || '';
-  const ourRow = mine ? `<tr class="click mine" data-act="paopen"><td><b>UW-26-000312</b></td><td>${esc(S.proposal)}</td><td>1005 · Pvt Car Liability only</td><td>${esc(S.owner.name)}</td><td>${ruleHits(S.ref.snap).map(r => r.name).join(', ')}</td><td>Agency (POSP)</td><td>${hhmm(S.ref.sentAt)}</td><td>${['approved', 'counter', 'declined'].includes(S.ref.status) ? 'Closed' : 'Due in 4 h'}</td><td><b>${stTxt}</b></td></tr>` : '';
-  return `<div class="crumb">Underwriting › Worklist</div>
-  <div class="pahead"><h1>Underwriting worklist</h1><span class="chip">${(mine ? 1 : 0) + UWROWS.length} tasks</span></div>
-  ${mine ? '' : '<div class="box info" style="margin-bottom:12px">No referral from the partner portal yet. In the partner portal, send the Case 4 quote to the underwriter at step 6, or use <b>Jump to Case 4 referral</b> in the demo bar.</div>'}
-  <div class="psec"><div class="pb" style="padding-top:14px"><div class="scroll"><table class="ptbl"><thead><tr><th>Task</th><th>Proposal no</th><th>Product</th><th>Customer</th><th>Referral rule</th><th>Channel</th><th>Received</th><th>SLA</th><th>Status</th></tr></thead>
-  <tbody>${ourRow}${UWROWS.map(r => `<tr class="click" data-act="pasample"><td>${r.task}</td><td>${r.prop}</td><td>${r.prod}</td><td>${r.cust}</td><td>${r.rule}</td><td>${r.ch}</td><td>${r.recv}</td><td>${r.sla}</td><td>${r.st}</td></tr>`).join('')}</tbody></table></div></div></div>`;
-}
-function paSec(key, title, body, hot) {
-  const closed = S.paClosed[key];
-  return `<section class="psec ${closed ? 'closed' : ''} ${hot ? 'hot' : ''}"><button data-act="pasec" data-k="${key}" aria-expanded="${!closed}"><h2>${title}</h2>${I.up}</button>${closed ? '' : `<div class="pb">${body}</div>`}</section>`;
-}
-function paF(label, val, flag) { return `<div class="paf"><label>${esc(label)}</label><div class="pain ${flag != null ? 'flag' : ''}">${esc(val)}</div>${flag != null ? `<small>VAHAN: ${esc(flag)}</small>` : ''}</div>`; }
-function paCase() {
-  const snap = S.ref.snap; const q = S.ref.quotes || { A: quoteA().total, B: quoteB().total }; const s = S.ref.status; const ps = paStatus(); const pd = polDates();
-  const open = s === 'referred' || s === 'resubmitted'; const v = S.veh;
-  const flagOf = p => { const d = snap.find(x => x.path === p); return d && norm(getP(S, p)) !== norm(d.vahan) ? showVal(p, d.vahan) : null; };
-  const hits = ruleHits(snap);
-  const evidence = [...S.docs, ...S.ref.resubDocs];
-  const ref = `<div class="cols2"><div class="stack">
-      <div><b>Rules triggered</b><div class="scroll"><table class="ptbl" style="margin-top:6px"><thead><tr><th>Rule ID</th><th>Rule</th><th>Type</th><th>Message</th></tr></thead><tbody>
-        ${hits.map(h => `<tr><td>${h.id}</td><td>${h.name}${h.proposed ? '<span class="prop">proposed</span>' : ''}</td><td>Referral</td><td>${esc(h.msg)}</td></tr>`).join('')}
-        <tr><td>BR-MTR-001</td><td>VehicleClassVAHANMatch</td><td>Validation</td><td>Passed · vehicle class matches VAHAN (${esc(v.vclass)})</td></tr></tbody></table></div></div>
-      <div><b>Partner values compared with external records</b><div class="scroll"><table class="ptbl" style="margin-top:6px"><thead><tr><th>Field</th><th>Partner value</th><th>VAHAN / IIB</th><th>Impact</th></tr></thead><tbody>
-        ${snap.map(d => `<tr class="mine"><td>${esc(d.label)}</td><td><b>${esc(showVal(d.path, d.mine))}</b></td><td>${esc(showVal(d.path, d.vahan))}</td><td>${esc(d.why)}</td></tr>`).join('')}
-        ${S.cmp.filter(d => d.tier === 1 && S.dec[d.path] === 'mine').map(d => `<tr><td>${esc(d.label)}</td><td>${esc(showVal(d.path, d.mine))}</td><td>${esc(showVal(d.path, d.vahan))}</td><td>Cosmetic · verified by partner</td></tr>`).join('')}</tbody></table></div></div>
-      <div class="pgrid">${paF('Partner reason', S.reason)}${paF('Partner remarks', S.remarks || '—')}${paF('Partner declaration', S.declare ? 'Signed: original RC seen' : 'Not signed')}</div>
-    </div><div class="stack">
-      <div><b>Premium comparison</b><table class="ptbl" style="margin-top:6px"><tbody><tr><td>On partner values</td><td style="text-align:right"><b>${inr(q.B, 2)}</b></td></tr><tr><td>On VAHAN values</td><td style="text-align:right"><b>${inr(q.A, 2)}</b></td></tr><tr><td>Difference</td><td style="text-align:right">${inr(q.A - q.B, 2)}</td></tr></tbody></table></div>
-      <div><b>External checks</b><table class="ptbl" style="margin-top:6px"><tbody><tr><td>VAHAN</td><td>${esc(S.vahan.ref)} · fetched ${hhmm(S.audit.find(a => /VAHAN/.test(a.who))?.t || Date.now())}</td></tr><tr><td>IIB claims (3 years)</td><td>${S.iib.claims} · Total loss: No</td></tr><tr><td>CKYC</td><td>Verified</td></tr></tbody></table></div>
-      <div><b>Evidence (${evidence.length})</b><div class="evid" style="margin-top:6px">${evidence.map(d => `<button data-act="viewdoc" data-id="${d.id}">${/^data:image/.test(d.url || '') ? `<img src="${d.url}" alt="">` : '<span class="pain">PDF</span>'}<small>${esc(d.type)}${S.ref.resubDocs.includes(d) ? ' · resubmitted' : ''}</small></button>`).join('') || '<span class="muted">None</span>'}</div></div>
-    </div></div>`;
-  const authOk = q.B <= UW.limit;
-  const opts = [['approve', 'Approve on partner values', `Policy uses the partner’s values. Premium ${inr(q.B, 2)}.`], ['counter', 'Approve on VAHAN values (counter-offer)', `Policy uses VAHAN values. Premium ${inr(q.A, 2)}; the customer must accept it.`], ['info', 'Request more information', 'The case goes back to the partner for another document.'], ['decline', 'Decline', 'The partner can still offer the VAHAN-value quote or close the proposal.']];
-  const u = S.uw;
-  const decide = open ? `<div class="box ${authOk ? 'info' : 'warn'}" style="margin-bottom:12px">Your authority: TP-only referrals up to ${inr(UW.limit)} premium. This case: ${inr(q.B)} · ${authOk ? 'within your authority' : 'refer to the zonal underwriter'}. (Illustrative.)</div>
-    <div class="decide" role="radiogroup" aria-label="Underwriting decision">${opts.map(([k, t, d]) => `<label class="opt ${u.choice === k ? 'sel' : ''}"><input type="radio" name="uwc" value="${k}" data-bind="uw.choice" data-rr="1" ${u.choice === k ? 'checked' : ''}><span><b>${t}</b><small>${d}</small></span></label>`).join('')}</div>
-    ${u.choice === 'info' ? `<div class="pgrid" style="margin-top:12px">${fld('uw.infoDoc', 'Document needed', { opts: ['Photo of engine number plate', 'RC copy (back)', 'RTO endorsement letter', 'Vehicle invoice', 'Photo of chassis plate'] })}${fld('uw.infoMsg', 'Message to partner', { area: 1, wide: 1 })}</div>` : ''}
-    ${u.choice === 'decline' ? `<div class="pgrid" style="margin-top:12px">${fld('uw.decline', 'Decline reason', { opts: ['Evidence does not support the partner values', 'Suspected misrepresentation', 'Vehicle outside underwriting guidelines'] })}</div>` : ''}
-    <div class="pgrid" style="margin-top:12px">${fld('uw.comment', 'Underwriter comments', { area: 1, wide: 1, req: 1 })}</div>
-    ${S.errs.uw ? `<div class="ferr" style="margin-top:6px">${esc(S.errs.uw)}</div>` : ''}
-    <div class="row" style="margin-top:14px"><button class="pbtn" data-act="uwsubmit">Submit decision</button><button class="pbtn sec" data-act="palist">Back to worklist</button></div>`
-    : `<div class="box ${s === 'approved' ? 'ok' : s === 'declined' ? 'bad' : 'warn'}"><b>${({ approved: 'Approved on partner values', counter: 'Approved on VAHAN values (counter-offer)', info: 'More information requested from the partner', declined: 'Declined' })[s] || 'Decision recorded'}</b> · ${esc(UW.name)}, ${last().at ? fmtT(last().at) : ''}<br>“${esc(last().comment || '')}”${s === 'info' ? '<br>Waiting for the partner to upload the document.' : ''}</div>
-      <div class="row" style="margin-top:12px"><button class="pbtn" data-act="setview" data-v="agent">Go to partner portal</button><button class="pbtn sec" data-act="palist">Back to worklist</button></div>`;
-  const f = S.fin || {}; const nm = S.nom; const c = S.cov; const pq = curPrem();
-  const vehSec = `<div class="pgrid">${paF('BH Series', S.reg.bh ? 'Yes' : 'No')}${paF('Registration Number', [S.reg.b1, S.reg.b2, S.reg.b3, S.reg.b4].join(' - '))}${paF('Vehicle Purchase Date', fmtD(v.purchase))}${paF('Date of First Registration', fmtD(v.firstReg), flagOf('veh.firstReg'))}
-    ${paF('Vehicle Age', vehAge())}${paF('Registration Authority (RTO)', v.rto, flagOf('veh.rto'))}${paF('RTO Zone / Rating Zone', v.zone, flagOf('veh.zone'))}${paF('Vehicle Category', v.category)}
-    ${paF('Vehicle Body Type', v.body)}${paF('Vehicle Usage', v.usage)}${paF('Make', v.make, flagOf('veh.make'))}${paF('Model', v.model, flagOf('veh.model'))}
-    ${paF('Variant', v.variant, flagOf('veh.variant'))}${paF('Fuel Type', v.fuel, flagOf('veh.fuel'))}${paF('Engine Number/Motor No', v.engine)}${paF('Chassis Number', v.chassis)}
-    ${paF('Seating Capacity', v.seats, flagOf('veh.seats'))}${paF('Cubic Capacity (CC)/ KW', v.cc, flagOf('veh.cc'))}${paF('Owner Serial Number', v.ownerSerial)}${paF('Vehicle Color', v.colour)}
-    ${paF('Manufacture Year', '01/01/' + v.mfgYear)}${paF('Odometer Reading', v.odometer)}${paF('CNG/LPG Kit Applicable', v.cngKit)}${paF('Is PUC Certificate Valid', v.puc ? '☑ Yes' : '☐ No')}</div>`;
-  const pd2 = polDates();
-  const finSec = `<div class="pgrid">${paF('Is Financed', f.financed || 'No')}${paF('Financier Name', f.financed === 'Yes' ? f.financier : '')}${paF('Agreement Type', f.financed === 'Yes' ? f.agreement : '')}${paF('Financier Branch Location', f.financed === 'Yes' ? f.branch : '')}</div>`;
-  const motorSec = `<div class="pgrid">${paF('Motor Policy Type', 'ThirdParty Only')}${paF('New Vehicle?', 'No')}${paF('Type of cover opted', 'Annual')}${paF('Policy Term for TP', '1 Year')}${paF('Policy TP Start Date', fmtD(pd2.start))}${paF('Policy TP End Date', fmtD(pd2.end))}${paF('CPA Term', '1 Year')}${paF('CPA Start Date', fmtD(pd2.start))}${paF('CPA End Date', fmtD(pd2.end))}</div>`;
-  const ck = (on, l) => `<div class="pck">${on ? '☑' : '☐'} ${l}</div>`;
-  const covSec = `<div class="stack">${ck(true, 'Liability to Third Parties')}<div class="pgrid">${paF('Basic TP Premium', pq.basic.toFixed(2))}${paF('Net TP Premium', pq.netTP.toFixed(2))}</div>${ck(true, 'Third Party Bodily Injury')}${ck(true, 'Third Party Property Damage')}<div class="pgrid">${paF('TPPD Limit', c.tppd === '6000' ? 'Rs.6,000' : 'Rs.7,50,000')}</div>
-    ${ck(v.cngKit === 'Yes' || v.fuel === 'CNG', 'IMT.25 CNG/LPG Kit')}${ck(true, 'Personal Accident Cover for Owner Driver')}<div class="pgrid">${paF('PA Cover Sum Insured', '1,500,000.00')}${paF('CPA Premium (PACOD)', pq.cpa.toFixed(2))}</div>
-    ${ck(c.occ.on, 'Personal Accident Cover for Occupants')}${c.occ.on ? `<div class="pgrid">${paF('Capital Sum Insured', Number(c.occ.si).toLocaleString('en-IN'))}${paF('Number of Persons', c.occ.n)}</div>` : ''}
-    ${ck(c.aod.on, 'Additional PA Cover for Owner-Driver')}${c.aod.on ? `<div class="pgrid">${paF('Additional PA Cover for Owner-Driver - SI', Number(c.aod.si).toLocaleString('en-IN'))}</div>` : ''}
-    ${ck(c.named.on, 'Additional PA Cover for Named Passengers')}${c.named.on ? `<div class="pgrid">${paF('Sum Insured', Number(c.named.si).toLocaleString('en-IN'))}${paF('Number of Persons', c.named.n)}</div>` : ''}
-    ${ck(true, 'CPA owner driver cover')}${ck(v.vintage, 'Vintage Car')}</div>`;
-  const nomSec = `<div class="pgrid" style="margin-bottom:10px">${paF('Total % Share', '100%')}</div><div class="scroll"><table class="ptbl"><thead><tr><th>Nominee Name</th><th>Nominee Relationship</th><th>Age Of Nominee</th><th>% Share</th><th>Mobile no. of Nominee</th><th>Email id of Nominee</th><th>Present &amp; Permanent Address</th><th>Beneficiary Name</th><th>Appointee Name</th><th>Appointee Relationship</th></tr></thead><tbody><tr><td>${esc(nm.name)}</td><td>${esc(nm.rel)}</td><td>${esc(nm.age)}</td><td>100.00</td><td>${esc(nm.mobile)}</td><td>${esc(nm.email)}</td><td>${esc(nm.addr)}</td><td></td><td>${esc(nm.appName)}</td><td>${esc(nm.appRel)}</td></tr></tbody></table></div>`;
-  const addrSec = `<div class="pgrid">${['Address Line 1:addr1', 'Address Line 2:addr2', 'Address Line 3:addr3', 'Landmark:landmark', 'Pincode:pin', 'Area:area', 'City:city', 'District:district', 'State:state'].map(x => { const [l, k] = x.split(':'); return paF(l, S.owner[k] || ''); }).join('')}</div>`;
-  const premSec = `<table class="ptbl" style="max-width:460px"><tbody>${[['Premium Before Tax', pq.before], ['Stamp Duty Non Recoverable', pq.stamp], ['IGST', pq.igst], ['CGST', pq.cgst], ['SGST', pq.sgst], ['Due Premium', pq.total], ['Total Premium', pq.total]].map(([l, a]) => `<tr><td>${l}</td><td style="text-align:right"><b>${inr(a, a % 1 ? 2 : 0)}</b></td></tr>`).join('')}</tbody></table>`;
-  const cnt = t => allDocs().filter(d => d.type === t || (t === 'RC' && /^RC/.test(d.type))).length;
-  const docs = `<div class="tree"><b>📁 (${allDocs().length}) PolicyAdmin_${esc(S.proposal)}</b>
-    <div>(${cnt('RC')}) RC Copy Upload</div><div>(${S.qdocs.prevpol.length}) Previous Policy Copy Upload</div><div>(${S.qdocs.pis.length}) Pre-inspection Photos Upload</div><div>(${S.qdocs.pform.length}) Proposal Form Signed Copy</div><div>(${allDocs().filter(d => !/^RC/.test(d.type) && !Object.values(QDOCS).includes(d.type)).length}) Proof for Changed Values</div></div>`;
-  return `<div class="crumb"><button data-act="palist">Underwriting</button> › Task UW-26-000312</div>
-  <div class="pahead"><h1>Proposal ${esc(S.proposal)}</h1><span class="chip ${open ? 'warn' : s === 'approved' ? 'ok' : s === 'declined' ? 'bad' : 'info'}">${ps[0]}</span><span class="muted small">Simulated Easy PA screen · round ${S.ref.round + (open ? 1 : 0)}</span></div>
-  ${paSec('ref', 'Underwriting Referral', ref, true)}
-  ${paSec('dec', 'Underwriting Decision', decide, open)}
-  ${paSec('pol', 'Policy Information', `<div class="pgrid">${paF('Product', 'PCAR - Motor Private Car')}${paF('Business Product Code', '1005 - Motor Private Car – Liability (TP) Only')}${paF('Business Category', 'Direct Business & Coinsurance Outwards')}${paF('Channel Type', 'Agency – POSP (Partner portal)')}${paF('Proposal No', S.proposal)}${paF('Policy No', S.policy ? S.policy.no : '')}${paF('Proposal Status', ps[0])}${paF('Policy Status', ps[1])}${paF('Business From', 'Rollover')}${paF('Proposal Date', fmtT(S.createdAt))}${paF('Effective Date', fmtD(pd.start) + ' 00:00:00')}${paF('Expiry Date', fmtD(pd.end) + ' 23:59:59')}${paF('Organization', 'West Zone')}${paF('Premium Currency', 'INR')}</div>`)}
-  ${paSec('ch', 'Sales Channel Information', `<div class="pgrid">${paF('Sales Channel Code/Name', `${PARTNER.code} - ${PARTNER.name}`)}${paF('Parent Sales Channel', 'Pune Branch – Agency')}${paF('Channel Type', 'POSP')}</div>`)}
-  ${paSec('cust', 'Customer Information', `<div class="scroll"><table class="ptbl"><thead><tr><th>Customer Number</th><th>Customer Type</th><th>Customer Name</th><th>Date of Birth</th><th>Mobile</th><th>Email</th><th>Driving Licence</th></tr></thead><tbody><tr><td>PI-26-00000418</td><td>IndiCustomer</td><td>${esc(S.owner.name)}</td><td>${fmtD(S.owner.dob)}</td><td>${esc(S.owner.mobile)}</td><td>${esc(S.owner.email)}</td><td>${esc(S.owner.dl)}</td></tr></tbody></table></div>`)}
-  ${paSec('addr', 'Address Information', addrSec)}
-  ${paSec('fin', 'Finance Information', finSec)}
-  ${paSec('motor', 'Motor Details', motorSec)}
-  ${paSec('veh', 'Vehicle Details', vehSec)}
-  ${paSec('cov', 'Coverage Details', covSec)}
-  ${paSec('nom', 'Nominee Details', nomSec)}
-  ${paSec('prem', 'Premium', premSec)}
-  ${paSec('docs', 'Documents', docs)}
-  ${paSec('hist', 'History', timeline())}`;
-}
+/* ---------------- underwriter decision (recorded from Presenter notes) ---------------- */
 function uwSubmit() {
   const u = S.uw;
   if (!u.choice) { S.errs = { uw: 'Choose a decision.' }; render(); return; }
@@ -1428,7 +1279,7 @@ function uwSubmit() {
   if (u.choice === 'info') { S.ref.status = 'info'; S.ref.infoDoc = u.infoDoc; S.ref.infoMsg = u.infoMsg.trim(); S.ref.resubDocs = S.ref.resubDocs || []; log(who, `Requested more information: ${u.infoDoc}. “${d.comment}”`); notify(`${S.proposal}: underwriter needs ${u.infoDoc.toLowerCase()}`); }
   if (u.choice === 'decline') { S.ref.status = 'declined'; log(who, `Declined: ${u.decline}. “${d.comment}”`); notify(`${S.proposal}: declined by underwriter`); }
   log('System · SMS', `Customer ${S.owner.name} informed of the underwriter decision`);
-  S.uw = fresh().uw; render(); window.scrollTo({ top: 0 }); toast('Decision sent to the partner portal.', 'Go to partner portal', () => { S.view = 'agent'; S.screen = 'quote'; S.step = 6; render(); });
+  S.uw = fresh().uw; S.screen = 'quote'; S.step = 6; S.maxStep = Math.max(S.maxStep, 6); S.notif.forEach(n => n.unread = true); render(); window.scrollTo({ top: 0 }); toast('Underwriter decision received.');
 }
 const UW_SUGGEST = {
   approve: 'RC copy confirms 1497 cc (Creta 1.5 SX). VAHAN still shows the old 1.6 variant. Accepting RC values; customer advised to get VAHAN corrected at the RTO.',
@@ -1438,23 +1289,30 @@ const UW_SUGGEST = {
 };
 
 /* ---------------- presenter notes ---------------- */
+function decisionPanel() {
+  const open = ['referred', 'resubmitted'].includes(S.ref.status);
+  if (!open) return `<div class="box info small" style="margin:10px 0">Record underwriter decision (mock mode): available when the proposal is with the underwriter (Case 4, step 6).</div>`;
+  const b = (k, l) => `<button class="btn sm ${k === 'decline' ? 'danger' : 'ghost'}" data-act="decide" data-k="${k}">${l}</button>`;
+  return `<div class="box warn" style="margin:10px 0"><b>Record underwriter decision</b> <span class="small">(mock mode, until the Easy PA API link is live)</span><br><span class="small">${esc(S.proposal)} is with the underwriter. Choose the outcome given in Easy PA.</span><div class="row" style="margin-top:8px">${b('approve', 'Approve')}${b('counter', 'Counter-offer (VAHAN values)')}${b('info', 'More information')}${b('decline', 'Decline')}</div></div>`;
+}
 function drawer() {
   if (!S.notes) return '';
   return `<aside class="drawer" aria-label="Presenter notes">
     <div class="row" style="justify-content:space-between"><h3>Presenter notes · Case 4</h3><button class="btn sm quiet" data-act="notes">Close</button></div>
     <p class="muted small">Conflicting vehicle information during a motor purchase. About 12 minutes for all four underwriter outcomes; 6 minutes for one.</p>
+    ${decisionPanel()}
     <p><b>Specimen numbers on the mock VAHAN</b><br><code>MH 12 RK 4521</code> Hyundai Creta, the conflict story<br><code>MH 14 LM 9421</code> Maruti Swift, the clean path (no referral)</p>
     <ol>
       <li><b>Search.</b> Enter MH 12 RK 4521 and press Search vehicle.<small>Show the 4-box number with BH series rules, and the VAHAN and IIB checks.</small></li>
       <li><b>Create the conflict.</b> In Vehicle, change Variant to <b>1.5 SX Petrol</b> (cubic capacity becomes 1497) and Colour to <b>White</b>.<small>Point out the amber highlight, the VAHAN value and the tier tag. Chassis, engine and vehicle class are locked: that is the hard-stop tier.</small></li>
       <li><b>Resolve.</b> On Compare, keep both values. Pick a reason, add the specimen RC, tick the declaration.<small>Message: cosmetic changes pass with a tick; rating changes need proof and go to an underwriter.</small></li>
       <li><b>Two quotes.</b> On Quotation, show Quote B (your values) and Quote A (VAHAN, issue now). Choose B, send to the customer, OTP <code>4821</code>.<small>The customer is never stuck: Quote A is always available.</small></li>
-      <li><b>Refer.</b> Create the proposal, then Send to underwriter. Switch to Easy PA back office.<small>Proposal status is UnderWriting; the task sits in the worklist with the rule, evidence and premium difference.</small></li>
-      <li><b>Decide.</b> Pick an outcome, use the suggested comment, Submit.<small>Approve · Counter-offer (premium rises, customer re-accepts by OTP) · More info (partner uploads engine plate photo, case returns) · Decline (offer Quote A or close).</small></li>
+      <li><b>Refer.</b> Create the proposal, then Send to underwriter. Show the underwriting task in the real Easy PA in the other browser.</li>
+      <li><b>Decide.</b> After the underwriter decision in Easy PA, record the same outcome in “Record underwriter decision” at the top of this panel.<small>Approve · Counter-offer (premium rises, customer re-accepts by OTP) · More info (partner uploads engine plate photo, case returns) · Decline (offer Quote A or close).</small></li>
       <li><b>Finish.</b> Back in the partner portal: notification, follow the outcome, pay (Cash, Cheque, Card link or Float), policy issued with the underwriting remark and audit trail.</li>
-      <li><b>PWA.</b> Switch to Phone, press Simulate offline: the quote stays on the device and Easy PA actions pause. Install from the header when hosted over HTTPS.</li>
+      <li><b>PWA.</b> Switch to Phone, press Simulate offline: the quote stays on the device and actions that need the platform pause. Install from the header when hosted over HTTPS.</li>
     </ol>
-    <p class="muted small"><b>Assumptions to state:</b> premiums and rates are illustrative; BR-MTR-029 is a proposed new rule (today BR-MTR-001 is a hard stop for vehicle class only); target times and underwriter authority are examples; Easy PA, BCP, VAHAN and IIB are simulated in this prototype.</p>
+    <p class="muted small"><b>Assumptions to state:</b> premiums and rates are illustrative; BR-MTR-029 is a proposed new rule (today BR-MTR-001 is a hard stop for vehicle class only); target times and underwriter authority are examples; VAHAN, IIB and payment are simulated in this prototype; the proposal and policy numbers shown here are examples.</p>
     <div class="row"><button class="btn sm ghost" data-act="preset">Jump to Case 4 referral</button><button class="btn sm quiet" data-act="reset">Reset demo</button></div>
   </aside>`;
 }
@@ -1480,7 +1338,7 @@ function modalHtml() {
 /* ---------------- render ---------------- */
 const app = document.getElementById('app');
 function render() {
-  app.innerHTML = demoBar() + (S.view === 'agent' ? partnerApp() : paApp()) + drawer() + modalHtml();
+  app.innerHTML = demoBar() + partnerApp() + drawer() + modalHtml();
   if (S.modal && S.modal.type === 'consent') document.getElementById('otp')?.focus();
   save();
 }
@@ -1521,7 +1379,7 @@ function applyVariant(r) { S.veh.variant = r[0]; S.veh.cc = r[1]; S.veh.fuel = r
 /* ---------------- actions ---------------- */
 function goStep(n) { S.step = n; S.maxStep = Math.max(S.maxStep, n); S.errs = {}; S.screen = 'quote'; render(); scrollTopWork(); }
 const ACT = {
-  setview: t => { S.view = t.dataset.v; S.bell = false; if (S.view === 'pa' && S.proposal && S.ref.status !== 'none') S.paScreen = 'case'; if (S.view === 'agent' && S.notif.some(n => n.unread) && S.proposal) { S.screen = 'quote'; S.step = Math.max(S.step, 6); } render(); window.scrollTo({ top: 0 }); },
+  decide: t => { const k = t.dataset.k; Object.assign(S.uw, { choice: k, comment: UW_SUGGEST[k], infoDoc: 'Photo of engine number plate', infoMsg: UW_SUGGEST.info, decline: 'Evidence does not support the partner values' }); S.notes = false; uwSubmit(); },
   setdevice: t => { S.device = t.dataset.v; render(); },
   simoff: () => { S.simOffline = !S.simOffline; render(); toast(S.simOffline ? 'Offline: the quote is kept on this device.' : 'Back online.'); },
   notes: () => { S.notes = !S.notes; render(); },
@@ -1576,9 +1434,8 @@ const ACT = {
     log(`Partner · ${PARTNER.name}`, `Sent ${S.proposal} to underwriter with ${S.docs.length} proof document(s)`);
     log('System · Easy PA', `Referral task UW-26-000312 created: ${ruleHits(S.ref.snap).map(r => r.id).join(', ')}. Proposal status: UnderWriting. Assigned to ${UW.name}`);
     log('System · SMS', `Customer ${S.owner.name} told the quote is under review`);
-    render(); toast('Sent to the underwriter. Proposal status is now UnderWriting.', 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); });
+    render(); toast('Sent to the underwriter. Proposal status is now UnderWriting.');
   },
-  openpa: () => { S.view = 'pa'; S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
   withdraw: () => {
     const was = S.ref.status; const list = S.ref.snap.length ? S.ref.snap : diffs().filter(d => d.tier === 2);
     if (!S.ref.snap.length) S.ref.snap = list; if (!S.ref.quotes) S.ref.quotes = { A: quoteA().total, B: quoteB().total };
@@ -1586,7 +1443,7 @@ const ACT = {
     log(`Partner · ${PARTNER.name}`, was === 'none' ? 'Chose to issue on VAHAN values; no referral sent' : 'Withdrew the referral; proposal now uses VAHAN values');
     render(); toast(`Proposal now uses VAHAN values: ${inr(quoteB().total)}.`);
   },
-  resubmit: () => { S.ref.status = 'resubmitted'; log(`Partner · ${PARTNER.name}`, `Uploaded ${S.ref.infoDoc} and sent the case back to the underwriter`); render(); toast('Sent back to the underwriter.', 'Open in Easy PA', () => { S.view = 'pa'; S.paScreen = 'case'; render(); }); },
+  resubmit: () => { S.ref.status = 'resubmitted'; log(`Partner · ${PARTNER.name}`, `Uploaded ${S.ref.infoDoc} and sent the case back to the underwriter`); render(); toast('Sent back to the underwriter.'); },
   declineA: () => { revertTier2(S.ref.snap); S.ref.afterDecline = 'A'; log(`Partner · ${PARTNER.name}`, `Offered the VAHAN-value quote ${inr(quoteB().total, 2)} after decline`); render(); },
   closeprop: () => { S.closed = true; log(`Partner · ${PARTNER.name}`, `Closed proposal ${S.proposal}: customer did not proceed`); log('System · Easy PA', `Proposal ${S.proposal} withdrawn`); render(); },
   pay: () => doPay(),
@@ -1596,11 +1453,6 @@ const ACT = {
   bell: () => { S.bell = !S.bell; if (!S.bell) S.notif.forEach(n => n.unread = false); render(); },
   opennotif: () => { S.notif.forEach(n => n.unread = false); S.bell = false; if (S.proposal) goStep(S.policy ? 7 : 6); else render(); },
   install: async () => { if (!deferredPrompt) return; deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch (e) {} deferredPrompt = null; render(); },
-  palist: () => { S.paScreen = 'list'; render(); },
-  paopen: () => { S.paScreen = 'case'; render(); window.scrollTo({ top: 0 }); },
-  pasample: () => toast('Sample row. Open the partner portal case (highlighted) for the Case 4 demo.'),
-  pasec: t => { S.paClosed[t.dataset.k] = !S.paClosed[t.dataset.k]; render(); },
-  uwsubmit: () => uwSubmit(),
   mclose: () => { S.modal = null; render(); },
   scrim: (t, e) => { if (e.target === t) { S.modal = null; render(); } }
 };
@@ -1621,7 +1473,7 @@ function presetCase4() {
   S.ref.snap = diffs().filter(x => x.tier === 2); S.ref.quotes = { A: quoteA().total, B: quoteB().total }; S.ref.status = 'referred'; S.ref.sentAt = t0 + 8 * 60000;
   log(`Partner · ${PARTNER.name}`, `Sent ${S.proposal} to underwriter with 1 proof document(s)`, t0 + 8 * 60000);
   log('System · Easy PA', `Referral task UW-26-000312 created: BR-MTR-029. Proposal status: UnderWriting. Assigned to ${UW.name}`, t0 + 8 * 60000);
-  S.step = 6; S.maxStep = 6; S.view = 'pa'; S.paScreen = 'case';
+  S.step = 6; S.maxStep = 6; S.view = 'agent';
   render(); window.scrollTo({ top: 0 }); toast('Case 4 loaded: proposal referred to the underwriter.');
 }
 
