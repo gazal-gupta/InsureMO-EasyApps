@@ -18,8 +18,8 @@ Motor|Passenger carrying vehicle|Package and liability only|New, Renewal, Rollov
 Motor|Miscellaneous and special vehicles|Package and liability only|New, Renewal, Rollover|1 year|OD, TP|IMT covers|Agency, broker|Tractors, construction vehicles
 Motor|Standalone CPA owner-driver|Annual or long-term|New, Renewal|1 to 5 years|Personal accident for owner-driver|-|All|
 Health|Retail health indemnity|Individual and floater, several plans|New, Renewal, Portability|1 to 3 years|Hospitalisation, day care, pre and post hospitalisation, ambulance, AYUSH, modern treatment|Maternity, OPD, critical illness, PA, co-pay, deductible, room upgrade, worldwide, cumulative bonus, restore|All|Instalment options
-Health|Group health (employer-employee)|Floater or individual sum insured|New, Renewal|1 year|Hospitalisation and family definition options|Maternity, parents, corporate buffer, OPD, top-up|Broker, direct, agency|TPA-serviced
-Health|Group health (non-employer)|Affinity and association groups|New, Renewal|1 year|As above|As above|Broker, bank|
+Health|Group medical (employer-employee)|Floater or individual sum insured|New, Renewal|1 year|Hospitalisation and family definition options|Maternity, parents, corporate buffer, OPD, top-up|Broker, direct, agency|TPA-serviced
+Health|Group medical (non-employer)|Affinity and association groups|New, Renewal|1 year|As above|As above|Broker, bank|
 Property|Bharat Griha Raksha|Dwelling standard product|New, Renewal|1 to 10 years|Building and contents|Jewellery, valuables|All|Standard product
 Property|Bharat Sookshma Udyam Suraksha|Micro enterprise standard product|New, Renewal|1 year|Fire and allied perils up to the band|Burglary, others|All|Standard product, SI band set by regulator
 Property|Bharat Laghu Udyam Suraksha|Small enterprise standard product|New, Renewal|1 year|Fire and allied perils within the band|Burglary, others|All|Standard product
@@ -28,6 +28,11 @@ Property|Burglary|Standalone or with fire|New, Renewal|1 year|Burglary and house
 Commercial|Universal Cover (package or industrial all risks)|Underwriter-quoted|New, Renewal|1 year|Material damage, business interruption sections|Sub-limits, clauses|Broker, direct|Often facultative-backed
 Common|Co-insurance|Leader and follower|All|All|Applies across lines|-|-|Shared module
 Common|Reinsurance|Obligatory, treaty, facultative|All|All|Applies across lines|-|-|Shared module
+Motor|Motor fleet|Fleet package or liability only|New, Renewal|1 year|OD and TP per vehicle, CPA where applicable|Fleet discount, IMT covers|Broker, direct|One policy with vehicle schedule
+Travel|Overseas travel - single trip|Individual and family|New|Trip duration|Medical, evacuation, repatriation, PA, trip cancellation, baggage, passport, flight delay, liability|Plan options by sum insured and geography|Online, aggregator, travel agent|
+Travel|Overseas travel - annual multi-trip|Individual and family|New, Renewal|1 year (max days per trip)|As single trip|As single trip|Online, aggregator, corporate|
+Health|Group medical - co-insurance follower|Follower share of leader's group policy|New, Renewal|1 year|Leader's covers|-|Leader insurer|Policy-level accounting from leader or TPA statements
+Commercial|Commercial co-insurance - follower|Follower share of leader's property or commercial policy|New, Renewal|As leader|Leader's covers|-|Leader insurer|Follower accounting and settlement
 """
 
 # Journeys: journey | channel | step | actor | system / screen | data and rules | integration | output | SLA / target
@@ -131,10 +136,10 @@ Health|Proposal|Referral|BMI outside the allowed range|Refer|Underwriter review 
 Health|Quote|Validation|Optional cover selected below its minimum sum insured|Remove cover|Cover not available for this sum insured.|None
 Health|Renewal|Derivation|Policy renewed within grace period|Keep continuity benefits|-|-
 Health|Claim|Validation|Claim date falls within a waiting period for the diagnosis|Reject or refer|Waiting period applies.|Claims manager
-Group health|Quote|Knock-out|Group size below the minimum|Block|Group size is below the minimum.|None
-Group health|Quote|Referral|Voluntary participation|Refer|Voluntary scheme needs underwriter approval.|Underwriter
-Group health|Endorsement|Validation|Member addition with insufficient deposit balance|Block|Top up the deposit account.|Finance
-Group health|Quote|Referral|Commission above the default percentage|Refer|Commission needs approval.|As per authority matrix
+Group medical|Quote|Knock-out|Group size below the minimum|Block|Group size is below the minimum.|None
+Group medical|Quote|Referral|Voluntary participation|Refer|Voluntary scheme needs underwriter approval.|Underwriter
+Group medical|Endorsement|Validation|Member addition with insufficient deposit balance|Block|Top up the deposit account.|Finance
+Group medical|Quote|Referral|Commission above the default percentage|Refer|Commission needs approval.|As per authority matrix
 Property|Quote|Derivation|Total sum insured falls within a standard product band|Select the standard product|-|-
 Property|Quote|Referral|Sum insured above inspection threshold|Request risk inspection|Risk inspection is required.|Underwriter
 Property|Quote|Referral|Accumulation in cluster exceeds capacity|Refer to RI desk|Capacity check needed.|RI desk
@@ -147,13 +152,21 @@ All|Claim|Validation|Settlement amount above reserve|Block until reserve is revi
 All|Payment|Validation|Payee bank account not verified|Block|Verify the bank account.|Finance
 All|Receipt|Validation|Cash amount above the legal limit|Block|Cash above the limit is not allowed.|None
 All|Receipt|Validation|Cash above threshold without PAN|Block|PAN is required for this cash amount.|None
+Motor fleet|Quote|Validation|Fleet has fewer vehicles than the minimum fleet size|Block fleet product|Use individual policies for this number of vehicles.|Underwriter
+Motor fleet|Quote|Referral|Fleet discount above the user's authority|Refer|Fleet discount needs approval.|As per authority matrix
+Travel|Quote|Validation|Trip start date is before the purchase date|Block|Cover must be bought before departure.|None
+Travel|Quote|Validation|Trip length exceeds the plan maximum|Block|Trip length is above the plan limit.|None
+Travel|Quote|Referral|Traveller age above the auto-acceptance age|Refer or require medical questionnaire|Medical questionnaire required.|Underwriter
+Travel|Quote|Validation|Schengen geography selected and medical sum insured below the visa minimum|Block|Choose a higher sum insured for Schengen.|None
+Travel|Endorsement|Validation|Extension requested after the policy has expired|Block|Extension must be requested before expiry.|Underwriter
+Group medical|Follower set-up|Validation|Follower share and leader share do not total 100%|Block|Shares must total 100%.|None
 """
 
 # Authority matrix rows: transaction | measure | L1 | L2 | L3 | L4 | L5   (illustrative bands - replace)
 AUTHORITY = r"""
 Underwriting acceptance - motor|Sum insured (IDV)|Up to 10 lakh|Up to 25 lakh|Up to 1 crore|Up to 5 crore|Above 5 crore
 Underwriting acceptance - retail health|Sum insured per member|Up to 10 lakh|Up to 25 lakh|Up to 1 crore|Up to 3 crore|Above 3 crore
-Underwriting acceptance - group health|Annual premium|Up to 10 lakh|Up to 50 lakh|Up to 2 crore|Up to 10 crore|Above 10 crore
+Underwriting acceptance - group medical|Annual premium|Up to 10 lakh|Up to 50 lakh|Up to 2 crore|Up to 10 crore|Above 10 crore
 Underwriting acceptance - property|Total sum insured|Up to 5 crore|Up to 50 crore|Up to 250 crore|Up to 1,000 crore|Above 1,000 crore
 Discount or loading|Percent of premium|Up to 5%|Up to 15%|Up to 30%|Up to 50%|Above 50%
 Commission above default|Percent points|-|Up to 2|Up to 5|Up to cap|-
@@ -218,6 +231,11 @@ GL accounts and mapping|Accounting|Event, product, GL account, cost centre|Finan
 Document types|Document checklists|Type, mandatory rules by stage|Operations|Insurer|On change|Policy, claims
 Communication templates|Customer messages|Event, channel, language, template|Marketing, Operations|Insurer|On change|All modules
 Negative and watch lists|Risk control|List type, value, action|Underwriting, Fraud|Insurer|Daily|Policy, claims
+Travel geography and country list|Travel rating and certificates|Country, geography group, Schengen flag, sanctions flag|Travel product|Insurer|Yearly|Travel policy, claims
+Exchange rates|Foreign currency sum insured and claims|Currency, rate, date|Finance|Bank or RBI reference rate|Daily|Travel claims, RI
+Overseas assistance providers|Cashless and assistance abroad|Provider, contacts, fees, service list|Travel ops|Insurer|Yearly|Travel claims
+Dealers and MISPs|Motor dealer channel|MISP, dealer, OEM, location, float account, commission plan|Channel ops|Insurer|Daily|Motor policy, billing
+Co-insurance leaders|Follower business|Leader insurer, file format, settlement terms|Co-insurance desk|Insurer|Yearly|Co-insurance
 """
 
 # Integrations: system | purpose | direction | pattern | trigger | modules
@@ -255,6 +273,13 @@ Industry insurance marketplace (Bima Sugam)|Distribution and servicing|Both|API|
 Reinsurance module or system|Cessions, recoveries, statements|Both|Internal API or batch|Issuance, claim|RI
 Data warehouse|Reporting and regulatory data|Outbound|Batch|Daily|Reports
 Sanctions screening|Watch-list screening|Outbound|API|Onboarding, payment|Customer, billing
+Travel assistance provider|Policy feed and case notifications for cashless abroad|Both|API or file|Issuance, claim|Travel
+Pre-policy health check and tele-medical providers|Book checks and receive results|Both|API|Health proposal|Health underwriting
+ABHA (Ayushman Bharat Digital Mission)|Create or link health ID with consent|Both|API|Health proposal, claim|Health
+Aggregator (for example Policybazaar)|Quote, proposal, payment, issuance, documents|Inbound|API|Partner journey|Motor, health, travel
+OEM dealer platforms (up to two)|New-vehicle insurance at dealers|Inbound|API|Vehicle sale|Motor
+Co-insurance leader file upload|Follower premium, member summary and claim shares|Inbound|File|Monthly or per statement|Co-insurance, group medical
+Operational data store and regulatory data marts|Regulatory returns and business reports|Outbound|Batch|Daily|Reports
 """
 
 # Documents & communications: document | trigger | channel | recipient | regulatory | lines
@@ -267,7 +292,7 @@ Tax invoice|Issuance, endorsement|Email, PDF|Customer|Yes (GST)|All
 Policy schedule|Issuance|Email, portal, WhatsApp|Customer, intermediary|Yes|All
 Policy wording and clauses|Issuance|Email, portal|Customer|Yes|All
 Certificate of insurance (motor)|Issuance|Email, portal|Customer|Yes (Motor Vehicles Act)|Motor
-Health e-card|Issuance, member addition|App, email|Member|No|Health, group health
+Health e-card|Issuance, member addition|App, email|Member|No|Health, group medical
 Welcome letter or kit|Issuance|Email|Customer|No|All
 Counter offer letter|Underwriting decision|Email, portal|Customer|Yes|Health
 Decline letter|Underwriting decline|Email|Customer|Yes|All
@@ -289,6 +314,9 @@ Repudiation letter|Claim rejected|Email, post|Claimant|Yes (grievance details)|A
 Commission statement|Monthly|Portal|Intermediary|No|All
 Co-insurance and reinsurance statements|Monthly or quarterly|Email|Co-insurer, reinsurer|No|All
 Grievance acknowledgement and closure|Complaint lifecycle|SMS, email|Complainant|Yes|All
+Travel certificate of insurance (with visa wording)|Issuance|Email, portal|Traveller|Yes (embassy requirement)|Travel
+Fleet schedule and vehicle certificates|Issuance, vehicle addition|Email, portal|Fleet owner|Yes (Motor Vehicles Act)|Motor fleet
+Co-insurance follower acceptance and statements|Leader statement received|Email|Leader insurer|No|Co-insurance
 """
 
 # Reports: report | purpose | users | frequency | regulatory
@@ -343,6 +371,8 @@ Salvage and subrogation recovery|Bank or receivable|Claims recovered|On recovery
 Cheque dishonour|Premium deposit or receivable|Bank|On bounce|Bounce charges as income
 Stamp duty purchase and use|Stamp duty account|Bank / stamp duty expense|On purchase and issuance|
 Unclaimed amounts transfer|Unclaimed liability|Policyholder fund|As per regulation|
+Co-insurance (follower)|Due from leader (premium share)|Gross written premium (follower share)|On leader statement|Claims shares as cash calls
+MISP advance premium deposit|Bank|APD float liability|On deposit|Drawn down on issuance
 """
 
 # Roles: role | main tasks | data scope
@@ -365,6 +395,8 @@ Call centre agent|Customer view, case logging, service requests|All customers (m
 System administrator|Users, roles, masters (with maker-checker)|Company
 Auditor|Read-only access with audit trail|Company
 External: garage, surveyor, hospital, TPA, advocate|Tasks on assigned claims only|Assigned items
+MISP or dealer user|Quote and issue new-vehicle policies within the dealer's float and product list|Own dealership
+Co-insurance desk user|Record follower policies, shares and settlements|Company
 """
 
 # Product configuration attribute dictionary (sample rows): product | level | field | data type | mandatory | values or master | validation | stages | prints | used in rating
@@ -395,8 +427,8 @@ Health|Member|Height and weight|Number|Yes|-|BMI range rules|Proposal|No|No
 Health|Member|Pre-existing diseases|List (multi)|Conditional|ICD master|Referral and decline lists|Proposal|Yes (exclusions)|Yes (loading)
 Health|Policy|Sum insured|List|Yes|Plan options|Cover gates|Quote|Yes|Yes
 Health|Policy|Premium payment frequency|List|Yes|Single, annual, half-yearly, quarterly, monthly|Mandate needed for non-annual|Quote|Yes|Yes
-Group health|Policy|Family definition|List|Yes|Definition options|-|Quote|Yes|Yes
-Group health|Member|Employee ID|Text|Yes|-|Unique in group|Member upload|Yes (card)|No
+Group medical|Policy|Family definition|List|Yes|Definition options|-|Quote|Yes|Yes
+Group medical|Member|Employee ID|Text|Yes|-|Unique in group|Member upload|Yes (card)|No
 Property|Location|Occupancy|List|Yes|Occupancy master|Not on decline list|Quote|Yes|Yes
 Property|Location|Sum insured by head|Amount|Yes|Building, P&M, FFF, stock, others|Total within band|Quote|Yes|Yes
 Property|Location|Construction class|List|Yes|Construction master|-|Quote|No|Yes
@@ -423,10 +455,10 @@ Retail health|3|Add optional cover premiums|Optional cover rate tables|Sum insur
 Retail health|4|Apply loadings (medical, frequency) and discounts (family, long-term, online, deductible, co-pay)|Loading and discount tables|Caps and order
 Retail health|5|Apply tenure factor for multi-year|Tenure factor table|
 Retail health|6|Compute tax (check exemption for individual policies) and round|Tax table|
-Group health|1|Determine member count, age profile and family definition|Member data|
-Group health|2|Base rate per person, per family or experience-based|Group rate tables or underwriter input|
-Group health|3|Add buffers, maternity, parents and other cover loadings|Loading tables|
-Group health|4|Apply discounts within authority and compute tax|Discount caps|
+Group medical|1|Determine member count, age profile and family definition|Member data|
+Group medical|2|Base rate per person, per family or experience-based|Group rate tables or underwriter input|
+Group medical|3|Add buffers, maternity, parents and other cover loadings|Loading tables|
+Group medical|4|Apply discounts within authority and compute tax|Discount caps|
 Property (fire)|1|Determine occupancy and sum insured by head and location|Occupancy master|
 Property (fire)|2|Base premium = sum insured x rate per mille / 1000|Occupancy rate table|
 Property (fire)|3|Add earthquake, STFI, RSMD and terrorism premiums separately|Add-on rate tables|Terrorism on its own basis
@@ -435,6 +467,13 @@ Property (fire)|5|Apply short-period or long-term factor|Short-period scale|
 Property (fire)|6|Apply minimum premium; compute tax and round|Minimum premium table|
 Universal Cover|1|Enter section rates from the underwriter or reinsurer quote|Underwriter input|Manual rating within authority
 Universal Cover|2|Compute section premiums and total; compute tax|-|
+Motor fleet|1|Rate each vehicle as an individual motor risk (OD and TP)|Motor rating tables|
+Motor fleet|2|Apply fleet discount by fleet size and claims experience|Fleet discount table and caps|Authority applies
+Motor fleet|3|Sum vehicle premiums; compute tax and stamp duty|Tax tables|
+Travel|1|Determine plan, geography, trip duration band and age band of each traveller|Travel rating masters|
+Travel|2|Base premium from the plan rate table (geography x duration x age x sum insured)|Travel rate table|
+Travel|3|Add optional cover premiums and family or group discounts|Add-on and discount tables|
+Travel|4|Compute GST and round|Tax table|
 """
 
 # Decisions to settle early: area | decision | why it matters | owner
@@ -471,20 +510,24 @@ Data|Confirm migration scope, history depth and reconciliation sign-off|Migratio
 Compliance|Replace generic NFRs with Indian requirements (DPDP, IRDAI cyber, localisation, retention)|Regulatory compliance|CISO, Compliance
 Testing|Build the UAT pack with actuarial worked examples and negative tests|Proves rating and rules|Actuarial, QA
 Testing|Turn every business rule into at least one test case|Fast and complete test design|QA
+Scope|Confirm which baseline items fall outside the fixed-fee scope (motor fleet, CV package, lead-carrier GMC, direct property) and whether to raise change requests|Keeps the workshops inside the agreed commercial scope|Sponsor, delivery lead
+Channels|Confirm aggregator, Bima Sugam and OEM specifications and sandbox dates|Release 1 channel dates depend on them|Digital, channel
+Travel|Confirm travel plan design (up to three plans), geographies and assistance provider|Release 2 travel build depends on it|Travel product
 """
 
 # Workshop plan: week | workshop | sheets covered | attendees | pre-read requested from NxSure
 WORKSHOPS = r"""
-Week 1|Kick-off, scope and product catalogue|Read me, Scope, Products, Decisions|Sponsor, product heads, IT, Finance|Product list, UINs, release priorities
-Week 1|Customer, KYC and distribution|Requirements (CUS, DIS), Masters|Compliance, channel, operations|KYC policy, intermediary structure, commission policy
-Week 2|Motor products and rating|Requirements (MOT, RAT), Product config, Rating, Business rules|Motor product, actuarial, underwriting|Product memos, rate files, UW guidelines
-Week 2|Motor journeys and pre-inspection|Journeys (J01), Requirements (NB, PIN)|Motor product, operations, channel|Current journeys, inspection process
-Week 3|Health products, rating and underwriting|Requirements (RHI, GHI, UW), Rating, Business rules|Health product, actuarial, medical UW|Product memos, rate grids, medical grid
-Week 3|Property and commercial|Requirements (PRP, UCV), Rating, Business rules|Commercial UW, RI desk|Occupancy rates, inspection and capacity rules
-Week 4|Servicing: endorsement, renewal, cancellation|Journeys (J05 to J07), Requirements (END, REN, CAN)|Operations, product|Endorsement list, refund policy
-Week 4|Claims - motor, health, property|Journeys (J08 to J10), Requirements (CLM, CMO, CHE, CPR), Authority matrix|Claims heads, TPA lead|Claims manuals, DoA, reserve policy
-Week 5|Billing, collections, co-insurance, commission|Journeys (J11, J13), Requirements (COL, PAY, COI, COM)|Finance, channel|Payment modes, bank set-up, commission rules
-Week 5|Accounting, tax, reinsurance|Accounting, Requirements (ACC, TAX, RI), Journeys (J12)|Finance, tax, RI desk|Chart of accounts, treaty programme
-Week 6|Integrations, portals, documents, reports|Integrations, Documents, Reports, Requirements (INT, POR, DOC, MIS)|IT, digital, compliance|System landscape, report list
-Week 6|Non-functional, migration, sign-off|Requirements (NFR, MIG, FRD), Roles, Decisions|CISO, IT, operations|Security policy, legacy data profile
+Week 1|W1 Kick-off, scope and product catalogue|Read me, Scope, Products, Decisions|Sponsor, product heads, IT, Finance|Product list, UINs, release priorities
+Week 1|W1 Customer, KYC and distribution|Requirements (CUS, DIS, ORG), BL tabs filtered on W1|Compliance, channel, operations|KYC policy, intermediary structure, commission policy
+Week 2|W2 Motor products, rating and journeys|Requirements (MOT, FLT, RAT, NB, UW, PIN), Rating, Business rules, BL tabs filtered on W2|Motor product, actuarial, underwriting|Product memos, rate files, UW guidelines, IMT and add-on list
+Week 2|W2 Channels and partner integrations|Requirements (CHN, POR), Integrations|Digital, channel, IT|Aggregator, Bima Sugam and OEM specifications; MISP list
+Week 3|W3 Health products, rating and underwriting|Requirements (RHI, UW), Rating, BL Rating parameters, BL tabs filtered on W3|Health product, actuarial, medical UW|Product memo, rate grids, medical grid, ABHA and tele-medical providers
+Week 3|W3 Group medical and travel|Requirements (GHI, TRV, CTR), BL tabs filtered on W3|Health product, travel product, co-insurance desk|Leader statements, travel plan design, assistance provider
+Week 3|W3 Property and commercial|Requirements (PRP, UCV, COI), BL tabs filtered on W3|Commercial UW, co-insurance desk|Follower mandate, leader file formats
+Week 4|W4 Servicing: endorsement, renewal, cancellation|Journeys (J05 to J07), Requirements (END, REN, CAN), BL Endorsement types|Operations, product|Endorsement catalogue, refund policy
+Week 4|W4 Claims|Journeys (J08 to J10), Requirements (CLM, CMO, CHE, CPR, CTR), Authority matrix, BL tabs filtered on W4|Claims heads, TPA lead|Claims manuals, DoA, reserve policy, surveyor panel
+Week 5|W5 Billing, collections, co-insurance and commission|Journeys (J11, J13), Requirements (COL, PAY, COI, COM), BL tabs filtered on W5|Finance, channel|Payment modes, bank set-up, commission rules
+Week 5|W5 Accounting, tax and reinsurance|Accounting, Requirements (ACC, TAX, RI), BL Accounting|Finance, tax, RI desk|Chart of accounts, treaty programme
+Week 6|W6 Integrations, portals, documents and reports|Integrations, Documents, Reports, Requirements (INT, DOC, MIS), BL Integrations and Reports|IT, digital, compliance|System landscape, document inventory, report list
+Week 6|W6 Non-functional and sign-off|Requirements (NFR, MIG, FRD), Roles, Decisions|CISO, IT, operations|Security policy, volumes, master data files
 """

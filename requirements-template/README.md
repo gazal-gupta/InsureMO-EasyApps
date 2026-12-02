@@ -1,17 +1,29 @@
-# NxSure end-to-end requirement template
+# NxSure requirement baseline pack
 
-A pre-filled requirement baseline for an Indian general insurer (NxSure), written in reply to Kearney's question on how to accelerate requirements gathering.
+Workshop baseline for NxSure's InsureMO implementation: an anonymised Indian general insurance requirement baseline, with each row tagged against our scope response v3 (Release 1, Release 2, follower-only or change request).
 
-| File | What it is |
+## The pack (`NxSure_Requirement_Pack/`, keep all files in one folder so links work)
+
+| File | What it holds |
 |---|---|
-| `NxSure_Requirement_Template.xlsx` | The deliverable: 20 sheets (requirements, journeys, rules, rating, masters, integrations, documents, reports, accounting, roles, decisions, workshop plan) |
-| `Kearney_reply.md` | Draft reply email to Kearney |
-| `build_template.py` | Builds the workbook. Run `python3 -I build_template.py`, then recalculate with the xlsx skill's `recalc.py` |
-| `content_requirements.py`, `content_other.py` | Baseline content, one row per line, `|` between columns |
-| `coverage_counts.json` | Anonymised aggregate counts from the source programme (no names, codes or text) |
+| `NxSure_00_Readme_and_Workshop_Plan.xlsx` | Start here: read me, links to every file, workshop plan (with the file to open per session), scope matrix, decisions, coverage evidence |
+| `NxSure_01_Requirements_Baseline.xlsx` | Curated baseline: ~300 requirements in 38 areas, products, 13 journeys, rules, rating, authority matrix, masters, integrations, documents, reports, accounting, roles, live summary |
+| `NxSure_02` to `NxSure_10` | One detail pack per workshop: 5,102 baseline items plus 51 health rating-parameter tables, in tabs by type (product definition, data attributes, rating, rules, endorsement types, functional, masters, integrations, reports, accounting) |
 
-## Rules for this baseline
-- Anonymous: no source-client name, product codes, rates, vendor contracts or wording. Before sharing, run a whole-word scan for client and vendor names on the built file.
-- Amounts, limits, timelines and authority bands are illustrative.
-- Regulatory references are a starting point; the insurer's Compliance team confirms the current version.
-- Edit the content files and rebuild. Do not edit the workbook by hand.
+## How it is built
+
+| File | Role |
+|---|---|
+| `extract_baseline.py` | Reads the client-confidential Indian Insurance Playbook (`index.html`), removes client, brand, vendor, bank-partner, other-insurer and people names, contacts, links and file names, masks rate and factor values from rating workbooks, and writes `baseline_items.json`. Run it only where the playbook is available. |
+| `baseline_items.json` | Anonymised detailed baseline (the only extract committed). |
+| `content_requirements.py`, `content_other.py` | Curated baseline content (one row per line, `|` between columns), including travel, motor fleet, group medical and channel rows. |
+| `coverage_counts.json` | Aggregate counts from the source programme. |
+| `build_template.py` | Builds all 11 files: `python3 -I build_template.py` then recalculate each file with the xlsx skill's `recalc.py`. |
+| `Kearney_reply.md` | Draft reply to Kearney on accelerating requirements gathering. |
+
+## Rules
+- Anonymous: before sharing, run a whole-word scan of the built files for the source client, vendor, bank and people names (see `extract_baseline.py` for the list).
+- Rates from the source programme are never included; rating parameters (factors, bands) are.
+- Amounts, limits, timelines and authority bands are illustrative; regulatory references must be confirmed by the insurer's Compliance team.
+- Scope tags follow our scope response v3; update `SCOPE` in `extract_baseline.py` and `SCOPE_BY_APPLIES` / `PROD_SCOPE` / `LINE_DEFAULT` in `build_template.py` if the commercial scope changes.
+- Edit the content files and rebuild. Do not edit the workbooks by hand.

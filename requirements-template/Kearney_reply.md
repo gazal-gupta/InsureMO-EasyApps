@@ -2,17 +2,17 @@
 
 Hi [Name],
 
-Thank you for raising the point on how to accelerate requirements gathering for NxSure. Yes, we have a ready baseline, and I have attached it: **NxSure_Requirement_Template.xlsx**.
+Thank you for raising the point on how to accelerate requirements gathering for NxSure. Yes, we have a ready baseline, and I have attached it: **NxSure_Requirement_Pack** (11 Excel files; start with file 00).
 
 **What it is**
-A pre-filled, end-to-end requirement template for an Indian general insurer with NxSure's portfolio: motor (private car, two-wheeler, commercial and miscellaneous vehicles, standalone CPA), retail and group health, property (standard products, fire, burglary) and Universal Cover. It also covers the common modules: customer and KYC, distribution and commission, billing and collections, co-insurance, reinsurance, accounting and GL, tax and stamp duty, documents, reports, integrations, portals, non-functional requirements and data migration.
+A pre-filled, end-to-end requirement template for an Indian general insurer with NxSure's portfolio: motor (private car, two-wheeler, commercial and miscellaneous vehicles, standalone CPA), retail and group health, property (standard products, fire, burglary) and Universal Cover. It covers motor fleet, retail travel and group medical as well, and the common modules: customer and KYC, distribution and commission, billing and collections, co-insurance, reinsurance, accounting and GL, tax and stamp duty, documents, reports, integrations, portals, non-functional requirements and data migration.
 
 It contains:
-- 263 baseline requirements across 34 process areas, each with business reason, acceptance criterion, suggested priority and regulatory reference
-- 13 end-to-end journeys (67 steps) across customer and intermediary portals, back office, garages, hospitals/TPAs and partners
-- 44 business rules, 28 rating steps, a sample field dictionary and a delegation-of-authority matrix
-- 46 masters, 33 integrations, 30 documents and communications, 28 reports (including regulatory), 18 accounting events, 18 user roles
-- 32 early decisions that typically block design, and a six-week workshop plan with the pre-reads we need from NxSure
+- File 00: read me with links to every file, a six-week workshop plan naming the file for each session, a scope matrix and the early decisions
+- File 01: 302 curated requirements across 38 process areas, each with business reason, acceptance criterion, suggested priority, regulatory reference and NxSure scope position
+- Files 02 to 10: one detail pack per workshop with 5,102 detailed baseline items (product definitions and clauses, data attributes, rating steps and parameters, business rules, endorsement types, functional requirements, masters, integrations, reports and accounting rules)
+- In file 01 also: 13 end-to-end journeys across customer and intermediary portals, back office, garages, hospitals/TPAs and partners
+- Summary sheets for business rules, rating, delegation of authority, masters, integrations, documents, reports, accounting and roles
 
 **Why it speeds things up**
 The baseline is distilled from a completed Indian general insurance implementation with the same product portfolio (5,181 requirement items from 333 source documents, traced to 1,180 test cases). All client-identifying content has been removed and the text rewritten as a generic baseline. The "Coverage evidence" sheet shows how every source process area maps to the template.
