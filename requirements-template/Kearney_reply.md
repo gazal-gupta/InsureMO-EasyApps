@@ -5,7 +5,7 @@ Hi [Name],
 Thank you for raising the point on how to accelerate requirements gathering for NxSure. Yes, we have a ready baseline, and I have attached it: **NxSure_Requirement_Pack** (11 Excel files; start with file 00).
 
 **What it is**
-A pre-filled, end-to-end requirement template for an Indian general insurer with NxSure's portfolio: motor (private car, two-wheeler, commercial and miscellaneous vehicles, standalone CPA), retail and group health, property (standard products, fire, burglary) and Universal Cover. It covers motor fleet, retail travel and group medical as well, and the common modules: customer and KYC, distribution and commission, billing and collections, co-insurance, reinsurance, accounting and GL, tax and stamp duty, documents, reports, integrations, portals, non-functional requirements and data migration.
+A pre-filled, end-to-end requirement template for an Indian general insurer with NxSure's portfolio: motor (private car, two-wheeler, commercial and miscellaneous vehicles, standalone CPA), motor fleet, retail health, group medical, overseas travel, property (standard products, fire, burglary) and Universal Cover, plus the common modules: customer and KYC, distribution and commission, billing and collections, co-insurance, reinsurance, accounting and GL, tax and stamp duty, documents, reports, integrations, portals, non-functional requirements and data migration.
 
 It contains:
 - File 00: read me with links to every file, a six-week workshop plan naming the file for each session, a scope matrix and the early decisions
@@ -15,7 +15,7 @@ It contains:
 - Summary sheets for business rules, rating, delegation of authority, masters, integrations, documents, reports, accounting and roles
 
 **Why it speeds things up**
-The baseline is distilled from a completed Indian general insurance implementation with the same product portfolio (5,181 requirement items from 333 source documents, traced to 1,180 test cases). All client-identifying content has been removed and the text rewritten as a generic baseline. The "Coverage evidence" sheet shows how every source process area maps to the template.
+The baseline is distilled from a completed Indian general insurance implementation with the same product portfolio (5,181 requirement items from 333 source documents, traced to 1,180 test cases). The source insurer's name, brand names, vendors, partners, people and file references have been removed, and its rates are not included; only rating parameters (factors and bands) are kept. The "Coverage evidence" sheet shows how every source process area maps to the template.
 
 Instead of open-ended discovery, NxSure business owners mark each row **Accept, Accept with change, Not needed**, or add new rows. Workshops then focus only on changes, gaps and the open decisions. The Summary sheet tracks progress by area automatically. Signed-off rows become both the requirement baseline and the starting point for test design.
 
