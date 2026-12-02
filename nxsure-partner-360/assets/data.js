@@ -1,4 +1,4 @@
-/* NxSure Partner 360 — masters, seeded demo data and rating engines.
+/* INSURE360 — masters, seeded demo data and rating engines (tenant: NxSure General Insurance, demo).
    All rates are ILLUSTRATIVE for the demo. In production these come from InsureMO Easy PA
    (product configuration and rating APIs); the portal never owns rating logic. */
 'use strict';
@@ -19,10 +19,13 @@
     { id: 'FLT', name: 'Motor – Fleet', line: 'Motor fleet', icon: 'truck', color: 'var(--c5)', blurb: 'Cars, goods carriers and two-wheelers on one fleet schedule' },
     { id: 'HLT', name: 'Health – Individual & family', line: 'Health retail', icon: 'heart', color: 'var(--c3)', blurb: 'Floater or individual, Core, Plus and Senior Care packages' },
     { id: 'GMS', name: 'Group Mediclaim (GMS)', line: 'Health group', icon: 'users', color: 'var(--c4)', blurb: 'Employer-employee cover with census, grades and CD account' },
-    { id: 'TRV', name: 'Travel – Retail', line: 'Travel', icon: 'plane', color: 'var(--c2)', blurb: 'Single trip or annual multi-trip, Schengen compliant plans' }
+    { id: 'TRV', name: 'Travel – Retail', line: 'Travel', icon: 'plane', color: 'var(--c2)', blurb: 'Single trip or annual multi-trip, Schengen compliant plans' },
+    { id: 'PRP', name: 'Commercial – Property', line: 'Commercial property', icon: 'building', color: 'var(--c6)', blurb: 'Fire and allied perils, business interruption, location schedule' },
+    { id: 'UNI', name: 'Universal Cover – SME package', line: 'Commercial package', icon: 'briefcase', color: 'var(--c7)', blurb: 'One policy, sections you choose: fire, burglary, money, glass, equipment, liability, fidelity' }
   ];
+  const LOBS = [{ id: 'MOTOR', name: 'Motor', prods: ['MOT', 'FLT'] }, { id: 'HEALTH', name: 'Health', prods: ['HLT', 'GMS'] }, { id: 'TRAVEL', name: 'Travel', prods: ['TRV'] }, { id: 'COMM', name: 'Commercial', prods: ['PRP', 'UNI'] }];
 
-  /* commission rate card (board-approved policy under IRDAI Payment of Commission Regulations 2023; illustrative) */
+  /* commission rate card (board-approved commission policy within the EoM limit, IRDAI EoM including Commission Regulations 2024; illustrative) */
   const RATECARD = [
     { prod: 'MOT', part: 'Own damage (OD)', rate: 15, renewal: 15 },
     { prod: 'MOT', part: 'Third party (TP)', rate: 2.5, renewal: 2.5 },
@@ -30,7 +33,9 @@
     { prod: 'FLT', part: 'Third party (TP)', rate: 2.5, renewal: 2.5 },
     { prod: 'HLT', part: 'Premium', rate: 15, renewal: 12.5 },
     { prod: 'GMS', part: 'Premium', rate: 7.5, renewal: 7.5 },
-    { prod: 'TRV', part: 'Premium', rate: 15, renewal: 15 }
+    { prod: 'TRV', part: 'Premium', rate: 15, renewal: 15 },
+    { prod: 'PRP', part: 'Premium', rate: 12.5, renewal: 12.5 },
+    { prod: 'UNI', part: 'Premium', rate: 15, renewal: 15 }
   ];
 
   /* ---------- organisation ---------- */
@@ -48,7 +53,12 @@
     rh: { id: 'U-RH-W', name: 'Anjali Mehta', title: 'Regional Head – West', scope: 'W' },
     sm: { id: 'U-SM-PUN', name: 'Rahul Verma', title: 'Sales Manager – Pune', scope: 'Pune' },
     agent: { id: 'AG-W-PUN-0412', name: 'Priya Nair', title: 'Agent – Pune', scope: 'AG-W-PUN-0412' },
-    ops: { id: 'U-OPS-01', name: 'Sunita Rao', title: 'Channel Operations & Admin', scope: 'India' }
+    ops: { id: 'U-OPS-01', name: 'Sunita Rao', title: 'Distribution & Policy Operations', scope: 'India' },
+    lob: { id: 'U-LOB-HLT', name: 'Meenal Joshi', title: 'LOB Head – Health', scope: 'Health' },
+    uw: { id: 'U-UW-07', name: 'Sanjay Rao', title: 'Underwriter – Referral Desk', scope: 'Referral queues' },
+    fin: { id: 'U-FIN-02', name: 'Arjun Gupta', title: 'Finance & Commission Ops', scope: 'India' },
+    cmp: { id: 'U-CMP-01', name: 'Farida Khan', title: 'Compliance & Audit', scope: 'India (read only)' },
+    admin: { id: 'U-ADM-01', name: 'Nikhil Shah', title: 'Product & Configuration Admin', scope: 'Configuration' }
   };
 
   const AGENTS = [];
@@ -62,7 +72,7 @@
       const target = Math.round((MONTH_TARGET_BASE * (0.6 + R() * 0.9)) / 10000) * 10000;
       const ach = isPriya ? 0.78 : (0.35 + R() * 0.95);
       const mtd = Math.round(target * ach / 100) * 100;
-      const mix = { MOT: 0.4 + R() * 0.25, FLT: type === 'MISP (dealer)' ? 0 : R() * 0.12, HLT: 0.15 + R() * 0.2, GMS: type === 'POSP' ? 0 : R() * 0.15, TRV: R() * 0.06 };
+      const mix = { MOT: 0.4 + R() * 0.25, FLT: type === 'MISP (dealer)' ? 0 : R() * 0.12, HLT: 0.15 + R() * 0.2, GMS: type === 'POSP' ? 0 : R() * 0.15, TRV: R() * 0.06, PRP: type === 'Individual agent' ? R() * 0.06 : 0, UNI: type === 'Individual agent' ? R() * 0.05 : 0 };
       const s = Object.values(mix).reduce((a, b) => a + b, 0); Object.keys(mix).forEach(k => mix[k] = mix[k] / s);
       const licExp = addDays(TODAY, between(-10, 900));
       const code = isPriya ? 'AG-W-PUN-0412' : `AG-${rg.id}-${br.slice(0, 3).toUpperCase()}-${String(between(100, 999)).padStart(4, '0')}`;
@@ -70,11 +80,14 @@
         id: code, name, type, region: rg.id, branch: br, sm: SM_NAMES[br], joined: iso(addDays(TODAY, -between(60, 2400))), licenceNo: 'IRDAI/' + between(1000000, 9999999), licenceExpiry: iso(licExp),
         target, mtd, ytd: Math.round(mtd * (6.5 + R() * 2.5)), lastYtd: Math.round(mtd * (6 + R() * 2.5)), policies: Math.max(1, Math.round(mtd / between(11000, 19000))), quotes: 0,
         conversion: isPriya ? 42 : between(22, 61), retention: isPriya ? 86 : between(68, 94), persistency: between(78, 96), active: R() > 0.12 || isPriya, avgTatMins: between(14, 95), mix,
-        training: type === 'POSP' ? 15 : 25, trainingDone: between(10, 25)
+        training: type === 'POSP' ? 15 : 25, trainingDone: between(10, 25),
+        products: type === 'POSP' ? ['MOT', 'HLT', 'TRV'] : type === 'MISP (dealer)' ? ['MOT'] : ['MOT', 'FLT', 'HLT', 'GMS', 'TRV', 'PRP', 'UNI'],
+        channel: type === 'MISP (dealer)' ? 'Motor dealer (MISP)' : type === 'POSP' ? 'POSP' : 'Individual agency', status: licExp < TODAY ? 'Expired' : 'Active'
       });
     }
   }));
   AGENTS.forEach(a => { a.quotes = Math.round(a.policies * 100 / a.conversion); a.trainingDone = Math.min(a.training, a.trainingDone); });
+  AGENTS.filter(a => a.status === 'Active' && a.id !== 'AG-W-PUN-0412').slice(5, 7).forEach(a => { a.status = 'Suspended'; a.active = false; a.hold = 'Compliance hold: KYC re-verification pending'; });
 
   /* 12-month GWP trend by region (₹) */
   const MONTHS = []; for (let i = 11; i >= 0; i--) { const d = new Date(TODAY.getFullYear(), TODAY.getMonth() - i, 1); MONTHS.push(d.toLocaleString('en-IN', { month: 'short' }) + ' ' + String(d.getFullYear()).slice(2)); }
@@ -108,16 +121,18 @@
   });
 
   /* ---------- onboarding applications ---------- */
-  const STAGES = ['Lead', 'Application & KYC', 'Background check', 'Training', 'Exam', 'Licence & code', 'Activated'];
+  const STAGES = ['Prospect', 'Application draft', 'Submitted', 'Validation pending', 'Compliance review', 'Manager review', 'Appointment pending', 'Active'];
+  const STAGE_OWNER = ['sm', 'agent', 'ops', 'ops', 'cmp', 'sm', 'ops', 'ops'];
   const ONBOARD = [];
   for (let i = 0; i < 22; i++) {
-    const rg = pick(REGIONS); const br = pick(rg.branches); const st = i < 3 ? 0 : i < 7 ? 1 : i < 9 ? 2 : i < 13 ? 3 : i < 16 ? 4 : i < 19 ? 5 : 6;
+    const rg = pick(REGIONS); const br = pick(rg.branches); const st = i < 2 ? 0 : i < 4 ? 1 : i < 6 ? 2 : i < 9 ? 3 : i < 12 ? 4 : i < 14 ? 5 : i < 17 ? 6 : 7;
     const started = addDays(TODAY, -between(2, 26));
     ONBOARD.push({ id: `APP-26-${String(700 + i).padStart(5, '0')}`, name: pick(FIRST) + ' ' + pick(LAST), type: pick(['Individual agent', 'POSP', 'POSP', 'MISP (dealer)']), region: rg.id, branch: br, recruiter: SM_NAMES[br], stage: st, started: iso(started), stageSince: iso(addDays(started, between(0, 6))), mobile: '9' + between(100000000, 999999999),
-      docs: { pan: true, aadhaar: R() > 0.15, education: R() > 0.25, photo: true, bank: R() > 0.2, noc: R() > 0.5 }, trainingHours: st >= 3 ? between(st > 3 ? 15 : 3, 15) : 0, exam: st >= 5 ? between(62, 91) : null });
+      docs: { pan: true, aadhaar: R() > 0.15, education: R() > 0.25, photo: true, bank: R() > 0.2, noc: R() > 0.5 }, trainingHours: st >= 4 ? between(st > 4 ? 15 : 3, 15) : 0, exam: st >= 6 ? between(62, 91) : null, history: [] });
   }
   ONBOARD[0].name = 'Karan Malhotra'; ONBOARD[0].branch = 'Pune'; ONBOARD[0].region = 'W'; ONBOARD[0].recruiter = 'Rahul Verma';
   ONBOARD[4].name = 'Sneha Patil'; ONBOARD[4].branch = 'Pune'; ONBOARD[4].region = 'W'; ONBOARD[4].recruiter = 'Rahul Verma'; ONBOARD[4].docs.education = false;
+  ONBOARD.forEach(o => { if (o.stage >= 4) Object.keys(o.docs).forEach(k => o.docs[k] = true); });
 
   /* ---------- TAT / SLA definitions (internal SLAs, illustrative) ---------- */
   const TAT = [
@@ -169,9 +184,9 @@
   /* ---------- approvals queue ---------- */
   const APPROVALS = [
     { id: 'APR-881', type: 'Discount deviation', ref: 'QT-26-004107', agent: 'Priya Nair', detail: 'OD discount 5% above grid for a 3-year-old Hyundai Creta; customer has 50% NCB and no claims', amount: 18420, level: 'Sales Manager', age: 2.5 },
-    { id: 'APR-882', type: 'Underwriting referral', ref: 'QT-26-004109', agent: 'Kunal Joshi', detail: 'GMS quote, 612 lives, claims ratio 92% last year', amount: 1640000, level: 'Regional Head', age: 20 },
-    { id: 'APR-883', type: 'Commission override', ref: 'PP-1101-26-00000212-00', agent: 'Sneha Patil', detail: 'Fleet renewal, request to keep last year’s rate', amount: 412000, level: 'Regional Head', age: 6 },
-    { id: 'APR-884', type: 'Senior traveller referral', ref: 'QT-26-004112', agent: 'Riya Desai', detail: 'Traveller aged 74 to the USA, 21 days; medical declaration attached', amount: 14900, level: 'Sales Manager', age: 1 }
+    { id: 'APR-882', type: 'Hierarchy change', ref: 'AG-W-MUM-0311', agent: 'Neha Kulkarni (requester)', detail: 'Move agent from Mumbai to Pune from 1 January; book and earned commission stay with the agent', amount: 0, level: 'Regional Head', age: 20 },
+    { id: 'APR-883', type: 'Campaign budget', ref: 'CN-27-Q4', agent: 'Channel Ops (requester)', detail: 'Fleet Champions contest budget ₹6 lakh for the January–March quarter', amount: 600000, level: 'India Head', age: 6 },
+    { id: 'APR-884', type: 'Manager recommendation', ref: 'APP-26-00712', agent: 'Karan Malhotra (applicant)', detail: 'Confirm business need, territory Pune East and product proposal (motor, health) for a new agent', amount: 0, level: 'Sales Manager', age: 1 }
   ];
 
   /* ======================================================================
@@ -316,6 +331,6 @@
     return { lines: L, days, net, gstLabel: 'GST 18%', gst, total: Math.round(net + gst), commission: net * 0.15, notes };
   }
 
-  G.NX = { TODAY, iso, addDays, rng, PRODUCTS, RATECARD, REGIONS, SM_NAMES, PEOPLE, AGENTS, MONTHS, TREND, POLICIES, QUOTES, CUSTOMERS, STAGES, ONBOARD, TAT, TAT_BY_REGION, KPIS, CONTESTS, AUDIT, APPROVALS,
+  G.NX = { R, pick, between, LOBS, STAGE_OWNER, TODAY, iso, addDays, rng, PRODUCTS, RATECARD, REGIONS, SM_NAMES, PEOPLE, AGENTS, MONTHS, TREND, POLICIES, QUOTES, CUSTOMERS, STAGES, ONBOARD, TAT, TAT_BY_REGION, KPIS, CONTESTS, AUDIT, APPROVALS,
     CAR_MASTER, ZONE_A, FLEET_SAMPLE, SI_F, ZONE_F, TRV_REG, TRV_SI, depreciation, rateMotor, rateFleet, rateHealth, rateGms, rateTravel, NEXT_NCB, OD_DISCOUNT };
 })(window);
