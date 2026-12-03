@@ -1,16 +1,17 @@
 # INSURE360 — distribution platform prototype (NxSure demo tenant)
 
-Clickable prototype of the INSURE360 blueprint on InsureMO Easy Apps: Motor (retail, fleet), Health (retail, GMS), retail Travel, Commercial Property and Universal Cover.
+Clickable prototype of the INSURE360 blueprint as a **standalone** platform (not linked to InsureMO): Motor (retail, fleet), Health (retail, GMS), retail Travel, Commercial Property and Universal Cover. INSURE360 holds the rating configuration, policy register, receipt ledger and a derived journal.
 
 - **Open `insure360.html`** in a browser. There is no build step and no server. `partner-360.html` redirects to it.
 - **View as** (top bar) switches between 10 roles. Every switch is written to the audit trail.
 - **Ctrl K** opens search. Results are limited to your role and scope.
 - **AI assist** opens 7 assistants with cited answers and guardrails. Every answer is logged.
-- **Controls test** runs the blueprint's 16 acceptance scenarios live.
-- **Reset demo data** is on the Blueprint & architecture page. Data is kept in this browser (localStorage key `insure360-v2`).
+- **Controls test** runs 21 controls live: the blueprint's 16 acceptance scenarios plus 5 for the standalone platform.
+- **Configuration Admin** changes rates, rules, hierarchy levels, permissions and users; every change is versioned or audited.
+- **Reset demo data** is on the Blueprint & architecture page. Data is kept in this browser (localStorage key `insure360-v3`).
 - **Tenant theme:** INSURE360 (default) or NxSure. Switch it as Configuration Admin under KPI, SLA & branding.
 
-## Demo path (15 minutes)
+## Demo path (25 minutes)
 
 1. **Agent: create a quote.** Open Overview, then Quote workbench, then Motor. Save v1, then click "Select v1 & start proposal" and verify KYC.
 2. **Agent: take payment.** In the payment console:
@@ -23,13 +24,21 @@ Clickable prototype of the INSURE360 blueprint on InsureMO Easy Apps: Motor (ret
 5. **Underwriter: decide.** On the Referral desk, accept with 10% loading and a rationale. A loaded v2 is created. Back as Agent, the proposal now uses v2.
 6. **Operations, then Regional Head: hierarchy change.** Operations requests a move under Hierarchy. The Regional Head approves it under Approvals. Past policies keep their Pune snapshot.
 7. **Finance: maker-checker.** In the commission ledger, the payout batch cannot be approved by its maker. In reconciliation, propose a match and then approve it as checker.
-8. **Compliance: controls.** Open Controls test (16/16), then AI oversight and Audit trail with correlation IDs.
+8. **Compliance: controls.** Open Controls test (21/21), then AI oversight and Audit trail with correlation IDs.
+9. **Configuration Admin: change a rate.** In the Configuration studio, change the insurer OD discount, look at the impact on the reference quotes, and publish with a reason. A new motor quote uses the new version; saved versions keep theirs. Roll back from the Versions tab.
+10. **Configuration Admin: change the hierarchy.** Under Agent hierarchy setup, add a Cluster level, create “Pune Metro” under West, and move the Pune branch under it. Under Users, roles & permissions, change a permission or add a user.
+11. **Finance: receipts.** In the Receipt ledger, record a cheque (cash above the limit is refused), then mark it dishonoured: the policy becomes void and its commission is reversed.
+12. **Finance: reconciliation.** Auto-match the bank statement, confirm the suggested lines, create a receipt from an unknown credit, and book bank charges until the statement agrees. Then check the trial balance and the month-close list on the Finance dashboard.
+13. **Agent: fleet and portfolio.** In Motor fleet, add a vehicle, set vehicles older than 7 years to liability only, edit the 3-year claims experience and download the schedule. Open My motor book (or Motor portfolio as Regional Head).
 
 ## Files
 
 | File | Content |
 |---|---|
 | `assets/data.js`, `assets/data-ext.js` | Seed data, retail and commercial rating engines (illustrative), catalogue, KPI register, documents |
+| `assets/rating.js` | Configurable motor and fleet rating, referral rules, tax wrapper, motor portfolio, receipts and bank seed data |
+| `assets/app-admin.js` | Configuration studio, agent hierarchy setup, users, roles and permissions |
+| `assets/app-fin.js` | Finance dashboard, journal and trial balance, receipt ledger, reconciliation, motor portfolio, standalone controls |
 | `assets/domain.js` | Domain services: authority, scope, versions, payment state machine, issuance, commission, consent, SLA clock |
 | `assets/app-core.js` | Shell, navigation per persona, context bar, command palette, charts |
 | `assets/app-ai.js` | AI assistants, retrieval with citations, guardrails, decision logging |

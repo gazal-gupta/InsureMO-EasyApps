@@ -1,5 +1,5 @@
 /* INSURE360 — masters, seeded demo data and rating engines (tenant: NxSure General Insurance, demo).
-   All rates are ILLUSTRATIVE for the demo. In production these come from InsureMO Easy PA
+   All rates are ILLUSTRATIVE for the demo. INSURE360 holds these as configuration (see rating.js and the Configuration studio)
    (product configuration and rating APIs); the portal never owns rating logic. */
 'use strict';
 (function (G) {
@@ -176,7 +176,7 @@
 
   /* ---------- seed audit trail ---------- */
   const AUDIT = [];
-  const who = ['Priya Nair (Agent)', 'Rahul Verma (Sales Manager)', 'Sunita Rao (Channel Ops)', 'System · Easy PA', 'System · BCP', 'Anjali Mehta (Regional Head)', 'Underwriter · Sanjay Rao'];
+  const who = ['Priya Nair (Agent)', 'Rahul Verma (Sales Manager)', 'Sunita Rao (Channel Ops)', 'System · Policy register', 'System · Receipt ledger', 'Anjali Mehta (Regional Head)', 'Underwriter · Sanjay Rao'];
   const acts = [['Quote', 'Created quote QT-26-004103 version 1 (Motor)'], ['Quote', 'Saved version 2 of QT-26-004100: added zero depreciation'], ['Policy', 'Issued policy PP-1001-26-00000205-00'], ['Payment', 'Payment link sent for ₹18,420'], ['Payment', 'Receipt RCPT-26-00004588 posted'], ['Onboarding', 'APP-26-00705 moved to Training'], ['Onboarding', 'APP-26-00712 licence issued; agent code created'], ['Hierarchy', 'Agent AG-W-MUM-0311 reassigned to Neha Kulkarni'], ['Commission', 'December rate card approved'], ['Approval', 'Discount deviation 5% approved for QT-26-004107'], ['Login', 'Signed in from mobile app'], ['Config', 'SLA for motor referral changed from 6 h to 4 h']];
   for (let i = 0; i < 46; i++) { const a = pick(acts); AUDIT.push({ t: Date.now() - between(5, 60 * 24 * 9) * 60000, who: pick(who), module: a[0], what: a[1], ip: `10.${between(1, 9)}.${between(1, 250)}.${between(2, 250)}`, channel: pick(['Web', 'Mobile PWA', 'API']) }); }
   AUDIT.sort((a, b) => b.t - a.t);

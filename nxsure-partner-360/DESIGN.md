@@ -1,10 +1,12 @@
-# INSURE360 — solution design (prototype v2)
+# INSURE360 — solution design (prototype v3, standalone)
 
 INSURE360 is a multi-line insurance distribution and agent management platform for India: Motor (retail and fleet), Health (retail and GMS), retail Travel, Commercial Property and Universal Cover (SME package). NxSure General is the demo tenant. The prototype is `insure360.html`. It merges three sources:
 
 - the INSURE360 product blueprint (modules A–L, AI strategy, controls and roadmap);
 - the INSURE360 clickable prototype (information architecture and visual design);
 - the NxSure Partner 360 build (working journeys, rating engines, role dashboards).
+
+From v3 the platform is **standalone**: it is not linked to InsureMO and is the system of record for rating configuration, policies, receipts and the journal.
 
 **Confidence tags:** [certain] = stated in a regulation or source we hold; [likely] = strong inference, confirm with the client; [guessing] = placeholder for a workshop.
 
@@ -14,14 +16,27 @@ INSURE360 is a multi-line insurance distribution and agent management platform f
 
 | Topic | Blueprint | This design | Reason |
 |---|---|---|---|
-| Back-end language | NestJS (TypeScript) modular monolith | **Java (Spring Boot) modular monolith**, same module boundaries and patterns | InsureMO Easy Apps and most Indian insurer IT teams run Java [likely]. The insurer must support the platform after go-live; a TypeScript back end adds a skill the run team may not have. The blueprint's other patterns (outbox, idempotency, adapters, workflow engine) are kept unchanged. |
+| Back-end language | NestJS (TypeScript) modular monolith | **Java (Spring Boot) modular monolith**, same module boundaries and patterns | Most Indian insurer IT teams run Java [likely]. The insurer must support the platform after go-live; a TypeScript back end adds a skill the run team may not have. The blueprint's other patterns (outbox, idempotency, adapters, workflow engine) are kept unchanged. |
 | Architecture shape | Modular monolith first | **Adopted** (my earlier draft proposed microservices) | Fewer moving parts until scale or release cadence proves a split. This is the better call. |
-| Core systems | Vendor-neutral PAS, rating, UW | **InsureMO Easy Apps named as the system of record**: Easy PA (product, rating, referral rules, policy), BCP (billing, receipts), Easy Claim (claims) | It removes ambiguity about which system decides price, policy number and receipt. |
-| Collections ledger | Portal reconciliation module | **The portal shows intents and exceptions; BCP stays the receivables ledger** | It avoids a second receivables ledger that Finance must reconcile against BCP. |
+| Core systems | Vendor-neutral PAS, rating, UW | **Standalone (v3): INSURE360 is the system of record** for rating configuration, the policy register, the receipt ledger and a claims register (intimation and status). The journal is exported to the insurer’s general ledger. | The client asked for a portal that is not linked to InsureMO. That reverses the blueprint’s first principle (“not a second PAS”), so pricing ownership, accounting controls and regulatory reporting move into this platform and must be governed here (see section 1a). |
+| Collections ledger | Portal reconciliation module | **Receipt ledger in INSURE360**: receipt numbering, allocation, cheque realisation and dishonour, refunds, agent float, bank and gateway reconciliation, derived journal and trial balance | Without a core billing system, the platform must hold receivables and prove them against the bank every day. |
 | Technology versions | Next.js 16.x, React 19.3, NestJS 12, PostgreSQL 18 | Versions pinned at solution design | [guessing] I cannot verify these version claims; pin them against the insurer's support matrix. |
 | “Universal Cover” | Package product | Modelled as an SME package with seven sections | [guessing] This is not a standard Indian product name. Confirm with the insurer what it maps to in their catalogue. |
 
 ---
+
+## 1a. Standalone operation: what changes and the risks
+
+| Area | What INSURE360 now owns | Control built into the prototype | Risk if ignored |
+|---|---|---|---|
+| Pricing | Motor OD rate tables, depreciation, NCB ladder, TP rates, add-on rates, fleet discount and experience bands, referral thresholds, underwriter authority | Configuration studio: draft, impact preview on reference quotes, publish with a reason, version history and rollback. Every quote version records the configuration version it used. | A rate typed wrongly reaches customers at once. The insurer’s pricing team must sign off each version [certain]. |
+| Receipts | Receipt numbers, modes, cash limit, cheque realisation, dishonour, refunds, agent float | Receipt ledger; cash limit and accepted modes from configuration; dishonour voids the policy and reverses commission | Cover issued without money received (Section 64VB) [likely]; cash-handling breaches. |
+| Accounting | Premium written, GST output, commission expense, TDS, GST under reverse charge, refunds, bank charges | Journal derived from source transactions; trial balance; month-close checklist that blocks close until bank reconciliation, allocations, cheques, settlements and payout are clear | Ledger drift between operations and finance; failed audit. |
+| Reconciliation | Bank statement and payment gateway settlements | Matching by reference, amount and date with a confidence score; reconciliation statement that must explain every difference | Unexplained cash; fraud exposure. |
+| Hierarchy | Levels, units, managers, approval authority by level | Agent hierarchy setup: add levels (for example Cluster, Team), add, rename, move and deactivate units; agent moves still need approval | Wrong data access and targets after a reorganisation. |
+| Access | Permission bundles and users | Editable permission matrix and user list; admin cannot remove their own publish right | Privilege creep; one person both preparing and approving. |
+| Regulatory reporting | IRDAI returns, GST and TDS filings | GST and TDS summaries; returns themselves out of prototype scope | Late or wrong filings. Confirm the reporting source system. |
+
 
 ## 2. Modules and where they are in the prototype
 
@@ -31,10 +46,12 @@ INSURE360 is a multi-line insurance distribution and agent management platform f
 | B · Hierarchy, territory, authority | Hierarchy & territory | Tree, 6 separate dimensions, maker-checker change requests, delegations with dates, bulk dry run with conflicts. Transactions keep their hierarchy snapshot. |
 | C · Customers, leads, CRM | Customers & leads, Customer 360 | Masked identity, consent by purpose with a ledger, duplicate check and merge review, explainable lead score, linked claims view. |
 | D · Product workbenches | Quote workbench, Product catalogue | 7 products with product-specific risk forms and illustrative rating. The catalogue is versioned, with channel availability and maker-checker approval. |
+| D+ · Motor fleet and portfolio | Quote workbench → Motor fleet, Motor portfolio | Vehicle schedule with per-vehicle cover, add vehicle, bulk liability-only above an age, class summary, 3-year experience table driving the loss ratio, CSV download; portfolio by segment, age, NCB, cover, make, loss ratio, fleet accounts and renewal pipeline. |
+| Configuration | Configuration studio, Agent hierarchy setup, Users, roles & permissions | Versioned rating and rule configuration with impact preview and rollback; configurable hierarchy levels and units; editable permissions and users. |
 | E · Quote, rating, versions | Quotes & versions, Referral desk | Immutable versions (hash, rule, rating reference, wording, reason, predecessor), side-by-side compare, explicit selection, revalidation when risk facts change. Referral rules run on every save. An underwriter's loading creates a new system version. |
 | F · Proposal, payment, issuance | Proposal and Payment & issuance console | KYC (masked). A payment state machine where only a signed provider event is proof. Duplicate webhooks are ignored. A PAS timeout is retried with the same idempotency key. |
-| G · Servicing, renewal | Policies & renewals, Policy 360, Servicing requests | Renewal workbench, endorsements with premium from Easy PA, cancellation with refund and commission clawback, grievances with SLA. |
-| H · Collections, reconciliation | Collections & reconciliation, Collections (agent) | Intents and states, exception workbench with match confidence, maker-checker match, ageing by region. |
+| G · Servicing, renewal | Policies & renewals, Policy 360, Servicing requests | Renewal workbench, endorsements priced by the INSURE360 rating engine, cancellation with refund and commission clawback, grievances with SLA. |
+| H · Collections, reconciliation | Receipt ledger, Reconciliation, Finance dashboard | Receipt register with allocation, cheque realisation and dishonour, refunds and agent float; bank reconciliation with a reconciliation statement; gateway settlements; exceptions; journal, trial balance, GST and TDS summaries; month close. |
 | I · Commission, incentives | Commission ledger & payout, My earnings, Incentive campaigns, Rules & authority | 8 line states, calculation trace, dispute, linked reversal and correction, payout maker-checker, rate changes pending a checker, campaigns with budget approval. |
 | J · Work, TAT, SLA | Work queue / My tasks, TAT & SLA | Unified inbox, pause with a reason, gross vs controllable time, waiting time by party, escalation. |
 | K · Dashboards, KPI | Overview per role, Performance, KPI register | Cockpits for Agency Manager, Regional Head, LOB Head and India Head. Each has a funnel, a management attention list, capacity and risk panels, and a ⓘ link from each KPI to its register entry. |
@@ -73,21 +90,12 @@ There are ten demo perspectives: Agent, Agency / Branch Manager, Regional Head, 
 
 ---
 
-## 5. Data ownership
+## 5. Data ownership (standalone)
 
-| Owned by INSURE360 | Owned by InsureMO Easy Apps |
-|---|---|
-| Users, roles, organisation nodes, effective-dated assignments, delegations | Product definitions, rating, underwriting rules |
-| Agent profile, onboarding case, licence and training, product authority | Quote and proposal records in Easy PA, policy number, schedule, endorsements |
-| Customer profile reference, consent ledger, leads | Receipts and receivables (BCP), collections ledger |
-| Quote version envelope (inputs hash, rule and rating references, selection, validity) | Claims (Easy Claim) |
-| Payment intents and exceptions (views), work items, SLA clocks | — |
-| Commission rules, ledger, payouts, campaigns | — |
-| KPI register, audit events, AI logs | — |
+INSURE360 holds all business records: users, organisation units and levels, agents, customers and consent, quotes and versions, the policy register, endorsements, the claims register (intimation and status), payment intents, the receipt ledger, bank statements and matches, commission ledger and payouts, configuration versions, KPI register, audit events and AI logs.
 
-Every external response stores the provider, reference, timestamp and correlation ID. Bulk files keep their file name, checksum, mapping version and rejected rows.
+The general ledger stays with the insurer’s finance system. INSURE360 exports the derived journal daily, mapped to the insurer’s chart of accounts. Every external response (KYC, vehicle registry, payment provider, bank) stores the provider, reference, timestamp and correlation ID. Bulk files keep their file name, checksum, mapping version and rejected rows.
 
----
 
 ## 6. KPI and SLA governance
 
@@ -135,18 +143,20 @@ Non-functional targets come from the blueprint and are to be validated in discov
 
 ---
 
-## 9. Easy Apps integration (adapters)
+## 9. External integrations (standalone)
 
-| Portal step | Easy Apps service |
+| Need | Integration |
 |---|---|
-| Premium and referral rules | Easy PA rating and UW rules (version reference stored on each quote version) |
-| Quote, proposal, issuance, endorsement, cancellation | Easy PA |
-| Receipts, instalments, refunds | BCP |
-| Claim status (read only) | Easy Claim |
+| Customer identity | CKYC, PAN and Aadhaar OTP, DigiLocker through approved providers |
+| Vehicle data | VAHAN through an approved provider |
+| Payments | Payment aggregator (UPI, cards, net banking) with signed webhooks and daily settlement files |
+| Bank | Collection account statement (daily file or API) for reconciliation |
+| Accounting | Daily journal export to the insurer’s general ledger |
+| Messaging | WhatsApp Business, SMS, email with approved templates |
+| Reinsurance and regulatory returns | To be decided: in this platform or in the insurer’s existing systems |
 
-API endpoints, authentication and field names are to be confirmed with the InsureMO team. The motor field mapping is in `../nxsure-agent-portal/FIELD-MAPPING.md`.
+If the insurer later adopts InsureMO or another core system, the rating, policy and receipt modules become adapters and the configuration studio becomes read-only for those areas.
 
----
 
 ## 10. Regulatory references (to confirm with Compliance)
 
@@ -163,7 +173,7 @@ API endpoints, authentication and field names are to be confirmed with the Insur
 
 | Phase | Scope |
 |---|---|
-| 0 Discovery | Process maps, KPI dictionary, integration inventory, control matrix, Easy Apps API readiness |
+| 0 Discovery | Process maps, KPI dictionary, pricing sign-off process, chart of accounts mapping, control matrix |
 | 1 Foundation | Identity, hierarchy, onboarding, catalogue, tasks, audit, notifications |
 | 2 Retail motor end to end | Versions, referral, payment, issuance, reconciliation |
 | 3 Money and control | Commission ledger and payout, renewals, servicing, SLA, regional dashboards |
@@ -175,10 +185,10 @@ API endpoints, authentication and field names are to be confirmed with the Insur
 ## 12. Open questions for the client
 
 1. Single-insurer portal or multi-insurer marketplace?
-2. Which Easy Apps APIs exist today for rating, referral, issuance, endorsement and cancellation?
+2. Who in the insurer signs off each published rating configuration, and how fast must changes go live?
 3. Channels in scope and their appointment model (individual agents, POSP, corporate agents, brokers, MISP)?
 4. What “Universal Cover” means in the current catalogue?
 5. Commission splits allowed by distribution agreements; commission trigger (premium received or policy issued)?
-6. Approved payment aggregators and UPI rails; who owns reconciliation, BCP or Finance?
-7. Claims data source: Easy Claim or TPA?
+6. Approved payment aggregators, banks and cash policy; chart of accounts for the journal export?
+7. Claims: full claims handling in this platform, or a separate claims system or TPA?
 8. Hosting region, disaster recovery targets and data residency?

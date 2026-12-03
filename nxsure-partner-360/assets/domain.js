@@ -36,8 +36,8 @@ const D = (function (N) {
   function makeVersion(q, inp, res, prod, reason, user) {
     const prev = q.versions[q.versions.length - 1]; const refer = N.referralReasons(prod, inp, res);
     const v = { v: q.versions.length + 1, premium: res.total, at: Date.now(), by: user, reason, note: prev ? (res.total > prev.premium ? 'Premium up ' + Math.round(res.total - prev.premium) : res.total < prev.premium ? 'Premium down ' + Math.round(prev.premium - res.total) : 'Terms changed, same premium') : 'First quote',
-      inputs: JSON.parse(JSON.stringify(inp)), lines: res.lines.map(l => [l[0], Math.round(l[1])]), net: Math.round(res.net), gst: Math.round(res.gst), hash: hash(inp), rule: N.RULE_VER[prod], rating: 'RT-' + hash([prod, res.total]).toUpperCase(),
-      wording: (N.DOCS.find(d => d.prod === prod && d.status === 'Approved') || {}).ver || '—', validTill: N.iso(N.addDays(N.TODAY, 15)), predecessor: prev ? prev.v : null, uw: refer.length ? 'Referred' : 'Not required', refer };
+      inputs: JSON.parse(JSON.stringify(inp)), lines: res.lines.map(l => [l[0], Math.round(l[1])]), net: Math.round(res.net), gst: Math.round(res.gst), hash: hash(inp), rule: N.RULE_VER[prod] + ' · cfg v' + (N.CFG_VER || 1), cfgVer: N.CFG_VER || 1, rating: 'RT-' + hash([prod, res.total]).toUpperCase(),
+      wording: (N.DOCS.find(d => d.prod === prod && d.status === 'Approved') || {}).ver || '—', validTill: N.iso(N.addDays(N.TODAY, (N.CFG && N.CFG.receipt.quoteValidity) || 15)), predecessor: prev ? prev.v : null, uw: refer.length ? 'Referred' : 'Not required', refer };
     return deepFreeze(v);
   }
   function deepFreeze(o) { Object.values(o).forEach(x => { if (x && typeof x === 'object' && !Object.isFrozen(x)) deepFreeze(x); }); return Object.freeze(o); }
@@ -54,7 +54,7 @@ const D = (function (N) {
       if (!ev.signed) { log('Webhook rejected: signature check failed'); return pi; }
       if (pi.seen.includes(ev.key)) { log(`Duplicate webhook ${ev.key} ignored (idempotency key already processed)`); return pi; }
       pi.seen.push(ev.key);
-      if (ev.status === 'captured') { if (ev.amount !== pi.amount) { pi.state = 'Reconciliation exception'; log(`Amount ${ev.amount} differs from ${pi.amount}; sent to reconciliation`); return pi; } pi.state = 'Success'; pi.receipt = 'RCPT-26-' + String(5000 + Math.floor(Math.random() * 9999)).padStart(8, '0'); log('Provider confirmed payment; receipt ' + pi.receipt + ' posted to BCP'); }
+      if (ev.status === 'captured') { if (ev.amount !== pi.amount) { pi.state = 'Reconciliation exception'; log(`Amount ${ev.amount} differs from ${pi.amount}; sent to reconciliation`); return pi; } pi.state = 'Success'; pi.receipt = 'RCPT-26-' + String(5000 + Math.floor(Math.random() * 9999)).padStart(8, '0'); log('Provider confirmed payment; receipt ' + pi.receipt + ' posted to the receipt ledger'); }
       if (ev.status === 'failed') { pi.state = 'Failed'; log('Provider reported failure'); }
       return pi;
     }

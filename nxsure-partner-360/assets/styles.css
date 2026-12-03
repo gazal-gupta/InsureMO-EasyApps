@@ -313,3 +313,4 @@ textarea.inp{min-height:76px;resize:vertical}
 
 .aibtn,.rolepick label,.me strong{white-space:nowrap}
 @media (max-width:1600px){.shell.ai-open #crumbbar,.shell.ai-open .me span,.shell.ai-open .top .search .kbd{display:none}.shell.ai-open .top .search{max-width:200px}}
+@media (max-width:900px){.card{overflow-x:auto}}

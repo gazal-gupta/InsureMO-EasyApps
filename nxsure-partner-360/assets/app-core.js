@@ -3,7 +3,7 @@
 'use strict';
 const N = window.NX;
 const APP = { screens: {}, ai: {} };
-const KEY = 'insure360-v2';
+const KEY = 'insure360-v3';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------------- state ---------------- */
@@ -12,9 +12,25 @@ function freshState() {
     audit: N.AUDIT.map((a, i) => ({ ...a, cid: 'c-' + (1000 + i).toString(36) })), approvals: clone(N.APPROVALS), agents: clone(N.AGENTS), ratecard: clone(N.RATECARD).map(r => ({ ...r, ver: '2026.2' })), rcPending: [], contests: clone(N.CONTESTS), kpis: clone(N.KPIS), tat: clone(N.TAT),
     custs: clone(N.CUSTS), leads: clone(N.LEADS), referrals: clone(N.REFERRALS), intents: clone(N.PAYINTENTS), recon: clone(N.RECON_EX), comm: clone(N.COMM), payouts: clone(N.PAYOUTS), catalogue: clone(N.CATALOGUE), work: clone(N.WORK), service: clone(N.SERVICE),
     dsr: clone(N.DSR), access: clone(N.ACCESS_REV), exports: clone(N.EXPORTS), flags: clone(N.FLAGS), delegations: clone(N.DELEGATIONS), consentLog: [], aiLog: [], issued: {}, hierReq: [],
-    draft: {}, pay: {}, seq: 4200, polSeq: 300, notifications: [], ui: {}, period: 'MTD' };
+    draft: {}, pay: {}, seq: 4200, polSeq: 300, notifications: [], ui: {}, period: 'MTD',
+    cfg: clone(N.CFG_DEFAULT), cfgDraft: null, cfgVer: 1, cfgHist: [{ ver: 1, at: Date.now() - 40 * 86400e3, by: 'Nikhil Shah (Configuration Admin)', reason: 'Initial configuration for go-live', diff: [], snap: clone(N.CFG_DEFAULT) }],
+    receipts: clone(N.RECEIPTS), rcptSeq: 4600, bank: clone(N.BANK), bankMatch: {}, bankBooked: {}, settlements: clone(N.SETTLEMENTS), perms: clone(D.PERMS), org: seedOrg(), users: seedUsers(), floats: { 'AG-W-PUN-0412': { balance: 62000, txns: [{ t: Date.now() - 4 * 86400e3, what: 'Top-up · NEFT UTR 4402219', amt: 50000 }, { t: Date.now() - 6 * 86400e3, what: 'Debit · PP-3001-26-00000223-00', amt: -3780 }] } } };
 }
-let S = freshState();
+function seedOrg() {
+  const levels = [{ id: 'india', name: 'India', order: 0, approves: 'Campaign budgets, payout policy', target: true, fixed: true }, { id: 'region', name: 'Region', order: 10, approves: 'Hierarchy changes, discounts up to 10%', target: true, fixed: true }, { id: 'branch', name: 'Branch', order: 30, approves: 'Discounts up to 5%, manager recommendation', target: true, fixed: true }, { id: 'agent', name: 'Agent / POSP / MISP', order: 100, approves: '—', target: true, fixed: true }];
+  const nodes = [{ id: 'IN', level: 'india', name: 'India', parent: null, manager: N.PEOPLE.nh.name, active: true }];
+  N.REGIONS.forEach(r => { nodes.push({ id: 'R-' + r.id, level: 'region', name: r.name, parent: 'IN', manager: r.head, active: true, rid: r.id }); r.branches.forEach(b => nodes.push({ id: 'B-' + b, level: 'branch', name: b, parent: 'R-' + r.id, manager: N.SM_NAMES[b], active: true })); });
+  return { levels, nodes };
+}
+function seedUsers() { const u = Object.entries(N.PEOPLE).map(([r, p]) => ({ id: p.id, name: p.name, role: r, scope: p.scope, status: 'Active', mfa: r === 'agent' ? 'OTP + device' : 'SSO + authenticator', last: Date.now() - Math.round(Math.random() * 40) * 3600e3 })); u.push({ id: 'U-FIN-03', name: 'Leena D’Souza', role: 'fin', scope: 'India (checker)', status: 'Active', mfa: 'SSO + authenticator', last: Date.now() - 5 * 3600e3 }, { id: 'U-RH-N', name: 'Harpreet Kaur', role: 'rh', scope: 'North', status: 'Active', mfa: 'SSO + authenticator', last: Date.now() - 20 * 3600e3 }, { id: 'U-OPS-04', name: 'Imran Shaikh', role: 'ops', scope: 'West', status: 'Inactive', mfa: 'SSO + authenticator', last: Date.now() - 900 * 3600e3 }); return u; }
+function sync() { N.CFG = S.cfg; N.CFG_VER = S.cfgVer; N.UW_AUTH = S.cfg.uwAuth; Object.keys(S.perms).forEach(k => D.PERMS[k] = S.perms[k]); }
+const orgNode = id => S.org.nodes.find(n => n.id === id);
+const levelOf = id => S.org.levels.find(l => l.id === id);
+function regionNodeOf(id) { let n = orgNode(id); while (n && n.level !== 'region') n = orgNode(n.parent); return n; }
+function branchNodes() { return S.org.nodes.filter(n => n.active && n.level !== 'india' && n.level !== 'region' && levelOf(n.level).order >= 30 && regionNodeOf(n.id) && regionNodeOf(n.id).rid); }
+const smOf = b => (orgNode('B-' + b) || {}).manager || N.SM_NAMES[b] || '—';
+let S;
+try { S = freshState(); } catch (e) { console.error(e); }
 try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.role && D.ROLES[o.role]) S = Object.assign(freshState(), o); } } catch (e) {}
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
@@ -65,6 +81,7 @@ const I = {
   building: IC('<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 21v-4h6v4M8 7h2M14 7h2M8 11h2M14 11h2"/>', 22), briefcase: IC('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/>', 22),
   bell: IC('<path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/>'), search: IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>', 16),
   spark: IC('<path d="M12 3l1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'), info: IC('<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>', 15),
+  receipt: IC('<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/>'), car18: IC('<path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16"/><rect x="3" y="15" width="18" height="4" rx="1.5"/>'),
   layers: IC('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'), inbox: IC('<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z"/>'),
   scale: IC('<path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/>'), bank: IC('<path d="M3 10h18L12 4zM5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>'),
   book: IC('<path d="M4 4h10a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M4 16a4 4 0 014-4h10"/>'), eye: IC('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
@@ -107,23 +124,25 @@ const asOf = () => { const d = new Date(); d.setMinutes(Math.floor(d.getMinutes(
 /* ---------------- navigation per persona (blueprint 2.2) ---------------- */
 const SOL = ['Solution', [['about', 'Blueprint & architecture', 'layers'], ['controls', 'Controls test', 'test']]];
 const NAV = {
-  agent: [['Workspace', [['home', 'Overview', 'grid'], ['quote', 'Quote workbench', 'plus'], ['quotes', 'Quotes & versions', 'file'], ['crm', 'Customers & leads', 'contact'], ['policies', 'Policies & renewals', 'shield'], ['work', 'My tasks', 'inbox']]], ['Money', [['payments', 'Collections', 'card'], ['commission', 'My earnings', 'coins']]], ['Me', [['profile', 'Licence & authority', 'id']]], SOL],
-  sm: [['Workspace', [['dash', 'Team overview', 'grid'], ['team', 'My agents', 'users'], ['quotes', 'Team quotes', 'file'], ['crm', 'Team customers', 'contact'], ['work', 'Team tasks & SLA', 'inbox'], ['approvals', 'Approvals', 'check']]], ['Distribution', [['onboarding', 'Agent onboarding', 'flow'], ['kpi', 'Performance', 'trophy'], ['commission', 'Commission & incentives', 'coins']]], SOL],
-  rh: [['Workspace', [['dash', 'Regional overview', 'grid'], ['team', 'Branches & agents', 'users'], ['approvals', 'Approvals', 'check'], ['work', 'Pending work & SLA', 'inbox']]], ['Distribution', [['hierarchy', 'Hierarchy & territory', 'tree'], ['onboarding', 'Agent onboarding', 'flow'], ['kpi', 'Performance cockpit', 'trophy'], ['tat', 'TAT & SLA', 'clock'], ['commission', 'Commission', 'coins']]], SOL],
+  agent: [['Workspace', [['home', 'Overview', 'grid'], ['quote', 'Quote workbench', 'plus'], ['quotes', 'Quotes & versions', 'file'], ['crm', 'Customers & leads', 'contact'], ['policies', 'Policies & renewals', 'shield'], ['portfolio', 'My motor book', 'car18'], ['work', 'My tasks', 'inbox']]], ['Money', [['payments', 'Collections', 'card'], ['receipts', 'Receipts & float', 'receipt'], ['commission', 'My earnings', 'coins']]], ['Me', [['profile', 'Licence & authority', 'id']]], SOL],
+  sm: [['Workspace', [['dash', 'Team overview', 'grid'], ['team', 'My agents', 'users'], ['quotes', 'Team quotes', 'file'], ['crm', 'Team customers', 'contact'], ['work', 'Team tasks & SLA', 'inbox'], ['approvals', 'Approvals', 'check']]], ['Distribution', [['portfolio', 'Motor portfolio', 'car18'], ['onboarding', 'Agent onboarding', 'flow'], ['kpi', 'Performance', 'trophy'], ['commission', 'Commission & incentives', 'coins']]], SOL],
+  rh: [['Workspace', [['dash', 'Regional overview', 'grid'], ['team', 'Branches & agents', 'users'], ['approvals', 'Approvals', 'check'], ['work', 'Pending work & SLA', 'inbox']]], ['Distribution', [['portfolio', 'Motor portfolio', 'car18'], ['hierarchy', 'Hierarchy & territory', 'tree'], ['onboarding', 'Agent onboarding', 'flow'], ['kpi', 'Performance cockpit', 'trophy'], ['tat', 'TAT & SLA', 'clock'], ['commission', 'Commission', 'coins']]], SOL],
   lob: [['Portfolio', [['dash', 'Health portfolio', 'grid'], ['kpi', 'Performance', 'trophy'], ['tat', 'TAT & SLA', 'clock']]], ['Product', [['referrals', 'Referral queue (view)', 'scale'], ['catalogue', 'Product catalogue', 'book']]], SOL],
-  nh: [['Cockpit', [['dash', 'India cockpit', 'grid'], ['team', 'Regions & branches', 'users'], ['kpi', 'Performance', 'trophy'], ['tat', 'TAT & SLA', 'clock'], ['approvals', 'Approvals', 'check']]], ['Control centre', [['commission', 'Commission & EoM', 'coins'], ['compliance', 'Risk & control', 'lock'], ['audit', 'Audit trail', 'log'], ['kpireg', 'KPI register', 'book']]], SOL],
-  uw: [['Workspace', [['referrals', 'Referral desk', 'scale'], ['work', 'My queue', 'inbox'], ['quotes', 'Quotes (read only)', 'file']]], ['Reference', [['catalogue', 'Products & rules', 'book']]], SOL],
-  ops: [['Work', [['work', 'Work queue', 'inbox'], ['onboarding', 'Agent onboarding', 'flow'], ['team', 'Agents', 'users'], ['hierarchy', 'Hierarchy & territory', 'tree'], ['service', 'Servicing requests', 'wrench'], ['policies', 'Policy book', 'shield']]], ['Control', [['compliance', 'Licence & eligibility', 'lock']]], SOL],
-  fin: [['Money', [['recon', 'Collections & reconciliation', 'bank'], ['ledger', 'Commission ledger & payout', 'coins'], ['contests', 'Incentive campaigns', 'trophy'], ['work', 'Finance queue', 'inbox']]], ['Control', [['commission', 'Commission & EoM', 'chart'], ['kpireg', 'KPI register', 'book']]], SOL],
+  nh: [['Cockpit', [['dash', 'India cockpit', 'grid'], ['team', 'Regions & branches', 'users'], ['kpi', 'Performance', 'trophy'], ['tat', 'TAT & SLA', 'clock'], ['approvals', 'Approvals', 'check'], ['portfolio', 'Motor portfolio', 'car18']]], ['Control centre', [['finance', 'Finance overview', 'bank'], ['commission', 'Commission & EoM', 'coins'], ['compliance', 'Risk & control', 'lock'], ['audit', 'Audit trail', 'log'], ['kpireg', 'KPI register', 'book']]], SOL],
+  uw: [['Workspace', [['referrals', 'Referral desk', 'scale'], ['work', 'My queue', 'inbox'], ['quotes', 'Quotes (read only)', 'file'], ['portfolio', 'Motor portfolio', 'car18']]], ['Reference', [['catalogue', 'Products & rules', 'book']]], SOL],
+  ops: [['Work', [['work', 'Work queue', 'inbox'], ['onboarding', 'Agent onboarding', 'flow'], ['team', 'Agents', 'users'], ['hierarchy', 'Hierarchy & territory', 'tree'], ['service', 'Servicing requests', 'wrench'], ['policies', 'Policy book', 'shield'], ['receipts', 'Receipt ledger', 'receipt']]], ['Control', [['compliance', 'Licence & eligibility', 'lock']]], SOL],
+  fin: [['Finance', [['finance', 'Finance dashboard', 'grid'], ['receipts', 'Receipt ledger', 'receipt'], ['recon', 'Reconciliation', 'bank'], ['ledger', 'Commission ledger & payout', 'coins'], ['work', 'Finance queue', 'inbox']]], ['Control', [['contests', 'Incentive campaigns', 'trophy'], ['commission', 'Commission & EoM', 'chart'], ['kpireg', 'KPI register', 'book']]], SOL],
   cmp: [['Control', [['compliance', 'Risk & control', 'lock'], ['onboarding', 'Compliance review', 'flow'], ['audit', 'Audit trail', 'log'], ['privacy', 'Consent & privacy', 'eye'], ['aiops', 'AI oversight', 'spark']]], SOL],
-  admin: [['Configure', [['catalogue', 'Product catalogue', 'book'], ['rules', 'Rules & authority', 'scale'], ['config', 'KPI, SLA & branding', 'gear'], ['roles', 'Users & roles', 'users'], ['kpireg', 'KPI register', 'log']]], SOL]
+  admin: [['Configure', [['studio', 'Configuration studio', 'gear'], ['hierarchy', 'Agent hierarchy setup', 'tree'], ['roles', 'Users, roles & permissions', 'users'], ['catalogue', 'Product catalogue', 'book'], ['rules', 'Commission & authority', 'scale'], ['config', 'KPI, SLA & branding', 'chart'], ['kpireg', 'KPI register', 'log']]], SOL]
 };
-const HOME = { agent: 'home', sm: 'dash', rh: 'dash', lob: 'dash', nh: 'dash', uw: 'referrals', ops: 'work', fin: 'recon', cmp: 'compliance', admin: 'catalogue' };
+const HOME = { agent: 'home', sm: 'dash', rh: 'dash', lob: 'dash', nh: 'dash', uw: 'referrals', ops: 'work', fin: 'finance', cmp: 'compliance', admin: 'studio' };
 function navCount(p) {
   if (p === 'approvals') return S.approvals.filter(a => !a.done && approvalVisible(a)).length;
   if (p === 'referrals') return S.referrals.filter(r => r.status === 'Open').length;
   if (p === 'work') return myWork().filter(w => w.status !== 'Done').length;
   if (p === 'recon') return S.recon.filter(r => r.status === 'Open').length;
+  if (p === 'receipts') return S.receipts.filter(r => r.status !== 'Dishonoured' && r.status !== 'Refunded' && r.amount - sum(r.alloc, 'amt') > 0).length;
+  if (p === 'studio') return S.cfgDraft ? cfgDiff(S.cfg, S.cfgDraft).length : 0;
   if (p === 'quote') return 0;
   return 0;
 }
@@ -158,7 +177,7 @@ function shell(content) {
         <div class="me"><b>${ini}</b><span><strong>${esc(p.name)}</strong>${esc(p.title)}</span></div>
       </div>
     </header>
-    <div class="ctx" role="region" aria-label="Context"><span>Scope: <b>${esc(scopeName())}</b></span><span>Period <select data-chg="period" aria-label="Period">${['MTD', 'QTD', 'YTD'].map(x => `<option ${S.period === x ? 'selected' : ''}>${x}</option>`).join('')}</select></span><span>Data as of <b>${asOf()}</b> · premium reconciled to BCP</span><span class="demo"><span class="chip warn">Demo data</span><span>Tenant: NxSure General (illustrative)</span></span></div>
+    <div class="ctx" role="region" aria-label="Context"><span>Scope: <b>${esc(scopeName())}</b></span><span>Period <select data-chg="period" aria-label="Period">${['MTD', 'QTD', 'YTD'].map(x => `<option ${S.period === x ? 'selected' : ''}>${x}</option>`).join('')}</select></span><span>Data as of <b>${asOf()}</b> · premium reconciled to the receipt ledger</span><span class="demo"><span class="chip warn">Demo data</span><span>Tenant: NxSure General (illustrative)</span></span></div>
     <main class="content" id="content">${content}</main>
     <nav class="mobnav" aria-label="Main">${mob}</nav>
   </div>
@@ -167,7 +186,7 @@ function shell(content) {
 }
 
 function render() {
-  const r = route(); const fn = APP.screens[r.path] || APP.screens[HOME[S.role]];
+  sync(); const r = route(); const fn = APP.screens[r.path] || APP.screens[HOME[S.role]];
   let html; try { html = fn(r.arg); } catch (e) { console.error(e); html = `<div class="box bad">This screen could not load: ${esc(e.message)}</div>`; }
   APP.title = (html.match(/<h1>(.*?)<\/h1>/) || [])[1];
   document.documentElement.dataset.brand = S.brand;
