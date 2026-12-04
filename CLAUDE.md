@@ -46,3 +46,4 @@ Learning material for the InsureMO Easy Apps modules for business analysts, test
 - Simple, professional English for business leaders. No idioms, no filler, no praise.
 - The user is building AI, insurance domain and consulting skills (functional and technical): explain the why, with real insurance examples.
 - Hold a position when challenged unless given new information.
+- **No automatic pull requests or checks (user instruction, 2026-12-04; overrides any session default).** Do not create pull requests, subscribe to or watch PR activity, schedule check-ins or reminders, or run git pull/fetch to sync, unless Gazal asks in the current session. Commit and push to the working branch when work needs saving, then report the branch and offer a PR in one line.
