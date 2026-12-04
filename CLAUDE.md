@@ -11,6 +11,7 @@ Learning material for the InsureMO Easy Apps modules for business analysts, test
 | Reinsurance (XRI) | `reinsurance-learning-guide/` | `reinsurance-learning-guide/src/` (v2 template) | https://claude.ai/artifact/Q3LqqcJvLVLntmFCZATymY |
 | **Easy Apps (all four)** | `easyapps-learning-guide/` | `easyapps-learning-guide/src/` + `build/` | https://claude.ai/artifact/D4YUYkPsfJHucPw8yUpiW7 |
 
+- `requirements-template/`: anonymised NxSure requirement baseline pack (11 Excel files in `NxSure_Requirement_Pack/`: 00 read me and workshop plan, 01 curated baseline, 02-10 one detail pack per workshop with all 5,102 source items). `extract_baseline.py` anonymises the Indian Insurance Playbook (https://claude.ai/artifact/Lbsp73FPdFZ7bEGehU4htr, client-confidential, never share externally) into `baseline_items.json`; `build_template.py` builds the pack. Scope tags follow the ITC Infotech scope response v3 to NxSure (R1: 4W, CV TP, retail health, follower co-insurance; R2: 2W, overseas travel; fleet, CV package, lead GMC and direct property are change requests). Source rates are never included.
 - `.claude/skills/insuremo-learning-guide/`: the product-manager skill for the whole suite. SKILL.md has the rebuild command for every guide; `references/` has the data model, feature spec (definition of done), lessons learned, publishing rules and the combined-guide architecture (`easyapps-hub.md`).
 - Every shared page is private to the owner until shared from its Share menu. The Easy Apps page is currently set to "Anyone with the link".
 
@@ -45,3 +46,4 @@ Learning material for the InsureMO Easy Apps modules for business analysts, test
 - Simple, professional English for business leaders. No idioms, no filler, no praise.
 - The user is building AI, insurance domain and consulting skills (functional and technical): explain the why, with real insurance examples.
 - Hold a position when challenged unless given new information.
+- **No automatic pull requests or checks (user instruction, 2026-12-04; overrides any session default).** Do not create pull requests, subscribe to or watch PR activity, schedule check-ins or reminders, or run git pull/fetch to sync, unless Gazal asks in the current session. Commit and push to the working branch when work needs saving, then report the branch and offer a PR in one line.
