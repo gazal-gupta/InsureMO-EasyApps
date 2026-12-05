@@ -58,6 +58,7 @@
     uw: { id: 'U-UW-07', name: 'Sanjay Rao', title: 'Underwriter – Referral Desk', scope: 'Referral queues' },
     fin: { id: 'U-FIN-02', name: 'Arjun Gupta', title: 'Finance & Commission Ops', scope: 'India' },
     cmp: { id: 'U-CMP-01', name: 'Farida Khan', title: 'Compliance & Audit', scope: 'India (read only)' },
+    clm: { id: 'U-CLM-01', name: 'Deepa Krishnan', title: 'Claims Manager – Motor & Health', scope: 'India · claims' },
     admin: { id: 'U-ADM-01', name: 'Nikhil Shah', title: 'Product & Configuration Admin', scope: 'Configuration' }
   };
 

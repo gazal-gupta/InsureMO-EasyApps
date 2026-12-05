@@ -6,10 +6,10 @@
 const D = (function (N) {
   /* ---------- roles and permission bundles (RBAC); scope is applied separately (ABAC) ---------- */
   const ROLES = {
-    agent: 'Agent', sm: 'Agency / Branch Manager', rh: 'Regional Head', lob: 'LOB Head', nh: 'India Head', uw: 'Underwriter', ops: 'Operations', fin: 'Finance & Commission', cmp: 'Compliance & Audit', admin: 'Configuration Admin'
+    agent: 'Agent', sm: 'Agency / Branch Manager', rh: 'Regional Head', lob: 'LOB Head', nh: 'India Head', uw: 'Underwriter', ops: 'Operations', fin: 'Finance & Commission', cmp: 'Compliance & Audit', clm: 'Claims Manager', admin: 'Configuration Admin'
   };
   const PERMS = {
-    'quote.create': ['agent'], 'quote.view.team': ['sm', 'rh', 'lob', 'nh', 'uw'], 'onboard.recommend': ['sm', 'rh'], 'onboard.validate': ['ops'], 'onboard.compliance': ['cmp'], 'onboard.appoint': ['ops'],
+    'quote.create': ['agent'], 'claim.register': ['agent', 'ops', 'clm'], 'claim.assess': ['ops', 'clm'], 'claim.approve': ['clm'], 'claim.pay': ['fin'], 'config.approve': ['nh'], 'quote.view.team': ['sm', 'rh', 'lob', 'nh', 'uw'], 'onboard.recommend': ['sm', 'rh'], 'onboard.validate': ['ops'], 'onboard.compliance': ['cmp'], 'onboard.appoint': ['ops'],
     'hierarchy.request': ['sm', 'rh', 'ops'], 'hierarchy.approve': ['rh', 'nh'], 'uw.decide': ['uw'], 'payment.reconcile': ['fin'], 'commission.rule.author': ['fin', 'admin'], 'commission.rule.approve': ['fin'],
     'payout.make': ['fin'], 'payout.check': ['fin'], 'pii.view.own': ['agent', 'ops', 'uw'], 'export.sensitive': ['fin', 'cmp'], 'config.product': ['admin'], 'audit.view': ['cmp', 'nh', 'admin'], 'approve.deviation': ['sm', 'rh', 'nh']
   };
@@ -27,7 +27,7 @@ const D = (function (N) {
   }
 
   /* ---------- data scope: which records a role may see (enforced on every API call) ---------- */
-  const SCOPE = { agent: c => c.agent === N.PEOPLE.agent.id, sm: c => c.region === 'W' && (c.branch || 'Pune') === 'Pune', rh: c => c.region === 'W', lob: () => true, nh: () => true, uw: () => true, ops: () => true, fin: () => true, cmp: () => true, admin: () => false };
+  const SCOPE = { agent: c => c.agent === N.PEOPLE.agent.id, sm: c => c.region === 'W' && (c.branch || 'Pune') === 'Pune', rh: c => c.region === 'W', lob: () => true, nh: () => true, uw: () => true, ops: () => true, fin: () => true, cmp: () => true, clm: () => true, admin: () => false };
   function canSeeCustomer(role, cust) { return !!(SCOPE[role] && SCOPE[role](cust)); }
   function canSeeHealthDetail(role, cust) { return canSeeCustomer(role, cust) && ['agent', 'uw', 'ops'].includes(role); }
 

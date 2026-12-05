@@ -3,7 +3,7 @@
    Production: Claude through the insurer's AI gateway; tools are narrow, read-only and scoped to the user;
    every prompt and answer is logged; people accept or reject every suggestion. */
 'use strict';
-const ASST_FOR = { agent: ['sales', 'product', 'intake', 'comm'], sm: ['insight', 'product', 'comm'], rh: ['insight', 'product'], lob: ['insight', 'product'], nh: ['insight', 'comm'], uw: ['uw', 'product', 'intake'], ops: ['ops', 'intake', 'product'], fin: ['comm', 'ops'], cmp: ['ops', 'product'], admin: ['product'] };
+const ASST_FOR = { clm: ['ops', 'product'], agent: ['sales', 'product', 'intake', 'comm'], sm: ['insight', 'product', 'comm'], rh: ['insight', 'product'], lob: ['insight', 'product'], nh: ['insight', 'comm'], uw: ['uw', 'product', 'intake'], ops: ['ops', 'intake', 'product'], fin: ['comm', 'ops'], cmp: ['ops', 'product'], admin: ['product'] };
 APP.ai.list = () => ASST_FOR[S.role].map(id => N.AI_ASSISTANTS.find(a => a.id === id));
 APP.ai.current = () => { const ok = ASST_FOR[S.role]; if (S.asst && ok.includes(S.asst)) return S.asst; const r = route().path; if (S.role === 'agent') return r === 'q' ? 'product' : r === 'commission' ? 'comm' : 'sales'; return ok[0]; };
 APP.ai.suggestions = () => {

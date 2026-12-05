@@ -25,6 +25,9 @@
     tax: { gst: 18, healthExempt: true, tds: 2, gstOnCommissionRcm: 18 },
     receipt: { prefix: 'RCPT-26-', modes: { UPI: true, Card: true, 'Net banking': true, NEFT: true, Cheque: true, Cash: true, 'Agent float': true }, cashLimit: 50000, chequeDays: 3, floatMin: 10000, quoteValidity: 15, bank: 'HDFC Bank collection a/c ••4471' },
     docs: { MOT: 'RC copy; previous policy; KYC', FLT: 'Vehicle schedule; 3-year claims experience; GSTIN; KYC of company', HLT: 'KYC; health declaration', GMS: 'Census; claims MIS; employer KYC', TRV: 'Passport; trip dates', PRP: 'Location schedule; risk inspection above ₹50 Cr', UNI: 'Shop details; stock statement' },
+    claims: { opsLimit: 200000, lateDays: 7, earlyDays: 30, reservePct: 100, surveyAbove: 50000 },
+    renewal: { days: [30, 15, 7] },
+    gl: { 'Bank – collection account': '110100', 'Cheques in hand': '110300', 'Premium deposit (unallocated)': '230100', 'Premium receivable': '120100', 'Gross written premium': '410100', 'GST output payable': '240100', 'Agent float deposits': '230200', 'Commission expense': '510100', 'Commission payable': '250100', 'TDS payable (194D)': '240300', 'GST input credit (RCM)': '130100', 'GST payable under RCM': '240200', 'Refund payable': '230300', 'Bank charges': '540100', 'Claims incurred': '520100', 'Outstanding claims reserve': '260100' },
     templates: { quote: 'Namaste {name}! Your {product} quote {quote} is {premium}, valid till {valid}. Pay securely: {link}', renewal: 'Dear {name}, your {product} policy {policy} renews on {date}. Renewal premium {premium}. Your NCB of {ncb} is protected if you renew on time.', receipt: 'Received {amount} by {mode} against {ref}. Receipt {receipt}. Thank you.' }
   };
   N.CFG = JSON.parse(JSON.stringify(N.CFG_DEFAULT));
