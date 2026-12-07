@@ -113,7 +113,7 @@
   const REFERRALS = [
     { id: 'REF-26-0311', quote: 'QT-26-004109', prod: 'GMS', customer: 'Nimbus Softech Pvt Ltd', agent: 'Kunal Joshi', reasons: ['Claims ratio 92% above 90%', 'Maternity day-1 cover requested'], premium: 1640000, si: 0, created: NOW - 20 * H, slaH: 48, status: 'Open', evidence: [['Census (612 lives)', true], ['Claims MIS last 3 years (TPA)', true], ['Previous policy schedule', false]] },
     { id: 'REF-26-0312', quote: 'QT-26-004112', prod: 'TRV', customer: 'Leela Iyer', agent: 'Riya Desai', reasons: ['Traveller aged 74'], premium: 14900, si: 0, created: NOW - 1.2 * H, slaH: 4, status: 'Open', evidence: [['Medical declaration', true], ['Passport copy', true]] },
-    { id: 'REF-26-0313', quote: 'QT-26-004115', prod: 'MOT', customer: 'Vikram Desai', agent: 'Priya Nair', reasons: ['IDV above ₹25 lakh'], premium: 98400, si: 0, created: NOW - 3.1 * H, slaH: 4, status: 'Open', evidence: [['Invoice copy', true], ['Pre-inspection photos', true]] },
+    { id: 'REF-26-0313', quote: 'QT-26-004115', prod: 'MOT', customer: 'Vikram Desai', agent: 'Gazal Gupta', reasons: ['IDV above ₹25 lakh'], premium: 98400, si: 0, created: NOW - 3.1 * H, slaH: 4, status: 'Open', evidence: [['Invoice copy', true], ['Pre-inspection photos', true]] },
     { id: 'REF-26-0314', quote: 'QT-26-004118', prod: 'FLT', customer: 'Sahyadri Textiles Ltd', agent: 'Sneha Patil', reasons: ['Fleet of 64 vehicles', 'Claims ratio 78% above 70%'], premium: 2140000, si: 0, created: NOW - 30 * H, slaH: 48, status: 'Open', evidence: [['Vehicle schedule (64 rows, 2 rejected)', true], ['Claims experience 3 years', true]] },
     { id: 'REF-26-0315', quote: 'QT-26-004120', prod: 'PRP', customer: 'Deccan Chemicals Pvt Ltd', agent: 'Harish Menon', reasons: ['Hazardous occupancy (Chemical plant)', 'Total sum insured ₹140 Cr is above the ₹100 Cr branch authority'], premium: 0, si: 1400000000, created: NOW - 9 * H, slaH: 72, status: 'Open', evidence: [['Risk inspection report', false], ['Fire NOC', true], ['Location schedule', true]] }
   ];
@@ -143,7 +143,7 @@
     const basis = Math.round(p.premium / 1.18); const rate = rateOf(p.prod);
     const ageD = -Math.round((new Date(p.start) - TODAY) / 86400000);
     const state = p.payStatus !== 'Received' ? 'Earned' : ageD > 60 ? 'Paid' : ageD > 32 ? 'Payable' : ageD > 10 ? 'Approved' : 'Accrued';
-    return { id: 'CL-26-' + String(60100 + i), policy: p.no, agent: 'AG-W-PUN-0412', agentName: 'Priya Nair', prod: p.prod, basis, rate, amount: Math.round(basis * rate / 100), tds: 2, rule: COMM_VER[p.prod], period: p.start.slice(0, 7), state, snapshot: { branch: 'Pune', sm: 'Rahul Verma', region: 'W' }, links: [] };
+    return { id: 'CL-26-' + String(60100 + i), policy: p.no, agent: 'AG-W-PUN-0412', agentName: 'Gazal Gupta', prod: p.prod, basis, rate, amount: Math.round(basis * rate / 100), tds: 2, rule: COMM_VER[p.prod], period: p.start.slice(0, 7), state, snapshot: { branch: 'Pune', sm: 'Rahul Verma', region: 'W' }, links: [] };
   });
   COMM[5].state = 'Withheld'; COMM[5].note = 'Disputed by agent: rate should be 15% on OD';
   const cl = COMM[8]; COMM.push({ ...cl, id: 'CL-26-60190', basis: -cl.basis, amount: -cl.amount, state: 'Clawed back', links: [cl.id], note: 'Policy cancelled within free-look' }); cl.links.push('CL-26-60190');
@@ -250,7 +250,7 @@
   for (let i = 0; i < 30; i++) {
     const t = WTYPES[i % WTYPES.length]; const age = between(1, Math.max(2, Math.round(t[2] * 1.4)));
     WORK.push({ id: 'WI-26-' + String(7100 + i), type: t[0], queue: t[1], title: t[3], ref: t[0] === 'UW referral' ? REFERRALS[i % 5].id : t[0] === 'Onboarding check' ? N.ONBOARD[3 + i % 4].id : N.POLICIES[i % 26].no,
-      created: NOW - age * H, slaH: t[2], paused: 0, pauseReason: null, pausedAt: null, status: R() > 0.85 ? 'Paused' : 'Open', priority: pick(['High', 'Normal', 'Normal', 'Low']), assignee: { ops: 'Sunita Rao', uw: 'Sanjay Rao', fin: 'Arjun Gupta', cmp: 'Farida Khan', agent: 'Priya Nair', sm: 'Rahul Verma' }[t[1]], region: i % 5 === 0 ? 'N' : 'W', wait: { customer: between(0, 3), insurer: between(0, 2), third: between(0, 1) } });
+      created: NOW - age * H, slaH: t[2], paused: 0, pauseReason: null, pausedAt: null, status: R() > 0.85 ? 'Paused' : 'Open', priority: pick(['High', 'Normal', 'Normal', 'Low']), assignee: { ops: 'Sunita Rao', uw: 'Sanjay Rao', fin: 'Arjun Gupta', cmp: 'Farida Khan', agent: 'Gazal Gupta', sm: 'Rahul Verma' }[t[1]], region: i % 5 === 0 ? 'N' : 'W', wait: { customer: between(0, 3), insurer: between(0, 2), third: between(0, 1) } });
   }
   WORK.filter(w => w.status === 'Paused').forEach(w => { w.pauseReason = pick(['Awaiting customer', 'Third-party dependency', 'Awaiting documents']); w.pausedAt = NOW - H; });
   const SERVICE = [

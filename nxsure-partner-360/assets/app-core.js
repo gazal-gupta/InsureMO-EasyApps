@@ -149,7 +149,7 @@ function navCount(p) {
   return 0;
 }
 function approvalVisible(a) { return S.role === 'nh' || (S.role === 'rh' && a.level !== 'India Head') || (S.role === 'sm' && a.level === 'Sales Manager'); }
-function myWork(role = S.role) { const q = { agent: ['agent'], sm: ['sm', 'agent'], rh: ['sm', 'agent', 'ops'], uw: ['uw'], ops: ['ops'], fin: ['fin'], cmp: ['cmp'], clm: ['clm'] }[role] || []; return S.work.filter(w => q.includes(w.queue) && (role !== 'agent' || w.assignee === 'Priya Nair') && (role !== 'rh' || w.region === 'W')); }
+function myWork(role = S.role) { const q = { agent: ['agent'], sm: ['sm', 'agent'], rh: ['sm', 'agent', 'ops'], uw: ['uw'], ops: ['ops'], fin: ['fin'], cmp: ['cmp'], clm: ['clm'] }[role] || []; return S.work.filter(w => q.includes(w.queue) && (role !== 'agent' || w.assignee === 'Gazal Gupta') && (role !== 'rh' || w.region === 'W')); }
 
 /* ---------------- router ---------------- */
 function route() { const h = (location.hash || '').replace(/^#/, ''); const [path, ...rest] = h.split('-'); return { path: path || HOME[S.role], arg: rest.join('-') }; }

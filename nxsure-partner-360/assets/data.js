@@ -52,7 +52,7 @@
     nh: { id: 'U-NH-01', name: 'Vikram Singh', title: 'India Head – Agency Sales', scope: 'India' },
     rh: { id: 'U-RH-W', name: 'Anjali Mehta', title: 'Regional Head – West', scope: 'W' },
     sm: { id: 'U-SM-PUN', name: 'Rahul Verma', title: 'Sales Manager – Pune', scope: 'Pune' },
-    agent: { id: 'AG-W-PUN-0412', name: 'Priya Nair', title: 'Agent – Pune', scope: 'AG-W-PUN-0412' },
+    agent: { id: 'AG-W-PUN-0412', name: 'Gazal Gupta', title: 'Agent – Pune', scope: 'AG-W-PUN-0412' },
     ops: { id: 'U-OPS-01', name: 'Sunita Rao', title: 'Distribution & Policy Operations', scope: 'India' },
     lob: { id: 'U-LOB-HLT', name: 'Meenal Joshi', title: 'LOB Head – Health', scope: 'Health' },
     uw: { id: 'U-UW-07', name: 'Sanjay Rao', title: 'Underwriter – Referral Desk', scope: 'Referral queues' },
@@ -67,20 +67,20 @@
   REGIONS.forEach(rg => rg.branches.forEach(br => {
     const n = between(7, 11);
     for (let i = 0; i < n; i++) {
-      const isPriya = br === 'Pune' && i === 0;
-      const name = isPriya ? 'Priya Nair' : pick(FIRST) + ' ' + pick(LAST);
-      const type = isPriya ? 'Individual agent' : pick(['Individual agent', 'Individual agent', 'Individual agent', 'POSP', 'POSP', 'MISP (dealer)']);
+      const isLead = br === 'Pune' && i === 0;
+      const name = isLead ? 'Gazal Gupta' : pick(FIRST) + ' ' + pick(LAST);
+      const type = isLead ? 'Individual agent' : pick(['Individual agent', 'Individual agent', 'Individual agent', 'POSP', 'POSP', 'MISP (dealer)']);
       const target = Math.round((MONTH_TARGET_BASE * (0.6 + R() * 0.9)) / 10000) * 10000;
-      const ach = isPriya ? 0.78 : (0.35 + R() * 0.95);
+      const ach = isLead ? 0.78 : (0.35 + R() * 0.95);
       const mtd = Math.round(target * ach / 100) * 100;
       const mix = { MOT: 0.4 + R() * 0.25, FLT: type === 'MISP (dealer)' ? 0 : R() * 0.12, HLT: 0.15 + R() * 0.2, GMS: type === 'POSP' ? 0 : R() * 0.15, TRV: R() * 0.06, PRP: type === 'Individual agent' ? R() * 0.06 : 0, UNI: type === 'Individual agent' ? R() * 0.05 : 0 };
       const s = Object.values(mix).reduce((a, b) => a + b, 0); Object.keys(mix).forEach(k => mix[k] = mix[k] / s);
       const licExp = addDays(TODAY, between(-10, 900));
-      const code = isPriya ? 'AG-W-PUN-0412' : `AG-${rg.id}-${br.slice(0, 3).toUpperCase()}-${String(between(100, 999)).padStart(4, '0')}`;
+      const code = isLead ? 'AG-W-PUN-0412' : `AG-${rg.id}-${br.slice(0, 3).toUpperCase()}-${String(between(100, 999)).padStart(4, '0')}`;
       AGENTS.push({
         id: code, name, type, region: rg.id, branch: br, sm: SM_NAMES[br], joined: iso(addDays(TODAY, -between(60, 2400))), licenceNo: 'IRDAI/' + between(1000000, 9999999), licenceExpiry: iso(licExp),
         target, mtd, ytd: Math.round(mtd * (6.5 + R() * 2.5)), lastYtd: Math.round(mtd * (6 + R() * 2.5)), policies: Math.max(1, Math.round(mtd / between(11000, 19000))), quotes: 0,
-        conversion: isPriya ? 42 : between(22, 61), retention: isPriya ? 86 : between(68, 94), persistency: between(78, 96), active: R() > 0.12 || isPriya, avgTatMins: between(14, 95), mix,
+        conversion: isLead ? 42 : between(22, 61), retention: isLead ? 86 : between(68, 94), persistency: between(78, 96), active: R() > 0.12 || isLead, avgTatMins: between(14, 95), mix,
         training: type === 'POSP' ? 15 : 25, trainingDone: between(10, 25),
         products: type === 'POSP' ? ['MOT', 'HLT', 'TRV'] : type === 'MISP (dealer)' ? ['MOT'] : ['MOT', 'FLT', 'HLT', 'GMS', 'TRV', 'PRP', 'UNI'],
         channel: type === 'MISP (dealer)' ? 'Motor dealer (MISP)' : type === 'POSP' ? 'POSP' : 'Individual agency', status: licExp < TODAY ? 'Expired' : 'Active'
@@ -177,14 +177,14 @@
 
   /* ---------- seed audit trail ---------- */
   const AUDIT = [];
-  const who = ['Priya Nair (Agent)', 'Rahul Verma (Sales Manager)', 'Sunita Rao (Channel Ops)', 'System · Policy register', 'System · Receipt ledger', 'Anjali Mehta (Regional Head)', 'Underwriter · Sanjay Rao'];
+  const who = ['Gazal Gupta (Agent)', 'Rahul Verma (Sales Manager)', 'Sunita Rao (Channel Ops)', 'System · Policy register', 'System · Receipt ledger', 'Anjali Mehta (Regional Head)', 'Underwriter · Sanjay Rao'];
   const acts = [['Quote', 'Created quote QT-26-004103 version 1 (Motor)'], ['Quote', 'Saved version 2 of QT-26-004100: added zero depreciation'], ['Policy', 'Issued policy PP-1001-26-00000205-00'], ['Payment', 'Payment link sent for ₹18,420'], ['Payment', 'Receipt RCPT-26-00004588 posted'], ['Onboarding', 'APP-26-00705 moved to Training'], ['Onboarding', 'APP-26-00712 licence issued; agent code created'], ['Hierarchy', 'Agent AG-W-MUM-0311 reassigned to Neha Kulkarni'], ['Commission', 'December rate card approved'], ['Approval', 'Discount deviation 5% approved for QT-26-004107'], ['Login', 'Signed in from mobile app'], ['Config', 'SLA for motor referral changed from 6 h to 4 h']];
   for (let i = 0; i < 46; i++) { const a = pick(acts); AUDIT.push({ t: Date.now() - between(5, 60 * 24 * 9) * 60000, who: pick(who), module: a[0], what: a[1], ip: `10.${between(1, 9)}.${between(1, 250)}.${between(2, 250)}`, channel: pick(['Web', 'Mobile PWA', 'API']) }); }
   AUDIT.sort((a, b) => b.t - a.t);
 
   /* ---------- approvals queue ---------- */
   const APPROVALS = [
-    { id: 'APR-881', type: 'Discount deviation', ref: 'QT-26-004107', agent: 'Priya Nair', detail: 'OD discount 5% above grid for a 3-year-old Hyundai Creta; customer has 50% NCB and no claims', amount: 18420, level: 'Sales Manager', age: 2.5 },
+    { id: 'APR-881', type: 'Discount deviation', ref: 'QT-26-004107', agent: 'Gazal Gupta', detail: 'OD discount 5% above grid for a 3-year-old Hyundai Creta; customer has 50% NCB and no claims', amount: 18420, level: 'Sales Manager', age: 2.5 },
     { id: 'APR-882', type: 'Hierarchy change', ref: 'AG-W-MUM-0311', agent: 'Neha Kulkarni (requester)', detail: 'Move agent from Mumbai to Pune from 1 January; book and earned commission stay with the agent', amount: 0, level: 'Regional Head', age: 20 },
     { id: 'APR-883', type: 'Campaign budget', ref: 'CN-27-Q4', agent: 'Channel Ops (requester)', detail: 'Fleet Champions contest budget ₹6 lakh for the January–March quarter', amount: 600000, level: 'India Head', age: 6 },
     { id: 'APR-884', type: 'Manager recommendation', ref: 'APP-26-00712', agent: 'Karan Malhotra (applicant)', detail: 'Confirm business need, territory Pune East and product proposal (motor, health) for a new agent', amount: 0, level: 'Sales Manager', age: 1 }
