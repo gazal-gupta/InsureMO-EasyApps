@@ -223,6 +223,7 @@ document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ACT.palette(); }
   if (e.key === 'Enter' && e.target.id === 'palq') { const a = document.querySelector('.pres a'); if (a) { e.preventDefault(); a.click(); } }
 });
+document.addEventListener('submit', e => { const f = e.target; if (f.dataset && f.dataset.submit === 'ask') { e.preventDefault(); ACT.ask({ dataset: { q: (document.getElementById('aiq') || {}).value } }); } });
 ACT.scrim = (t, e) => { if (e.target === t) closeModal(); };
 ACT.close = () => closeModal();
 ACT.go = t => { S.modal = null; go(t.dataset.to); };

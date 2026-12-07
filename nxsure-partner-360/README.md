@@ -37,6 +37,10 @@ Clickable prototype of the INSURE360 blueprint as a **standalone** platform (not
 
 16. **Pro-rata servicing.** On a policy, request an endorsement and change the effective date: the premium follows the days remaining. Cancel with “Free-look” after the window (refused) and with “Vehicle sold” (refund after retention). A paid claim removes the refund.
 
+## Online copy
+
+`python3 -I build_online.py out.html` builds one self-contained page with neutral names (no client, bank, gateway or hospital names). Downloads are switched off in the online viewer and the page says so. The online link is private until shared from the page's Share menu. The zip keeps the original NxSure names.
+
 ## Files
 
 | File | Content |

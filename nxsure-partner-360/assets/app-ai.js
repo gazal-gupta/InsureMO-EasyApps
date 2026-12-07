@@ -27,7 +27,7 @@ APP.ai.panel = () => { const cur = N.AI_ASSISTANTS.find(a => a.id === APP.ai.cur
   <div class="msgs" aria-live="polite">${S.chat.map((m, i) => `<div class="msg ${m.who}">${m.who === 'me' ? esc(m.text) : m.html}${m.decide && !m.decided ? `<div class="decide"><button class="btn sm primary" data-act="aidec" data-i="${i}" data-d="Accepted">Use this</button><button class="btn sm quiet" data-act="aidec" data-i="${i}" data-d="Rejected">Dismiss</button></div>` : m.decided ? `<span class="src">You ${m.decided.toLowerCase()} this suggestion · logged</span>` : ''}</div>`).join('')}</div>
   <div class="sugg">${APP.ai.suggestions().map(s => `<button data-act="ask" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
   <div class="guard">Demo answers come from portal data and the approved document library. In production: Claude through the insurer’s AI gateway, personal data masked, every question and answer logged with a correlation ID.</div>
-  <form data-act="none" onsubmit="event.preventDefault();ACT.ask({dataset:{q:document.getElementById('aiq').value}});"><input class="inp" id="aiq" placeholder="Ask the ${esc(cur.name.toLowerCase())}" autocomplete="off" aria-label="Ask the assistant"><button class="btn primary sm" type="submit">Ask</button></form>
+  <form data-submit="ask"><input class="inp" id="aiq" placeholder="Ask the ${esc(cur.name.toLowerCase())}" autocomplete="off" aria-label="Ask the assistant"><button class="btn primary sm" type="submit">Ask</button></form>
 </aside>`; };
 ACT.asst = t => { S.asst = t.value; S.chat.push({ who: 'bot', html: `Switched to <b>${esc(N.AI_ASSISTANTS.find(a => a.id === t.value).name)}</b>.` }); render(); };
 ACT.ask = t => {
