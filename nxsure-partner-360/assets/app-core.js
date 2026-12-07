@@ -3,7 +3,7 @@
 'use strict';
 const N = window.NX;
 const APP = { screens: {}, ai: {} };
-const KEY = 'insure360-v4';
+const KEY = 'insure360-v5';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------------- state ---------------- */
@@ -210,7 +210,7 @@ const field = id => (document.getElementById(id) || {}).value;
 const ACT = {};
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'button' && !t.readOnly)) return;
-  const f = ACT[t.dataset.act]; if (f) { e.preventDefault(); f(t, e); }
+  const f = ACT[t.dataset.act]; if (f) { if (t.dataset.act !== 'scrim') e.preventDefault(); f(t, e); }
 });
 document.addEventListener('change', e => {
   const t = e.target;

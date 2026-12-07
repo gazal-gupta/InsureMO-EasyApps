@@ -9,7 +9,7 @@ const D = (function (N) {
     agent: 'Agent', sm: 'Agency / Branch Manager', rh: 'Regional Head', lob: 'LOB Head', nh: 'India Head', uw: 'Underwriter', ops: 'Operations', fin: 'Finance & Commission', cmp: 'Compliance & Audit', clm: 'Claims Manager', admin: 'Configuration Admin'
   };
   const PERMS = {
-    'quote.create': ['agent'], 'claim.register': ['agent', 'ops', 'clm'], 'claim.assess': ['ops', 'clm'], 'claim.approve': ['clm'], 'claim.pay': ['fin'], 'config.approve': ['nh'], 'quote.view.team': ['sm', 'rh', 'lob', 'nh', 'uw'], 'onboard.recommend': ['sm', 'rh'], 'onboard.validate': ['ops'], 'onboard.compliance': ['cmp'], 'onboard.appoint': ['ops'],
+    'quote.create': ['agent'], 'offer.author': ['admin', 'fin'], 'offer.approve': ['nh'], 'offer.pause': ['admin', 'fin', 'nh'], 'claim.register': ['agent', 'ops', 'clm'], 'claim.assess': ['ops', 'clm'], 'claim.approve': ['clm'], 'claim.pay': ['fin'], 'config.approve': ['nh'], 'quote.view.team': ['sm', 'rh', 'lob', 'nh', 'uw'], 'onboard.recommend': ['sm', 'rh'], 'onboard.validate': ['ops'], 'onboard.compliance': ['cmp'], 'onboard.appoint': ['ops'],
     'hierarchy.request': ['sm', 'rh', 'ops'], 'hierarchy.approve': ['rh', 'nh'], 'uw.decide': ['uw'], 'payment.reconcile': ['fin'], 'commission.rule.author': ['fin', 'admin'], 'commission.rule.approve': ['fin'],
     'payout.make': ['fin'], 'payout.check': ['fin'], 'pii.view.own': ['agent', 'ops', 'uw'], 'export.sensitive': ['fin', 'cmp'], 'config.product': ['admin'], 'audit.view': ['cmp', 'nh', 'admin'], 'approve.deviation': ['sm', 'rh', 'nh']
   };
@@ -36,7 +36,7 @@ const D = (function (N) {
   function makeVersion(q, inp, res, prod, reason, user) {
     const prev = q.versions[q.versions.length - 1]; const refer = N.referralReasons(prod, inp, res);
     const v = { v: q.versions.length + 1, premium: res.total, at: Date.now(), by: user, reason, note: prev ? (res.total > prev.premium ? 'Premium up ' + Math.round(res.total - prev.premium) : res.total < prev.premium ? 'Premium down ' + Math.round(prev.premium - res.total) : 'Terms changed, same premium') : 'First quote',
-      inputs: JSON.parse(JSON.stringify(inp)), lines: res.lines.map(l => [l[0], Math.round(l[1])]), net: Math.round(res.net), gst: Math.round(res.gst), hash: hash(inp), rule: N.RULE_VER[prod] + ' · cfg v' + (N.CFG_VER || 1), cfgVer: N.CFG_VER || 1, rating: 'RT-' + hash([prod, res.total]).toUpperCase(),
+      inputs: JSON.parse(JSON.stringify(inp)), lines: res.lines.map(l => [l[0], Math.round(l[1])]), net: Math.round(res.net), gst: Math.round(res.gst), offer: res.offer ? { id: res.offer.id, name: res.offer.name, pct: res.offer.pct, disc: res.offer.disc } : null, hash: hash(inp), rule: N.RULE_VER[prod] + ' · cfg v' + (N.CFG_VER || 1), cfgVer: N.CFG_VER || 1, rating: 'RT-' + hash([prod, res.total]).toUpperCase(),
       wording: (N.DOCS.find(d => d.prod === prod && d.status === 'Approved') || {}).ver || '—', validTill: N.iso(N.addDays(N.TODAY, (N.CFG && N.CFG.receipt.quoteValidity) || 15)), predecessor: prev ? prev.v : null, uw: refer.length ? 'Referred' : 'Not required', refer };
     return deepFreeze(v);
   }
