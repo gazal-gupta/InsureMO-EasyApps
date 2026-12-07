@@ -102,5 +102,20 @@ const D = (function (N) {
     return { gross, ctrl, left, pct: ctrl / w.slaH * 100, rag: left < 0 ? 'bad' : ctrl / w.slaH >= 0.8 ? 'warn' : 'ok' };
   }
 
-  return { ROLES, PERMS, can, canQuote, canSeeCustomer, canSeeHealthDetail, hash, makeVersion, isStale, bindable, newIntent, applyEvent, requestIssue, calcCommission, adjust, canDecide, canSend, validateRows, clock };
+  /* ---------- servicing: pro-rata premium for endorsements, short-period refund for cancellation ---------- */
+  const dayDiff = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+  function proRata(p, effective) { const total = Math.max(1, dayDiff(p.start, p.end) + 1); const rem = Math.max(0, Math.min(total, dayDiff(effective, p.end) + 1)); return { total, rem, factor: rem / total }; }
+  function endorsePremium(cfg, p, kind, effective) {
+    const pct = { addr: 0, add: cfg.service.addPct, sum: cfg.service.sumPct, rem: -cfg.service.removePct }[kind]; const annual = Math.round(p.premium * pct / 100);
+    if (new Date(effective) < new Date(p.start) || new Date(effective) > new Date(p.end)) return { ok: false, why: `Effective date must be inside the policy period ${p.start} to ${p.end}` };
+    const f = proRata(p, effective); return { ok: true, annual, days: f.rem, total: f.total, amount: Math.round(annual * f.factor) };
+  }
+  function cancelRefund(cfg, p, reason, today, claimed) {
+    const total = Math.max(1, dayDiff(p.start, p.end) + 1); const used = Math.max(0, Math.min(total, dayDiff(p.start, today) + 1 - (new Date(today) < new Date(p.start) ? 1 : 0)));
+    if (claimed) return { ok: true, refund: 0, used, total, why: 'A claim was made in this policy period, so no premium is returned' };
+    const unexpired = p.premium * (1 - used / total);
+    if (reason === 'Free-look cancellation') { if (used > cfg.service.freeLookDays) return { ok: false, why: `Free-look period of ${cfg.service.freeLookDays} days has passed (${used} days used)`, used, total }; return { ok: true, refund: Math.round(unexpired), used, total, why: 'Free-look: premium for the days on cover is retained, the rest is returned' }; }
+    return { ok: true, refund: Math.max(0, Math.round(unexpired * (1 - cfg.service.retainPct / 100))), used, total, why: `Unexpired premium less ${cfg.service.retainPct}% short-period retention` };
+  }
+  return { proRata, endorsePremium, cancelRefund, ROLES, PERMS, can, canQuote, canSeeCustomer, canSeeHealthDetail, hash, makeVersion, isStale, bindable, newIntent, applyEvent, requestIssue, calcCommission, adjust, canDecide, canSend, validateRows, clock };
 })(window.NX);

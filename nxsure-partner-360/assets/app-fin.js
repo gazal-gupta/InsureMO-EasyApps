@@ -31,6 +31,7 @@ const FIN = {
       const t = p.issuedAt || new Date(p.start).getTime(); const exempt = p.prod === 'HLT' && st.cfg.tax.healthExempt; const net = exempt ? p.premium : p.premium / (1 + g);
       E(t, p.no, `Premium written ${p.no}`, [[ACC.rec, p.premium, 0], [ACC.gwp, 0, net], [ACC.gst, 0, p.premium - net]]);
       if (/Void/.test(p.status || '')) E(t + 1, p.no, 'Policy void: cheque dishonoured', [[ACC.gwp, net, 0], [ACC.gst, p.premium - net, 0], [ACC.rec, 0, p.premium]]);
+      (p.endorsements || []).filter(e => e.premium).forEach(e => { const a = Math.abs(e.premium); const n = exempt ? a : a / (1 + g); E(e.at || t + 5, p.no, `Endorsement ${e.id} ${e.premium > 0 ? 'additional' : 'return'} premium (${e.what})`, e.premium > 0 ? [[ACC.rec, a, 0], [ACC.gwp, 0, n], [ACC.gst, 0, a - n]] : [[ACC.gwp, n, 0], [ACC.gst, a - n, 0], [ACC.refund, 0, a]]); });
       if (p.status === 'Cancelled' && p.refund) { const rn = exempt ? p.refund : p.refund / (1 + g); E(t + 2, p.no, 'Cancellation refund', [[ACC.gwp, rn, 0], [ACC.gst, p.refund - rn, 0], [ACC.refund, 0, p.refund]]); }
     });
     st.comm.filter(c => c.state !== 'Earned').forEach(c => { const a = c.amount; E(Date.now() - 86400e3, c.id, `Commission ${c.state.toLowerCase()} · ${c.policy}`, [[ACC.cexp, a, 0], [ACC.rcmIn, a * rcm, 0], [ACC.cpay, 0, a * (1 - tds)], [ACC.tds, 0, a * tds], [ACC.rcmPay, 0, a * rcm]]); if (c.state === 'Paid') E(Date.now() - 86400e3, c.id, 'Commission paid', [[ACC.cpay, a * (1 - tds), 0], [ACC.bank, 0, a * (1 - tds)]]); });

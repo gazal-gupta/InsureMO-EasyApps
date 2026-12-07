@@ -314,3 +314,15 @@ textarea.inp{min-height:76px;resize:vertical}
 .aibtn,.rolepick label,.me strong{white-space:nowrap}
 @media (max-width:1600px){.shell.ai-open #crumbbar,.shell.ai-open .me span,.shell.ai-open .top .search .kbd{display:none}.shell.ai-open .top .search{max-width:200px}}
 @media (max-width:900px){.card{overflow-x:auto}}
+
+/* guided tour */
+.tour{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(760px,calc(100vw - 24px));z-index:70;background:var(--surface);border:1px solid var(--brand);border-radius:16px;box-shadow:0 10px 40px rgba(8,18,36,.28);padding:14px 16px;display:grid;gap:8px}
+.tour-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tour p{margin:0;color:var(--muted);font-size:13.5px}
+.tour b{font-size:15px}
+.tour-dots{display:flex;gap:5px}
+.tour-dots i{flex:1;height:4px;border-radius:99px;background:var(--surface-3)}
+.tour-dots i.done{background:var(--ok)} .tour-dots i.cur{background:var(--brand)}
+body.touring #toast{bottom:calc(235px + env(safe-area-inset-bottom,0px))}
+body.touring .content{padding-bottom:230px}
+@media (max-width:900px){.tour{bottom:calc(70px + env(safe-area-inset-bottom,0px))}body.touring .content{padding-bottom:300px}}
