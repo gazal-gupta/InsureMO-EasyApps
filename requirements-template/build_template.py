@@ -360,21 +360,30 @@ ws.row_dimensions[r].height = 32
 # ---------------------------------------------------------------- Scope matrix
 LINES = ["Motor - private car", "Motor - two-wheeler", "Motor - commercial vehicle TP", "Motor - CV package",
          "Motor - fleet", "Standalone CPA", "Retail health", "Group medical - follower", "Group medical - lead",
-         "Overseas travel", "Property and commercial - follower", "Property and commercial - direct"]
+         "Overseas travel", "Property and commercial - follower", "Property - direct",
+         "Engineering - direct", "Marine - direct", "Liability - direct", "Financial lines - direct",
+         "Group PA - direct"]
+COMMERCIAL_DIRECT = LINES[12:17]
 LINE_DEFAULT = dict(zip(LINES, ["Release 1", "Release 2", "Release 1", "Change request", "Change request",
                                 "To confirm", "Release 1", "Release 1", "Change request", "Release 2", "Release 1",
-                                "Change request"]))
+                                "Change request"] + ["Change request"] * len(COMMERCIAL_DIRECT)))
 APPLY_MAP = {"Motor": LINES[0:4] + [LINES[5]], "Motor fleet": [LINES[4]], "Health": [LINES[6]],
              "Group medical": LINES[7:9], "Travel": [LINES[9]], "Property": LINES[10:12],
-             "Universal Cover": LINES[10:12], "All": LINES, "Health, other long-term": [LINES[6]]}
+             "Universal Cover": LINES[10:12] + COMMERCIAL_DIRECT[:3], "All": LINES,
+             "Health, other long-term": [LINES[6]]}
+# commercial lines (file 11) also need these areas, beyond the areas whose requirements apply to all lines
+COMMERCIAL_AREAS = {"Underwriting & referrals", "Claims - property and commercial", "Universal Cover and other commercial"}
 area_lines = {}
 for row in req_rows:
     s = area_lines.setdefault(row[2], set())
     for part in row[5].split(","):
         s.update(APPLY_MAP.get(part.strip(), []))
+for area in COMMERCIAL_AREAS:
+    area_lines.setdefault(area, set()).update(COMMERCIAL_DIRECT)
 ws = wb0.create_sheet("Scope")
 st = title(ws, "Scope - process areas by product line",
-           "Pre-filled from our scope response v3 (Release 1, Release 2, change request). NxSure confirms or changes each cell.")
+           "Pre-filled from our scope response v3 (Release 1, Release 2, change request). Commercial lines other than follower "
+           "co-insurance are change requests (file 11 and pack 05). NxSure confirms or changes each cell.")
 scope_rows = [[mod, area] + [(LINE_DEFAULT[x] if x in area_lines.get(area, set()) else "Not applicable") for x in LINES]
               + [""] for area, pre, mod in R.AREAS]
 last = table(ws, ["Module", "Process area"] + LINES + ["NxSure comment"], scope_rows,
