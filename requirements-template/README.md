@@ -9,6 +9,7 @@ Workshop baseline for NxSure's InsureMO implementation: an anonymised Indian gen
 | `NxSure_00_Readme_and_Workshop_Plan.xlsx` | Start here: read me, links to every file, workshop plan (with the file to open per session), scope matrix, decisions, coverage evidence |
 | `NxSure_01_Requirements_Baseline.xlsx` | Curated baseline: ~300 requirements in 38 areas, products, 13 journeys, rules, rating, authority matrix, masters, integrations, documents, reports, accounting, roles, live summary |
 | `NxSure_02` to `NxSure_10` | One detail pack per workshop: 5,102 baseline items plus 51 health rating-parameter tables, in tabs by type (product definition, data attributes, rating, rules, endorsement types, functional, masters, integrations, reports, accounting) |
+| `NxSure_11_Commercial_Lines_Market_Reference.xlsx` | India commercial lines reference: 38 products (property, engineering, marine, liability, financial lines, packages) with covers, premium basis, rating parameters, deductibles, rules and system requirements. Direct writing is a change request under scope response v3. |
 
 ## How it is built
 
@@ -18,7 +19,8 @@ Workshop baseline for NxSure's InsureMO implementation: an anonymised Indian gen
 | `baseline_items.json` | Anonymised detailed baseline (the only extract committed). |
 | `content_requirements.py`, `content_other.py` | Curated baseline content (one row per line, `|` between columns), including travel, motor fleet, group medical and channel rows. |
 | `coverage_counts.json` | Aggregate counts from the source programme. |
-| `build_template.py` | Builds all 11 files: `python3 -I build_template.py` then recalculate each file with the xlsx skill's `recalc.py`. |
+| `content_commercial.py`, `build_commercial.py` | Commercial lines content and the builder for file 11 (run before `build_template.py`). |
+| `build_template.py` | Builds files 00 to 10: `python3 -I build_template.py` then recalculate each file with the xlsx skill's `recalc.py`. |
 | `Kearney_reply.md` | Draft reply to Kearney on accelerating requirements gathering. |
 
 ## Rules

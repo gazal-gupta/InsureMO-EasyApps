@@ -523,7 +523,7 @@ Week 2|W2 Motor products, rating and journeys|Requirements (MOT, FLT, RAT, NB, U
 Week 2|W2 Channels and partner integrations|Requirements (CHN, POR), Integrations|Digital, channel, IT|Aggregator, Bima Sugam and OEM specifications; MISP list
 Week 3|W3 Health products, rating and underwriting|Requirements (RHI, UW), Rating, BL Rating parameters, BL tabs filtered on W3|Health product, actuarial, medical UW|Product memo, rate grids, medical grid, ABHA and tele-medical providers
 Week 3|W3 Group medical and travel|Requirements (GHI, TRV, CTR), BL tabs filtered on W3|Health product, travel product, co-insurance desk|Leader statements, travel plan design, assistance provider
-Week 3|W3 Property and commercial|Requirements (PRP, UCV, COI), BL tabs filtered on W3|Commercial UW, co-insurance desk|Follower mandate, leader file formats
+Week 3|W3 Property and commercial|Requirements (PRP, UCV, COI), BL tabs filtered on W3, file 11 commercial lines reference|Commercial UW, co-insurance desk|Follower mandate, leader file formats
 Week 4|W4 Servicing: endorsement, renewal, cancellation|Journeys (J05 to J07), Requirements (END, REN, CAN), BL Endorsement types|Operations, product|Endorsement catalogue, refund policy
 Week 4|W4 Claims|Journeys (J08 to J10), Requirements (CLM, CMO, CHE, CPR, CTR), Authority matrix, BL tabs filtered on W4|Claims heads, TPA lead|Claims manuals, DoA, reserve policy, surveyor panel
 Week 5|W5 Billing, collections, co-insurance and commission|Journeys (J11, J13), Requirements (COL, PAY, COI, COM), BL tabs filtered on W5|Finance, channel|Payment modes, bank set-up, commission rules

@@ -790,6 +790,9 @@ files = [(F00, "This file: read me, workshop plan, scope matrix, decisions, cove
          (F01, f"Curated baseline: {len(req_rows)} requirements, products, 13 journeys, rules, rating, authority matrix, "
                "masters, integrations, documents, reports, accounting, roles, live summary.")]
 files += [(f, f"Detail pack for {label}: {n:,} items in tabs {', '.join(t)}.") for f, label, w, n, t in pack_index]
+files.append(("NxSure_11_Commercial_Lines_Market_Reference.xlsx",
+              "Commercial lines market reference (India): products, covers, premium basis, rating parameters, "
+              "deductibles, rules and system requirements. Built by build_commercial.py. Direct writing is a change request."))
 for f, d in files:
     c = ws.cell(row=r, column=1, value=f)
     if f != F00:
