@@ -584,6 +584,10 @@ for src, tabname, code, d in CATS:
     for n, i in enumerate(sel, 1):
         i["id"] = f"GI-{code}-{n:04d}"
 
+# commercial lines market reference rows (file 11) join the packs with their own stable CL- IDs
+import commercial_items  # noqa: E402
+items.extend(commercial_items.items())
+
 
 def make_lists(book):
     ws = book.create_sheet("Lists")

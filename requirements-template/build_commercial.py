@@ -31,7 +31,7 @@ LISTS = {"Response": ["Accept", "Accept with change", "Not needed", "New (added 
          "Status": ["Open", "In review", "Agreed", "Signed off"],
          "Release": ["Release 1", "Release 2", "Change request", "Later", "Not applicable"]}
 LIST_COL = {k: get_column_letter(i + 1) for i, k in enumerate(LISTS)}
-RESP = ["NxSure response", "NxSure change or comment", "NxSure owner", "Status"]
+RESP = []  # read-only reference: NxSure answers these rows in the detail packs (same CL- IDs)
 
 wb = Workbook()
 wb.remove(wb.active)
@@ -78,13 +78,10 @@ def table(ws, headers, data, widths, start=4, inputs=(), lists=None, freeze="C5"
     return last
 
 
-def scope(line, product):
-    if line == "Property" or product.startswith(("SFSP", "BSUS", "BLUS", "Industrial")):
-        return "Follower co-insurance in SI scope (Release 1); direct writing by change request", "Change request"
-    return "Not in fixed-fee SI scope: direct writing by change request", "Change request"
+from commercial_items import scope  # noqa: E402,F401
 
 
-STD = {"NxSure response": "Response", "Status": "Status"}
+STD = {}
 
 # ---------------------------------------------------------------- Products
 ws = wb.create_sheet("Products")
@@ -100,7 +97,7 @@ for i, p in enumerate(rows(K.PRODUCTS), 1):
     sc, rel = scope(p[0], p[1])
     data.append([f"CL-P{i:02d}"] + p[:14] + [sc, rel, "", "", "", ""])
 last_p = table(ws, PH, data, [8, 12, 26, 26, 46, 40, 36, 30, 22, 30, 22, 30, 14, 34, 10, 30, 13, 18, 30, 16, 11],
-               start=st, inputs={"Release"} | set(RESP), lists={"Release": "Release", **STD}, freeze="D5")
+               start=st, inputs=set(), lists={}, freeze="D5")
 
 ws = wb.create_sheet("Coverage detail")
 st = title(ws, "Coverage detail - key products",
@@ -155,8 +152,10 @@ notes = [
     ("Scope position", "Our scope response v3 covers commercial lines only as co-insurance follower business in Release 1 "
                        "(commercial and group medical). Direct writing of these products is outside the fixed fee. Use this "
                        "file to agree NxSure's commercial ambition and to size a change request, not as Release 1 scope."),
-    ("How to use", "Workshop W3 Property and commercial: confirm which products NxSure will write directly and when, then "
-                   "review rating parameters, deductibles and rules for those products only. Mark the rest 'Not needed'."),
+    ("How to use", "This file is a read-only reference. NxSure answers each row in the detail packs, under the same "
+                   "CL- ID: products, covers, deductibles, rating and rules in pack 05 (W3 Property and commercial); claim "
+                   "rules in pack 07; co-insurance and Environment Relief Fund requirements in pack 08; reinsurance in "
+                   "pack 09; documents and regulatory reporting in pack 10."),
     ("Confidence tags", "[certain] = confirmed in a regulation, standard wording or several insurer documents. "
                         "[likely] = common market practice. [guessing] = indicative only. Every indicative premium is "
                         "[guessing]: products are de-tariffed and filed by each insurer under use and file."),
@@ -171,29 +170,29 @@ for k, v in notes:
     rd.row_dimensions[r].height = 15 * (len(v) // 100 + 1)
     r += 1
 r += 1
-for j, h in enumerate(["Tab", "Rows", "Answered", "What it holds"], 1):
+for j, h in enumerate(["Tab", "Rows", "Answer in", "What it holds"], 1):
     c = rd.cell(row=r, column=j, value=h)
     c.font, c.fill, c.border = F_HEAD, PatternFill("solid", fgColor=TEAL), BORDER
-rd.column_dimensions["C"].width = 12
+rd.column_dimensions["C"].width = 30
 rd.column_dimensions["D"].width = 60
 first = r + 1
 for name, keycol, respcol, desc in [
-        ("Products", "A", "R", "Product catalogue: covers, premium basis, rating factors, deductibles, regulation, scope."),
-        ("Coverage detail", "A", "G", "Covers, in-built benefits and add-ons with limits."),
-        ("Rating parameters", "A", "H", "Factors and bands the rating engine must hold."),
-        ("Deductibles", "A", "G", "Deductible and excess structures."),
-        ("Business rules", "A", "G", "Eligibility, referral and control rules."),
-        ("System requirements", "A", "G", "Platform requirements specific to commercial lines.")]:
+        ("Products", "A", "Pack 05 Product definition", "Product catalogue: covers, premium basis, rating factors, deductibles, regulation, scope."),
+        ("Coverage detail", "A", "Pack 05 Product definition", "Covers, in-built benefits and add-ons with limits."),
+        ("Rating parameters", "A", "Pack 05 Rating", "Factors and bands the rating engine must hold."),
+        ("Deductibles", "A", "Pack 05 Product definition", "Deductible and excess structures."),
+        ("Business rules", "A", "Packs 05 and 07 Business rules", "Eligibility, referral and control rules."),
+        ("System requirements", "A", "Packs 05, 07, 08, 09, 10 Functional", "Platform requirements specific to commercial lines.")]:
     r += 1
     q = f"'{name}'!"
-    for j, v in enumerate([name, f"=COUNTA({q}${keycol}$5:${keycol}$300)", f"=COUNTA({q}${respcol}$5:${respcol}$300)", desc], 1):
+    for j, v in enumerate([name, f"=COUNTA({q}${keycol}$5:${keycol}$300)", respcol, desc], 1):
         c = rd.cell(row=r, column=j, value=v)
         c.font, c.border, c.alignment = F_BODY, BORDER, (CENTER if j in (2, 3) else WRAP)
     c = rd.cell(row=r, column=1)
     c.hyperlink, c.font = f"#'{name}'!A1", Font(name=FONT, size=10, color="0563C1", underline="single")
 r += 1
 rd.cell(row=r, column=1, value="Total").font = F_BOLD
-for j, L in ((2, "B"), (3, "C")):
+for j, L in ((2, "B"),):
     c = rd.cell(row=r, column=j, value=f"=SUM({L}{first}:{L}{r - 1})")
     c.font, c.border, c.alignment, c.fill = F_BOLD, BORDER, CENTER, PatternFill("solid", fgColor=TEAL_SOFT)
 
