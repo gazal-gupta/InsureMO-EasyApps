@@ -149,7 +149,10 @@ SUBS = [
 import pathlib as _pl
 _LOCAL = _pl.Path(__file__).with_name('names.local.json')
 _NAMES = json.loads(_LOCAL.read_text()) if _LOCAL.exists() else {'names': [], 'forbidden': []}
-SUBS = [tuple(x) for x in _NAMES['names']] + SUBS
+# Generic clean-ups that must run before the list above (longest first)
+PRE = [(r'Smart Steps \(Pro Fit\)', 'Wellness Steps'), (r'Pro Fit', ''), (r'Insure rProduct', 'Insurer Product'),
+       (r'\(FRS Product Code\)', '(insurer product code)')]
+SUBS = [tuple(x) for x in _NAMES['names']] + PRE + SUBS
 CJK = re.compile(r'[　-〿㐀-鿿＀-￯]+')
 
 def clean(v):
