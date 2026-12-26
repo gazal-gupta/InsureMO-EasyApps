@@ -101,3 +101,5 @@ Read `references/lessons-learned.md` before building, and `references/publishing
 
 ## Other skills to use alongside this one
 See "Priority skills and plugins" in the repository `CLAUDE.md`.
+
+- **Show skills used:** end every reply with one line, `Skills used: <names>` (or `Skills used: none`). List only skills actually loaded or followed for that reply.

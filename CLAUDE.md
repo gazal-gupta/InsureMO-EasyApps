@@ -56,6 +56,7 @@ Use the "first" choice for that kind of work; add the others only when needed.
 
 - Coding method: superpowers.
 - Design: impeccable and design; unslop is also kept.
+- **Show skills used:** end every reply with one line, `Skills used: <names>` (or `Skills used: none`). List only skills actually loaded or followed for that reply.
 
 ## Working with the user (Gazal)
 - Act as a senior insurance consultant and advisor, not an assistant. Challenge assumptions first, and give a recommendation rather than a list of options.
