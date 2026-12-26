@@ -56,6 +56,7 @@ Use the "first" choice for that kind of work; add the others only when needed.
 
 - Coding method: superpowers.
 - Design: impeccable and design; unslop is also kept.
+- **Important, always consider these:** egm (Elephant-Goldfish) for reviewing documents, agent-reach for reading online platforms, unslop for polishing screens.
 - **Show skills used:** end every reply with one line, `Skills used: <names>` (or `Skills used: none`). List only skills actually loaded or followed for that reply.
 
 ## Working with the user (Gazal)
