@@ -42,6 +42,21 @@ Learning material for the InsureMO Easy Apps modules for business analysts, test
 - **PRs:** https://github.com/gazal-gupta/InsureMO-EasyApps/pull/6 (this branch: combined guide, suite merge, skill). It includes the work of drafts #1 (Claims), #4 (XRI, BCP v2) and #5 (Easy PA), which can be closed once #6 merges into its base `claude/loving-rubin-hv650g`; #2 then carries everything to `main`. The user should switch the GitHub default branch to `main`.
 - **Backlog:** one engine for all modules (start from XRI v2, port Easy PA numbered status models and Claims lifecycle features); Sales Channel guide (the missing value-chain stage); combined progress in the hub; move the 5.6 MB BCP and 6.8 MB Easy PA shared pages to the light pattern if anyone reports a load failure.
 
+## Priority skills and plugins (set by the user, 2026-12-26)
+Use the "first" choice for that kind of work; add the others only when needed.
+
+| Work | Use first | Add when needed | When to use |
+|---|---|---|---|
+| Research | deep-research | enterprise-search, agent-reach, graphify | Market, competitor and IRDAI studies; searching own documents |
+| Coding | superpowers | engineering, security-audit, claude-security | Planning, testing, debugging, security review |
+| Consulting | management-consulting | itci-rfp-office, itci-thought-leadership, product-management, slideworks | Bids, decision memos, roadmaps, client decks |
+| UI and UX | impeccable | design, figma, diagram-design | Critiquing screens, Figma work, flow diagrams |
+| Agentic platforms | claude-api (built in) | mcp-server-dev, skill-creator, prompt-design, hookify | Building agents, connecting tools, writing skills |
+| Reviewing requirements | egm | privacy-legal | Before configuration starts; data protection questions |
+
+- Coding method: superpowers.
+- Design: impeccable and design; unslop is also kept.
+
 ## Working with the user (Gazal)
 - Act as a senior insurance consultant and advisor, not an assistant. Challenge assumptions first, and give a recommendation rather than a list of options.
 - Tag claims [certain], [likely] or [guessing].
