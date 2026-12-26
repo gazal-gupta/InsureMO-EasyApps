@@ -5,18 +5,18 @@
 <style>
 /* Layout: sticky header + tab bar. Live quote = input rail left, quote right. Definition tabs = full-width tables. */
 :root{
-  --bg:#f4f5f8; --surface:#ffffff; --sunk:#eceef4; --ink:#161b2e; --muted:#5d6479; --line:#d9dce7;
-  --accent:#2e4fb0; --accent-soft:#e1e7f8; --accent-ink:#ffffff;
+  --bg:#f6f7f7; --surface:#ffffff; --sunk:#eceef4; --ink:#161b2e; --muted:#5d6479; --line:#d9dce7;
+  --accent:#14595c; --accent-soft:#e3eeee; --accent-ink:#ffffff;
   --gold:#94600f; --gold-soft:#f7ecd6; --good:#21784a; --good-soft:#dcefe3; --bad:#a93a2e; --bad-soft:#f7dfdb;
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#10131d; --surface:#171b29; --sunk:#1e2334; --ink:#e3e6f0; --muted:#9aa1b8; --line:#2a3046;
-  --accent:#8aa4f2; --accent-soft:#1f2a4d; --accent-ink:#0c1226;
+  --bg:#111516; --surface:#171b29; --sunk:#1e2334; --ink:#e3e6f0; --muted:#9aa1b8; --line:#2a3046;
+  --accent:#7cc3c4; --accent-soft:#17302f; --accent-ink:#0c1226;
   --gold:#e4ac55; --gold-soft:#382c18; --good:#5cc685; --good-soft:#163323; --bad:#ec8679; --bad-soft:#3d1f1c; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#10131d; --surface:#171b29; --sunk:#1e2334; --ink:#e3e6f0; --muted:#9aa1b8; --line:#2a3046;
-  --accent:#8aa4f2; --accent-soft:#1f2a4d; --accent-ink:#0c1226;
+  --bg:#111516; --surface:#171b29; --sunk:#1e2334; --ink:#e3e6f0; --muted:#9aa1b8; --line:#2a3046;
+  --accent:#7cc3c4; --accent-soft:#17302f; --accent-ink:#0c1226;
   --gold:#e4ac55; --gold-soft:#382c18; --good:#5cc685; --good-soft:#163323; --bad:#ec8679; --bad-soft:#3d1f1c; color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.5}
@@ -119,6 +119,18 @@ details.trace>div{padding:0 16px 14px}
 .tile{padding:12px 14px}
 .tile .v{font-size:24px;font-weight:700}
 @media (prefers-reduced-motion:no-preference){.card,.chip,.btn{transition:border-color .15s,background .15s}}
+/* Live quote layout: the price sits beside what changed it */
+.panel{border-color:transparent}
+.rail h3{font-size:15px;color:var(--ink);text-transform:none;letter-spacing:0}
+@media (min-width:1180px){.out{grid-template-columns:minmax(300px,2fr) minmax(0,3fr)}.out>*{grid-column:1/-1}.out>.summary{grid-column:1;align-content:center}.out>.change{grid-column:2}}
+.summary{background:var(--accent);color:var(--accent-ink)}
+.summary .lab,.summary .muted{color:inherit}
+.summary .big{font-size:44px;line-height:1.1}
+.change{font-size:15px}
+.change>div>.pill{background:none;color:var(--accent);padding:0;font-size:15px}
+.pill{border-radius:3px}
+.card{border-color:transparent;background:var(--sunk)}
+.card.sel{border-color:var(--accent);background:var(--surface)}
 </style>
 
 <header class="top"><div class="wrap">
