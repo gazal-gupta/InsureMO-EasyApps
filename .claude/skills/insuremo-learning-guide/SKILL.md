@@ -98,3 +98,8 @@ Then add the module to the combined guide: a folder line in `fetch_modules.sh`, 
 ## Known pitfalls
 
 Read `references/lessons-learned.md` before building, and `references/publishing.md` before you publish or share. They cover hidden views, script order, label overlap, broken glyphs, lazy images in QA, offline images, diagram sizing, grid overflow, artifact size limits, the sandbox the artifact viewer runs in, and the commands blocked by the safety checks.
+
+## Other skills to use alongside this one
+See "Priority skills and plugins" in the repository `CLAUDE.md`.
+
+- **Show skills used:** end every reply with one line, `Skills used: <names>` (or `Skills used: none`). List only skills actually loaded or followed for that reply.
