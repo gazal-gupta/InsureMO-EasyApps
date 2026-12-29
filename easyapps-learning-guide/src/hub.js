@@ -170,7 +170,7 @@ function renderHome(){
   </section>`;
   $$('#h-home [data-mapmod]').forEach(a=>a.addEventListener('click',()=>{mapState.mod=a.dataset.mapmod;mapState.touch='any';if(rendered.map)renderMapBody()}));
   $$('#h-home [data-jump]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.jump;if(t==='journeys'){showPage('cross');quietHash('cross')}
-    document.getElementById('ea-'+t).scrollIntoView({block:'start'})}));
+    setBar();document.getElementById('ea-'+t).scrollIntoView({block:'start'})}));
   $$('#roleChips .chip').forEach(b=>b.addEventListener('click',()=>{homeRole=b.dataset.r;renderRoles()}));
   renderRoles();
 }
