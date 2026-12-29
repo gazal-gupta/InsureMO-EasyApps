@@ -275,7 +275,7 @@ function swimSvg(lanes,steps,label){
   const W=lanes.length*LW;let y=TOP+16;
   const box=steps.map(s=>{const lines=wrapTxt(s.t,22);const h=(s.k?20:8)+lines.length*15+10;const x=col[s.l]*LW+(LW-BW)/2;const b={x,y,h,lines,s};y+=h+GAP;return b});
   const H=y-GAP+PAD+4;
-  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="xa-swim" role="img" aria-label="${esc(label)}: ${steps.length} steps"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker></defs>`;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;min-width:${lanes.length>6?W:Math.round(W*.8)}px;max-width:${W}px;height:auto" class="xa-swim" role="img" aria-label="${esc(label)}: ${steps.length} steps"><defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker></defs>`;
   lanes.forEach((l,i)=>{const x=i*LW;const hl=wrapTxt(l.n,21).slice(0,2);
     g+=`<rect x="${x}" y="0" width="${LW}" height="${H}" fill="${i%2?'var(--lane-a)':'var(--surface)'}"/>`+(i?`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="var(--line)" stroke-dasharray="3 3"/>`:'')+
       `<rect x="${x}" y="0" width="${LW}" height="${TOP-6}" fill="var(--surface-2)"/><rect x="${x}" y="${TOP-9}" width="${LW}" height="3" fill="${l.c}"/>`+
@@ -294,7 +294,7 @@ function swimSvg(lanes,steps,label){
 }
 /* wrapper with a full-screen button and the numbered step table */
 function swimBlock(lanes,steps,label,rows,head){
-  return `<div class="xa-swimbox"><div class="xa-swimbar"><span class="small muted">Read top to bottom: each column is an actor; follow the arrows from step 1.</span><button type="button" class="btn xa-fs" aria-pressed="false">Full screen</button></div>`+
+  return `<div class="xa-swimbox"><div class="xa-swimbar"><span class="small muted">Read top to bottom: each column is an actor; follow the arrows from step 1.${lanes.length>6?' Scroll sideways to see all actors.':''}</span><button type="button" class="btn xa-fs" aria-pressed="false">Full screen</button></div>`+
    `<div class="swimwrap">${swimSvg(lanes,steps,label)}</div></div>`+
    `<details class="xa-steps"><summary>Steps as a table (${steps.length})</summary><div class="tw"><table class="menutbl"><thead><tr><th>#</th>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
 }
@@ -400,7 +400,7 @@ function block(b,aid,i){
 }
 let cur=AREAS[0].id;
 function render(el){
-  el.innerHTML=`<section><span class="eyebrow">Additional insurance areas · general insurance knowledge</span><h1>Additional insurance areas</h1>
+  el.innerHTML=`<section><h1>Additional insurance areas</h1>
    <p class="lede">Ten areas that every insurance implementation meets but that the system guides cover thinly or not at all: what happens when customers do not pay, how claims leakage and litigation are controlled, how catastrophes, renewals and pricing work, how transactions reach the ledger, and IFRS 17.</p>
    <div class="basis"><span><span class="tag inf">Insurance knowledge</span> general insurance practice, not taken from any InsureMO guide</span><span>${T('certain')} ${T('likely')} ${T('guessing')} confidence of market facts</span><span>Amounts are illustrative; every worked figure is recomputed on the page.</span></div></section>
    <section><div class="xa-layout"><nav class="xa-nav" aria-label="Areas">${AREAS.map((a,i)=>`<button type="button" data-a="${a.id}"><span class="jid">${String(i+1).padStart(2,'0')}</span><span>${esc(a.n)}<br><span class="small muted">${esc(a.short)}</span></span></button>`).join('')}</nav><article class="xa-body" id="xaBody"></article></div></section>`;
@@ -410,7 +410,7 @@ function render(el){
 function open(id,quiet){
   const a=AREAS.find(x=>x.id===id)||AREAS[0];cur=a.id;const body=document.getElementById('xaBody');if(!body)return;
   document.querySelectorAll('.xa-nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===a.id));
-  body.innerHTML=`<span class="eyebrow">Area ${AREAS.indexOf(a)+1} of ${AREAS.length} · <span class="tag inf">Insurance knowledge</span></span><h2>${esc(a.n)}</h2><p class="lede" style="font-size:16px">${esc(a.why)}</p>${a.blocks.map((b,i)=>`<div class="xa-block">${block(b,a.id,i)}</div>`).join('')}`;
+  body.innerHTML=`<span class="small muted">Area ${AREAS.indexOf(a)+1} of ${AREAS.length} · <span class="tag inf">Insurance knowledge</span></span><h2>${esc(a.n)}</h2><p class="lede" style="font-size:16px">${esc(a.why)}</p>${a.blocks.map((b,i)=>`<div class="xa-block">${block(b,a.id,i)}</div>`).join('')}`;
   body.querySelectorAll('.xa-calc').forEach(c=>{runCalc(c);c.addEventListener('input',()=>runCalc(c))});
   body.querySelectorAll('[data-check]').forEach(btn=>btn.addEventListener('click',()=>{const qz=btn.closest('.xa-quiz');let ok=0,n=0;
     qz.querySelectorAll('.xa-q').forEach(f=>{n++;const sel=f.querySelector('input:checked');const right=sel&&+sel.value===+f.dataset.a;if(right)ok++;
