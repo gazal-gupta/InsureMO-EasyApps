@@ -423,7 +423,16 @@ pdata = []
 for i, p in enumerate(rows(C.PRODUCTS), 1):
     sc, rel = prod_scope(p[1] + " " + p[2])
     pdata.append([f"P{i:02d}"] + (p + [""] * 9)[:9] + [sc, rel, "", "", ""])
-PH = ["Ref", "Line", "Product", "Variant or form", "Business types", "Tenure", "Key covers", "Key add-ons or options",
+# commercial lines from file 11; property standard products and burglary are already listed above
+import commercial_items  # noqa: E402
+for i, p in enumerate(commercial_items.rows(commercial_items.K.PRODUCTS), 1):
+    if p[1].startswith(("Bharat", "Standard Fire", "Burglary")):
+        continue
+    sc, _ = commercial_items.scope(p[0], p[1])
+    pdata.append([f"CL-P{i:02d}", f"Commercial - {p[0]}", p[1], "Direct writing", "New, Renewal", p[11], p[3], p[4], "",
+                  f"Who buys: {p[2]}. Premium basis: {p[7]}. Deductible: {p[10]}. Detail in pack 05 and file 11.", sc, "Change request",
+                  "", "", ""])
+PH =["Ref", "Line", "Product", "Variant or form", "Business types", "Tenure", "Key covers", "Key add-ons or options",
       "Channels", "Notes", "NxSure scope (per response v3)", "Release", "NxSure product code and UIN",
       "NxSure response", "NxSure change or comment"]
 table(ws, PH, pdata, [6, 11, 28, 30, 20, 14, 34, 36, 18, 24, 28, 14, 18, 18, 30],
