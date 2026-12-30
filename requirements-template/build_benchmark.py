@@ -77,8 +77,9 @@ c.value, c.hyperlink = "Back to 00 Read me and workshop plan", "NxSure_00_Readme
 c.font = Font(name=FONT, size=10, color="0563C1", underline="single")
 for r, (k, v) in enumerate([
         ("Scope", "Round B (30 Dec 2026): private car, two-wheeler, CV TP, retail health and overseas travel, the Release 1 "
-                  "and 2 products. Round A: personal accident, motor fleet, engineering, marine, liability and travel depth. "
-                  "Round C (broad scan of all lines) follows."),
+                  "and 2 products. Round A: personal accident, motor fleet, engineering, marine, liability and travel depth, "
+                  "with exclusions and claims timelines. Round C: home (BGR), shopkeeper package, group medical, cyber, "
+                  "surety and employees' compensation, with two corrections to file 11."),
         ("How to use", "Use 'Benchmark' in workshops W2, W3 and W6 to agree product design choices; record them in "
                        "'NxSure decision'. 'Product ideas' lists options with their scope position. 'Pack corrections' "
                        "shows facts this research changed in file 01."),
