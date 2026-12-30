@@ -102,7 +102,7 @@ function crumb(){
     const vt=n.title||viewTitle(k,n.h)||'';if(vt)s+=' › '+esc(vt);
     const it=TITLE[k+'|'+n.h];if(it)s+=' › <b>'+esc(it)+'</b>';
   }else if(curPage&&curPage!=='home'){s+=' › <b>'+esc($('#h-'+curPage).dataset.title)+'</b>';if(X&&curPage===X.page&&X.cur){const a=X.areas.find(z=>z.id===X.cur());if(a)s+=' › '+esc(a.n)}}
-  $('#crumb').innerHTML=s;
+  $('#crumb').innerHTML=s;$('#crumb').hidden=!curMod&&curPage==='home';
 }
 
 /* ---------- theme and role ---------- */
@@ -129,20 +129,17 @@ function renderHome(){
   const c=counts();
   $('#h-home').innerHTML=`
   <section>
-    <span class="eyebrow">InsureMO Easy Apps · learning guide · basic to advanced</span>
-    <h1>One guide to the four Easy Apps modules</h1>
-    <p class="lede">A policy is sold and issued in <b>Easy PA</b>. Its premium is billed and collected in <b>BCP</b>. When the customer has a loss, <b>Easy Claim</b> reserves and pays it through BCP. <b>XRI</b> passes part of the risk and part of each loss to reinsurers. This guide joins the four module guides so you can follow one policy, one payment and one claim across all of them.</p>
-    <div class="prose small muted"><p>Every module guide is complete inside this file: process flows, status models, swimlanes, screenshots with steps, field references, calculators, checkpoints and final assessments. The file works offline. The hub pages add what no single guide has: one capability map, the interfaces between modules seen from both sides, end-to-end journeys, and one list of InsureMO guide gaps, terms and search.</p></div>
-    <div class="basis"><span><span class="tag">InsureMO module</span> stated in an InsureMO module guide</span><span><span class="tag inf">Insurance knowledge</span> general insurance practice, confirm with your project</span><span><span class="tag certain">certain</span> <span class="tag likely">likely</span> <span class="tag guessing">guessing</span> confidence of an analysis note</span></div>
-    <div class="totals"><span><b>4</b>modules</span><span><b class="num">${c.caps}</b>capabilities</span><span><b class="num">${c.screens}</b>screens</span><span><b class="num">${c.states}</b>status models</span><span><b class="num">${c.journeys}</b>journeys and industry processes</span><span><b class="num">${c.terms}</b>glossary terms</span><span><b class="num">${c.gaps}</b>InsureMO guide gaps (${c.high} high)</span></div>
+    <h1>Follow one policy through four InsureMO modules</h1>
+    <p class="lede"><b>Easy PA</b> sells and issues the policy. <b>BCP</b> collects the premium and pays money out. <b>Easy Claim</b> handles the loss. <b>XRI</b> shares the risk and each loss with reinsurers.</p>
+    <div class="chips"><button class="btn pri" type="button" data-jump="path">Start the learning path</button><button class="btn" type="button" data-jump="journeys">See one policy from sale to claim</button><a class="btn" href="#map">Find a screen or feature</a></div>
   </section>
   <section>
-    <div><span class="eyebrow">The insurance value chain</span><h2>Where each module sits</h2></div>
+    <div><h2>Where each module sits</h2></div>
     <p class="muted small">Select a stage to open the part of the guide that covers it.</p>
     <ol class="chain">${D.chain.map((s,i)=>{const [m,h]=s.go.split('--');return `<li style="--c:${COL(s.mod)}"><a href="${link(m,h)}"><span class="st">Stage ${i+1}</span><b>${esc(s.n)}</b><span class="d">${esc(s.d)}</span><span class="sy">${esc(s.sys)}</span></a></li>`}).join('')}</ol>
   </section>
   <section>
-    <div><span class="eyebrow">Main modules</span><h2>The four module guides</h2></div>
+    <div><h2>The four module guides</h2></div>
     <div class="mods">${ORDER.map(k=>{const m=MOD[k],n=m.n;return `<article class="mcard">
       <h3><span class="dot" style="--c:${COL(k)}"></span>${esc(m.name)}</h3><p class="full">${esc(m.full)}</p>
       <p class="small">${esc(m.what)} ${esc(m.money)}</p>
@@ -150,7 +147,7 @@ function renderHome(){
       <div class="acts"><a class="btn pri" href="#${k}">Open guide</a><a class="btn" href="#map" data-mapmod="${k}">Capabilities</a></div></article>`}).join('')}</div>
   </section>
   <section>
-    <div><span class="eyebrow">Learning path</span><h2>Recommended order across the modules</h2></div>
+    <div><h2 id="ea-path">Recommended order across the modules</h2></div>
     <p class="muted small">Follow the policy, then the money, then the claim, then the reinsurance. Each step opens the level in the module guide.</p>
     <ol class="path">${D.path.map(p=>{
       let mods=p.mod==='all'?ORDER:p.mod==='hub'?[]:[p.mod];
@@ -160,12 +157,20 @@ function renderHome(){
       return `<li><div class="row">${head}<span class="small muted">${esc(p.why)}</span></div><div class="lv">${links}</div></li>`}).join('')}</ol>
   </section>
   <section>
-    ${X?`<div><span class="eyebrow">Beyond the system guides</span><h2>Additional insurance areas</h2></div><p class="muted small">General insurance knowledge that is not in the InsureMO guides, labelled Insurance knowledge.</p><ol class="chain" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${X.areas.map((a,i)=>`<li style="--c:var(--int)"><a href="#area-${a.id}"><span class="st">Area ${i+1}</span><b>${esc(a.n)}</b><span class="d">${esc(a.short)}</span></a></li>`).join('')}</ol></section>\n  <section>`:''}
-    <div><span class="eyebrow">By role</span><h2>What each guide asks of your role</h2></div>
+    ${X?`<div><h2>Additional insurance areas</h2></div><p class="muted small">General insurance knowledge that is not in the InsureMO guides, labelled Insurance knowledge.</p><ol class="chain" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">${X.areas.map((a,i)=>`<li style="--c:var(--int)"><a href="#area-${a.id}"><span class="st">Area ${i+1}</span><b>${esc(a.n)}</b><span class="d">${esc(a.short)}</span></a></li>`).join('')}</ol></section>\n  <section>`:''}
+    <div><h2>What each guide asks of your role</h2></div>
     <div class="chips" id="roleChips" role="group" aria-label="Role">${[['ba','Business analyst'],['qa','Tester'],['dev','Developer']].map(([r,n])=>`<button class="chip" type="button" data-r="${r}">${n}</button>`).join('')}</div>
     <div class="rolegrid" id="roleGrid"></div>
+  </section>
+  <section>
+    <h2>About this guide</h2>
+    <div class="basis"><span><span class="tag">InsureMO module</span> stated in an InsureMO module guide</span><span><span class="tag inf">Insurance knowledge</span> general insurance practice, confirm with your project</span><span><span class="tag certain">certain</span> <span class="tag likely">likely</span> <span class="tag guessing">guessing</span> how sure an analysis note is</span></div>
+    <div class="totals"><span><b>4</b>modules</span><span><b class="num">${c.caps}</b>capabilities</span><span><b class="num">${c.screens}</b>screens</span><span><b class="num">${c.states}</b>status models</span><span><b class="num">${c.journeys}</b>journeys and industry processes</span><span><b class="num">${c.terms}</b>glossary terms</span><span><b class="num">${c.gaps}</b>InsureMO guide gaps (${c.high} high)</span></div>
+    <p class="small muted">The offline file holds all four module guides and works without internet.</p>
   </section>`;
   $$('#h-home [data-mapmod]').forEach(a=>a.addEventListener('click',()=>{mapState.mod=a.dataset.mapmod;mapState.touch='any';if(rendered.map)renderMapBody()}));
+  $$('#h-home [data-jump]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.jump;if(t==='journeys'){showPage('cross');quietHash('cross')}
+    setBar();document.getElementById('ea-'+t).scrollIntoView({block:'start'})}));
   $$('#roleChips .chip').forEach(b=>b.addEventListener('click',()=>{homeRole=b.dataset.r;renderRoles()}));
   renderRoles();
 }
@@ -182,9 +187,9 @@ const mapState={view:'biz',mod:'all',touch:'any',q:''};
 function renderMap(){
   $('#h-map').innerHTML=`
   <section>
-    <span class="eyebrow">Easy Apps · all modules</span>
+    
     <h1>Capability map</h1>
-    <p class="lede">Every business capability of the four modules, grouped the way an insurer runs its business. A capability is a business scenario or process flow from the InsureMO guides guide. Its features are the screens, process flow and status changes that deliver it. Every link opens the exact page in the module guide.</p>
+    <p class="lede">What the four modules can do, grouped the way an insurer works. Open a sub module, pick a capability, then open its screens, process flow or status changes.</p>
     <div class="legend"><span class="lvl">Main module</span><span class="arr">›</span><span class="lvl">Sub module</span><span class="arr">›</span><span class="lvl">Capability</span><span class="arr">›</span><span class="lvl">Feature</span></div>
   </section>
   <section>
@@ -264,11 +269,11 @@ function renderCross(){
   const other=D.edges.filter(e=>!D.pairs.some(p=>(e.a===p.a&&e.b===p.b)||(e.a===p.b&&e.b===p.a)));
   $('#h-cross').innerHTML=`
   <section>
-    <span class="eyebrow">Cross-module</span><h1>How the modules work together</h1>
-    <p class="lede">Each module guide describes its interfaces from its own side. Here both sides sit next to each other, so you can see where the guides agree, where only one side describes an interface, and where neither source gives a specification.</p>
+    <h1>How the modules work together</h1>
+    <p class="lede">Each module guide describes its interfaces from its own side. This page puts both sides together, so you can see where they agree, where only one side describes an interface, and where neither does.</p>
   </section>
   <section>
-    <div><span class="eyebrow">Integration map</span><h2>Interfaces between modules</h2></div>
+    <div><h2>Interfaces between modules</h2></div>
     <div class="imap">
       <div class="svgwrap">${imapSvg()}
         <div class="vlegend"><span>→ Arrowheads show which way data moves; two heads mean both ways</span><span><i style="border-color:var(--in)"></i>Both guides agree</span><span><i style="border-color:var(--warn);border-top-style:dashed"></i>Described on one side only</span><span><i style="border-color:var(--cancel);border-top-style:dotted"></i>Gap in both sources</span><span>Numbers count the statements in both guides.</span></div>
@@ -280,7 +285,7 @@ function renderCross(){
       <div class="tw" style="margin:0 16px 16px"><table class="menutbl"><thead><tr><th>From</th><th>To</th><th>What moves</th><th>Stated in</th></tr></thead><tbody>${other.map(e=>`<tr><td>${mtag(e.a)}</td><td>${mtag(e.b)}</td><td>${esc(e.t)}</td><td>${esc(NAME(e.src))} guide</td></tr>`).join('')}</tbody></table></div></details>
   </section>
   <section>
-    <div><span class="eyebrow">End-to-end</span><h2>Journeys and industry processes</h2></div>
+    <div><h2 id="ea-journeys">Journeys and industry processes</h2></div>
     <p class="muted small">Swimlanes run top to bottom: each column is an actor or system, each row is one step in order. Lane colour shows the module that owns the lane.</p>
     <div class="jlayout"><nav class="jlist" id="jList" aria-label="Journeys"></nav><div id="jView" style="display:flex;flex-direction:column;gap:12px;min-width:0"></div></div>
   </section>`;
@@ -289,7 +294,7 @@ function renderCross(){
     g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
   drawPair();
   const groups=[['End-to-end journeys',D.journeys.filter(j=>j.kind==='journey')],['Industry processes (Claims guide, levels 1 and 2)',D.journeys.filter(j=>j.kind==='industry')]];
-  $('#jList').innerHTML=groups.map(([n,js])=>`<div><h4>${esc(n)}</h4>${js.map(j=>`<button type="button" data-j="${j.mod}|${j.id}" style="--c:${COL(j.mod)}"><span class="jid">${esc(j.id)}</span><span>${esc(j.n)}<br><span class="small muted">${esc(MOD[j.mod].name)} guide</span></span></button>`).join('')}</div>`).join('');
+  $('#jList').innerHTML=groups.map(([n,js])=>`<div><h4>${esc(n)}</h4>${js.map(j=>`<button type="button" data-j="${j.mod}|${j.id}" style="--c:${COL(j.mod)}">${/^[A-Z]{0,2}\d+$/.test(j.id)?`<span class="jid">${esc(j.id)}</span>`:""}<span>${esc(j.n)}<br><span class="small muted">${esc(MOD[j.mod].name)} guide</span></span></button>`).join('')}</div>`).join('');
   $$('#jList button').forEach(b=>b.addEventListener('click',()=>{const [m,id]=b.dataset.j.split('|');selJ=D.journeys.find(j=>j.mod===m&&j.id===id);selPath=0;drawJourney()}));
   selJ=selJ||D.journeys[0];drawJourney();
 }
@@ -335,7 +340,7 @@ function drawJourney(){
   const SW=window.EA_EXTRA&&window.EA_EXTRA.swim;
   const g=SW(lanes.map(l=>({id:l,n:LN[l]||l,sub:LM[l]&&LM[l]!=='ext'?NAME(LM[l]):'Outside InsureMO',c:lc(l)})),path.steps.map(s=>({l:s.l,k:KIND[s.k]||s.k,t:s.t})),j.n,
     path.steps.map(s=>[LN[s.l]||s.l,KIND[s.k]||s.k,s.t,[s.m,s.s?'Status: '+s.s:'',s.f,s.d].filter(Boolean).join(' · ')]),['Actor','Type','Step','Detail']);
-  $('#jView').innerHTML=`<div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap"><span class="eyebrow">${esc(j.kind==='industry'?'Industry process':'Journey')} ${esc(j.id)} · from the ${esc(MOD[j.mod].name)} guide</span></div>
+  $('#jView').innerHTML=`<span class="small muted">${esc(j.kind==='industry'?'Industry process':'Journey')} · from the ${esc(MOD[j.mod].name)} guide</span>
     <h3>${esc(j.n)}</h3><p class="small">${esc(j.d)}</p>
     <div class="chips"><span class="small muted">Modules in this flow</span>${touched.map(mtag).join('')}</div>
     ${j.paths.length>1?`<div class="chips" role="group" aria-label="Path">${j.paths.map((p,i)=>`<button class="chip" type="button" data-p="${i}" aria-pressed="${i===selPath}">${esc(p.n||'Path '+(i+1))}</button>`).join('')}</div>`:''}
@@ -350,7 +355,7 @@ const gapState={mod:'all',sev:'all',q:''};
 function renderGaps(){
   const sevs=['High','Medium','Low'];
   const tbl=`<div class="tw"><table class="gtbl"><thead><tr><th>Module</th>${sevs.map(s=>`<th class="n">${s}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${ORDER.map(k=>{const g=D.gaps.filter(x=>x[0]===k);return `<tr><td>${mtag(k)}</td>${sevs.map(s=>`<td class="n">${g.filter(x=>x[1]===s).length}</td>`).join('')}<td class="n"><b>${g.length}</b></td></tr>`}).join('')}</tbody></table></div>`;
-  $('#h-gaps').innerHTML=`<section><span class="eyebrow">Reference</span><h1>InsureMO guide gaps across all modules</h1>
+  $('#h-gaps').innerHTML=`<section><h1>InsureMO guide gaps across all modules</h1>
     <p class="lede">Contradictions, missing rules and arithmetic errors found in the four source documents. Confirm each one with the InsureMO platform team before you lock a requirement or a test expectation on it.</p>${tbl}</section>
     <section><div class="toolbar"><span class="lbl">Module</span><div class="chips" id="gMod"></div></div>
     <div class="toolbar"><span class="lbl">Severity</span><div class="chips" id="gSev"></div><input class="field" id="gQ" type="search" placeholder="Filter gaps" aria-label="Filter gaps" style="flex:1 1 200px;max-width:320px"></div>
@@ -369,7 +374,7 @@ function drawGaps(){
 const glState={q:'',shared:false};
 function renderGlossary(){
   const shared=D.gloss.filter(t=>new Set(t.e.map(e=>e.mod)).size>1).length;
-  $('#h-glossary').innerHTML=`<section><span class="eyebrow">Reference</span><h1>Glossary across all modules</h1>
+  $('#h-glossary').innerHTML=`<section><h1>Glossary across all modules</h1>
     <p class="lede">${D.gloss.length} terms from the four guides in one list. ${shared} terms are defined in more than one guide; read them together, because each module uses the word from its own angle.</p>
     <div class="toolbar"><input class="field" id="glQ" type="search" placeholder="Find a term or a word in a definition" aria-label="Find a term" style="flex:1 1 240px;max-width:380px"><button class="chip" type="button" id="glShared">Only terms in more than one module</button><span class="small muted" id="glCount"></span></div>
     <div class="terms" id="glBody"></div></section>`;
