@@ -54,7 +54,7 @@ def sheet(wb, name, title, sub, headers, data, widths):
 wb = Workbook()
 wb.remove(wb.active)
 bench = [[f"MB-{i:02d}"] + r[:6] for i, r in enumerate(rows(B.BENCHMARK), 1)]
-sheet(wb, "Benchmark", "Market benchmark - NxSure Release 1 and 2 products",
+sheet(wb, "Benchmark", "Market benchmark - NxSure products and weaker lines",
       "What leading Indian insurers offer today (public pages, wordings, IRDAI circulars; researched 30 Dec 2026).",
       ["Ref", "Line", "Topic", "Market practice", "Examples in the market", "What it means for NxSure", "Confidence",
        "Source", "NxSure decision", "NxSure owner"], bench, [8, 18, 20, 60, 30, 50, 10, 40, 30, 16])
@@ -76,9 +76,9 @@ c = rd["A3"]
 c.value, c.hyperlink = "Back to 00 Read me and workshop plan", "NxSure_00_Readme_and_Workshop_Plan.xlsx"
 c.font = Font(name=FONT, size=10, color="0563C1", underline="single")
 for r, (k, v) in enumerate([
-        ("Scope", "Private car, two-wheeler, commercial vehicle TP, retail health and overseas travel: the products in "
-                  "Release 1 and 2 of our scope response v3. Weaker lines (travel depth, fleet, PA, engineering, marine, "
-                  "liability) and a broad scan of all lines follow as later rounds."),
+        ("Scope", "Round B (30 Dec 2026): private car, two-wheeler, CV TP, retail health and overseas travel, the Release 1 "
+                  "and 2 products. Round A: personal accident, motor fleet, engineering, marine, liability and travel depth. "
+                  "Round C (broad scan of all lines) follows."),
         ("How to use", "Use 'Benchmark' in workshops W2, W3 and W6 to agree product design choices; record them in "
                        "'NxSure decision'. 'Product ideas' lists options with their scope position. 'Pack corrections' "
                        "shows facts this research changed in file 01."),
