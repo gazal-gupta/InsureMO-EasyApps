@@ -815,6 +815,9 @@ files += [(f, f"Detail pack for {label}: {n:,} items in tabs {', '.join(t)}.") f
 files.append(("NxSure_11_Commercial_Lines_Market_Reference.xlsx",
               "Commercial lines market reference (India): products, covers, premium basis, rating parameters, "
               "deductibles, rules and system requirements. Built by build_commercial.py. Direct writing is a change request."))
+files.append(("NxSure_12_Market_Benchmark.xlsx",
+              "Market benchmark for Release 1 and 2 products (motor, retail health, overseas travel): what leading "
+              "insurers offer, product ideas and the corrections applied to file 01. Built by build_benchmark.py."))
 for f, d in files:
     c = ws.cell(row=r, column=1, value=f)
     if f != F00:
