@@ -43,7 +43,7 @@ Never edit a generated HTML file by hand. Change the engine or data, rebuild, th
 4. **Build** with the module's build command. Images are embedded as base64, so the one file works offline. Never commit a generated `g_shots.js` in the BCP engine.
 5. **QA.** Copy the HTML alone into an empty folder and run the module's `qa.js` (or `node .claude/skills/insuremo-learning-guide/scripts/check_pages.js <file>` for the Claims guide). It must pass. Then screenshot at 1366 px: one stage card, one lifecycle swimlane, one scenario swimlane, every status model tab, the money flow map, the calculator and the tracker. Fix any label overlap or cut-off text. Run every calculator preset against the source example.
 6. **Rebuild the combined guide** (below), because it embeds every module guide.
-7. **Ship.** Commit the engine change, the rebuilt guide and the rebuilt combined guide together, push, and open or update the PR. Then publish (see `references/publishing.md`). Send the standalone file with SendUserFile when the user wants offline use.
+7. **Ship.** Commit the engine change, the rebuilt guide and the rebuilt combined guide together, push, and open or update the PR. Ask the user before publishing or republishing any page that others can open, and name the page. Publish only after a yes (see `references/publishing.md`). Send the standalone file with SendUserFile when the user wants offline use.
 8. **Report.** Lead with the outcome, then the source gaps that need a decision, then the next steps.
 
 ## Combined Easy Apps guide

@@ -20,6 +20,7 @@ Learning material for the InsureMO Easy Apps modules for business analysts, test
 ## How to work on it
 - Change a module guide's engine or data, rebuild it with the command in SKILL.md, run its QA, then rebuild the combined guide (it embeds every module guide). Never edit a generated HTML file by hand.
 - Combined guide: `fetch_modules.sh` → `harvest.js` → `build.py --artifact-dir` → `qa.js` (must print ALL PASSED) → commit → republish the light page with its four `m/<key>.html` files to the same URL.
+- Ask the user before publishing or republishing any page that others can open, and name the page. Approval covers that publish only.
 - Before committing a module guide, copy the built HTML alone into an empty folder and run its QA script.
 - The BCP engine writes `engine/g_shots.js`; it is generated and ignored by git.
 
