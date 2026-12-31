@@ -47,7 +47,7 @@ Use the "first" choice for that kind of work; add the others only when needed.
 
 | Work | Use first | Add when needed | When to use |
 |---|---|---|---|
-| Research | deep-research | enterprise-search, agent-reach, graphify | Market, competitor and IRDAI studies; searching own documents |
+| Research | By need: see "Research tools to use" | enterprise-search, graphify | Market, competitor and IRDAI studies; searching own documents |
 | Coding | superpowers | engineering, security-audit, claude-security | Planning, testing, debugging, security review |
 | Consulting | management-consulting | itci-rfp-office, itci-thought-leadership, product-management, slideworks | Bids, decision memos, roadmaps, client decks |
 | UI and UX | impeccable | design, figma, diagram-design | Critiquing screens, Figma work, flow diagrams |
