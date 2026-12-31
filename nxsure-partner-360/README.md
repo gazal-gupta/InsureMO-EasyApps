@@ -8,7 +8,7 @@ Clickable prototype of the INSURE360 blueprint as a **standalone** platform (not
 - **AI assist** opens 7 assistants with cited answers and guardrails. Every answer is logged.
 - **Controls test** runs 30 controls live: the blueprint's 16 acceptance scenarios plus 14 for the standalone platform.
 - **Configuration Admin** changes rates, rules, hierarchy levels, permissions and users; every change is versioned or audited.
-- **Reset demo data** is on the Blueprint & architecture page. Data is kept in this browser (localStorage key `insure360-v5`)
+- **Reset demo data** is on the Blueprint & architecture page. Data is kept in this browser (localStorage key `insure360-v6`)
 - **Guided tour:** click “Tour” in the top bar. Five storylines switch role and screen for you and say what to click. Use this for client demos..
 - **Tenant theme:** INSURE360 (default) or NxSure. Switch it as Configuration Admin under KPI, SLA & branding.
 
@@ -37,7 +37,7 @@ Clickable prototype of the INSURE360 blueprint as a **standalone** platform (not
 
 16. **Pro-rata servicing.** On a policy, request an endorsement and change the effective date: the premium follows the days remaining. Cancel with “Free-look” after the window (refused) and with “Vehicle sold” (refund after retention). A paid claim removes the refund.
 
-17. **Offers and campaigns.** As Finance, open Offers & campaigns and click New offer: 30% on travel is refused by the guardrail; 12% is accepted and submitted. As India Head, approve it in Approvals (the author cannot). As Agent, open a Travel quote and pick “New Year Travel Fest” in the premium card: the discount is its own line and commission falls. A liability-only motor quote gets no offer; “Year-End Motor Renewals” appears only on renewal quotes. As Finance, pause an offer and open Performance.
+17. **Offers and campaigns.** As Finance, open Offers & campaigns and click New offer: 30% on travel is refused by the guardrail; 12% is accepted and submitted. As India Head, approve it in Approvals (the author cannot). As Agent, open a Travel quote and pick “New Year Travel Fest” in the premium card: the discount is its own line and commission falls. A liability-only motor quote gets no offer; “Year-End Motor Renewals” appears only on renewal quotes. As Finance, pause an offer and open Performance. Then open a Motor fleet renewal quote and a Group health quote: the seeded “Fleet Renewal Loyalty” (own damage only) and “SME Group Cover Welcome” (net premium) show as available; raise the claims figures in the fleet experience table until the claims ratio passes 70% and the offer is withdrawn with the reason shown.
 
 ## Online copy
 
