@@ -3,7 +3,7 @@
 'use strict';
 const N = window.NX;
 const APP = { screens: {}, ai: {} };
-const KEY = 'insure360-v6';
+const KEY = 'insure360-v7';
 const clone = o => JSON.parse(JSON.stringify(o));
 
 /* ---------------- state ---------------- */

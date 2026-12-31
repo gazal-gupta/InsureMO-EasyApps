@@ -177,6 +177,19 @@ If the insurer later adopts InsureMO or another core system, the rating, policy 
 
 ---
 
+## 10a. Agent operations (added v7)
+
+| Area | Rule in the prototype | Owner of the numbers |
+|---|---|---|
+| Book transfer and renewal ownership | Reasons: agent exit, customer chose another agent, temporary cover. Customer reason needs a consent reference. The new agent must hold a valid licence, finished training and authority for each product. Earned commission stays with the selling agent. The next renewal commission is split by reason: exit 100% to the new agent, customer request 100% if approved at least 7 days before renewal (otherwise the former agent keeps it), temporary cover 0%. Approval: Regional Head, or India Head across regions or above 25 policies. The rule in force is saved on the transfer. | Distribution head with Legal (distribution agreement) |
+| Agent payout request | Agent sees payable, clawback, held and coming up. A request nets clawbacks, applies TDS, needs the minimum amount and one open request. Finance prepares; a different person approves. Approval marks the lines Paid. The monthly batch skips lines already requested. | Finance |
+| Agent help desk | Six topics, each with a response time and a team (Commission and Payout to Finance, Policy, Quote and Onboarding to Operations, Technical to the Configuration Admin). The clock stops while the ticket waits on the agent. Only the owning team can reply or resolve. The agent can reopen for 7 days. | Operations |
+| Lead routing | Rules run in order and the first match wins: referrer, branch (least-loaded eligible agent), agent type, or pool. Only agents with a valid licence, finished training, product authority and fewer than the open-lead limit are eligible. Capture needs consent and refuses a repeated mobile number. Untouched leads are reassigned after 48 hours. | Head of Distribution |
+
+All numbers are configuration (Configuration studio tabs Book transfer rules, Payout calendar, Help desk SLA, Lead routing) and pass through the maker-checker on configuration. The shares and cut-off are placeholders [guessing] until the distribution agreement is read.
+
+**Regulatory channel readiness (design only, not built).** Bima Sugam (national marketplace), Bima Vahak (women-led channel) and policy repository or e-insurance account deposit need integration points. Proposed owners: Bima Sugam publishes the product catalogue and receives quotes, issuance and servicing events through the integration layer; the policy register feeds the repository deposit after issuance; Bima Vahak is a channel type in the hierarchy with its own commission rule. The rules were still being rolled out when this was written [likely], so these stay design items.
+
 ## 11. Roadmap
 
 | Phase | Scope |

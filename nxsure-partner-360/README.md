@@ -63,4 +63,9 @@ Clickable prototype of the INSURE360 blueprint as a **standalone** platform (not
 | `assets/app-gov.js` | Catalogue, rules, KPI register, privacy, AI oversight, controls test, blueprint coverage |
 | `DESIGN.md` | Solution design and where it departs from the blueprint |
 
+18. **Book transfer.** As the Branch Manager open Book transfers: BK-26-003 is waiting. Click New transfer, choose an agent, a reason and policies; a customer request needs a consent reference and the new agent must be authorised for the product. As the Regional Head open Approvals and approve (the requester cannot; above the policy limit or across regions it needs the India Head). Open the transfer: the table shows who earns the next renewal commission. Earned commission stays with the selling agent.
+19. **Payout request.** As the Agent open My payouts: payable commission, clawback, TDS and the next payout day. Click Request payout, or download the statement as CSV. As Finance open Payout requests: prepare it, then approve as the second person. The lines become Paid.
+20. **Help desk.** As the Agent raise a Commission ticket. As Finance open it, use Ask the agent for information (the response clock stops), then resolve it. Operations cannot answer a Commission ticket. TK-26-0088 shows a breached response time.
+21. **Lead routing.** As the Branch Manager open Lead desk and capture a lead: a Pune web lead goes to the least-loaded eligible agent (rule R3); Nagpur has no branch and waits in the pool for you to assign. In the Configuration studio the tabs Book transfer rules, Payout calendar, Help desk SLA and Lead routing hold every number.
+
 All premiums, rates, limits and regulatory values are illustrative and must be confirmed with the insurer's underwriting, finance and compliance teams.

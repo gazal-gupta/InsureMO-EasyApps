@@ -10,7 +10,7 @@ const D = (function (N) {
   };
   const PERMS = {
     'quote.create': ['agent'], 'offer.author': ['admin', 'fin'], 'offer.approve': ['nh'], 'offer.pause': ['admin', 'fin', 'nh'], 'claim.register': ['agent', 'ops', 'clm'], 'claim.assess': ['ops', 'clm'], 'claim.approve': ['clm'], 'claim.pay': ['fin'], 'config.approve': ['nh'], 'quote.view.team': ['sm', 'rh', 'lob', 'nh', 'uw'], 'onboard.recommend': ['sm', 'rh'], 'onboard.validate': ['ops'], 'onboard.compliance': ['cmp'], 'onboard.appoint': ['ops'],
-    'hierarchy.request': ['sm', 'rh', 'ops'], 'hierarchy.approve': ['rh', 'nh'], 'uw.decide': ['uw'], 'payment.reconcile': ['fin'], 'commission.rule.author': ['fin', 'admin'], 'commission.rule.approve': ['fin'],
+    'book.request': ['sm', 'rh', 'ops'], 'book.approve': ['rh', 'nh'], 'payout.request': ['agent'], 'payout.prepare': ['fin'], 'ticket.raise': ['agent'], 'ticket.resolve': ['fin', 'ops', 'admin'], 'lead.route': ['sm', 'rh', 'ops'], 'lead.capture': ['agent', 'sm', 'ops'], 'hierarchy.request': ['sm', 'rh', 'ops'], 'hierarchy.approve': ['rh', 'nh'], 'uw.decide': ['uw'], 'payment.reconcile': ['fin'], 'commission.rule.author': ['fin', 'admin'], 'commission.rule.approve': ['fin'],
     'payout.make': ['fin'], 'payout.check': ['fin'], 'pii.view.own': ['agent', 'ops', 'uw'], 'export.sensitive': ['fin', 'cmp'], 'config.product': ['admin'], 'audit.view': ['cmp', 'nh', 'admin'], 'approve.deviation': ['sm', 'rh', 'nh']
   };
   const can = (role, perm) => (PERMS[perm] || []).includes(role);
