@@ -179,7 +179,7 @@ function shell(content) {
         <div class="me"><b>${ini}</b><span><strong>${esc(p.name)}</strong>${esc(p.title)}</span></div>
       </div>
     </header>
-    <div class="ctx" role="region" aria-label="Context"><span>Scope: <b>${esc(scopeName())}</b></span><span>Period <select data-chg="period" aria-label="Period">${['MTD', 'QTD', 'YTD'].map(x => `<option ${S.period === x ? 'selected' : ''}>${x}</option>`).join('')}</select></span><span>Data as of <b>${asOf()}</b> · premium reconciled to the receipt ledger</span><span class="demo"><span class="chip warn">Demo data</span><span>Tenant: NxSure General (illustrative)</span></span></div>
+    <div class="ctx" role="region" aria-label="Context"><span>Scope: <b>${esc(scopeName())}</b></span><span>Period <select data-chg="period" aria-label="Period">${['MTD', 'QTD', 'YTD'].map(x => `<option ${S.period === x ? 'selected' : ''}>${x}</option>`).join('')}</select></span><span>Data as of <b>${asOf()}</b><span class="ctx-long"> · premium reconciled to the receipt ledger</span></span><span class="demo"><span class="chip warn">Demo data</span><span>Tenant: NxSure General (illustrative)</span></span></div>
     <main class="content" id="content">${content}</main>
     <nav class="mobnav" aria-label="Main">${mob}</nav>
   </div>
